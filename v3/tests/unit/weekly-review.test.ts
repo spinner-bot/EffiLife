@@ -50,7 +50,7 @@ it('keeps logged progress independent of attached time, unconfirmed estimates an
   state.records = []
   state.plans[0]!.logs[0]!.recordIds = []
   delete state.todos[0]!.completedAt
-  state.todos[0]!.status = 'active'
+  state.todos[0]!.status = 'pending'
   expect(dailyReview(state, '2026-04-09')).toMatchObject({ minutes: 0, reference: 0, logs: 1, todos: 0 })
 })
 
