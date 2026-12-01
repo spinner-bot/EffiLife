@@ -6,7 +6,7 @@ import { current, dispatch } from '../../application/runtime'
 import { planProgress, effectivePlanCategory } from '../../domain/plans'
 import { planMinutes } from '../../domain/selectors'
 import { dateKey } from '../../domain/time'
-import { t, duration, calendarDate, clock, errorMessage } from '../../i18n'
+import { t, duration, errorMessage } from '../../i18n'
 import { openRecord, notify, confirmAction } from '../../ui/state'
 import { activityOrigin } from '../history/history-route'
 import PageHeader from '../../ui/PageHeader.vue'
@@ -16,6 +16,7 @@ import Panel from '../../ui/Panel.vue'
 import EmptyState from '../../ui/EmptyState.vue'
 import Icon from '../../ui/Icon.vue'
 import TextEditorDialog from '../../ui/TextEditorDialog.vue'
+import { logDateLabel } from './log-date'
 import PlanTree, { type TreeAction } from './PlanTree.vue'
 import CategorySelect from '../categories/CategorySelect.vue'
 import NodeEditor from './NodeEditor.vue'
@@ -75,11 +76,6 @@ async function archive() {
 async function rename(value: { title: string; description: string }) {
   if (plan.value) await dispatch({ type: 'updatePlan', planId: plan.value.id, ...value })
 }
-function logTime(log: { occurredAt: string; timePrecision?: string }) {
-  if (log.timePrecision === 'date') return ''
-  if (log.timePrecision === 'hour') return t('common.approxHour', { hour: clock(log.occurredAt, current.value.preferences.timeZone).split(':')[0]! })
-  return clock(log.occurredAt, current.value.preferences.timeZone)
-}
 </script>
 <template>
   <template v-if="plan">
@@ -105,7 +101,7 @@ function logTime(log: { occurredAt: string; timePrecision?: string }) {
         <template #actions><RouterLink v-if="selected" :to="{ name: 'plan', params: { id: plan.id } }" class="text-link">{{ t('common.all') }}</RouterLink></template>
         <div v-if="logs.length" class="panel-body">
           <div v-for="log in logs" :key="log.id" class="log-entry" :data-log-id="log.id" :data-selected="selectedLog === log.id">
-            <div class="cluster spread small muted"><span>{{ calendarDate(dateKey(log.occurredAt, current.preferences.timeZone)) }} {{ logTime(log) }}</span><div class="cluster"><span v-if="log.kind === 'completion'" class="badge success">{{ t('plans.completed') }}</span><ActionMenu :items="logMenu(log)" /></div></div>
+            <div class="cluster spread small muted"><span>{{ logDateLabel(log, current.preferences.timeZone) }}</span><div class="cluster"><span v-if="log.kind === 'completion'" class="badge success">{{ t('plans.completed') }}</span><ActionMenu :items="logMenu(log)" /></div></div>
             <RouterLink v-if="log.taskId" :to="{ name: 'plan', params: { id: plan.id }, query: { task: log.taskId } }" class="text-link small">{{ plan.nodes.find(node => node.id === log.taskId)?.title }}</RouterLink>
             <p class="log-content">{{ log.content }}</p><p v-if="log.timingReference && !log.recordIds.length" class="small muted">{{ t('record.reference', { minutes: Math.round(log.timingReference.minutes) }) }}</p>
             <RouterLink v-if="log.recordIds.length" :to="{ path: '/time', query: { record: log.recordIds[0], date: logDate(log) } }" class="text-link small">{{ t('home.viewTime') }}<Icon name="arrow" :size="14" /></RouterLink>
