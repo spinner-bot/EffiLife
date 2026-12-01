@@ -1,0 +1,25 @@
+
+> effilife@3.13.0 test:browser
+> playwright test --config .cache/iteration-014-playwright.config.ts monthly-review.spec.ts --repeat-each=2
+
+[WebServer] (node:1949320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 2 workers
+
+(node:1949688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1949689) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/monthly-review.spec.ts:43:1 › month links survive a record round trip and the selected day receives keyboard focus (2.5s)
+  ✓  3 tests/browser/monthly-review.spec.ts:73:1 › changes months across a year and preserves skipped, log-only and empty dates on a narrow English calendar (1.8s)
+(node:1950402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/monthly-review.spec.ts:5:1 › reviews one calendar month across partial weeks and returns from leap day to that month (6.1s)
+(node:1950729) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 tests/browser/monthly-review.spec.ts:43:1 › month links survive a record round trip and the selected day receives keyboard focus (2.4s)
+  ✓  6 tests/browser/monthly-review.spec.ts:73:1 › changes months across a year and preserves skipped, log-only and empty dates on a narrow English calendar (1.8s)
+  ✓  4 tests/browser/monthly-review.spec.ts:5:1 › reviews one calendar month across partial weeks and returns from leap day to that month (6.4s)
+
+  6 passed (13.2s)
