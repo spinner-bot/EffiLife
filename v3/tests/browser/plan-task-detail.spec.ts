@@ -1,6 +1,21 @@
 import { expect, test } from '@playwright/test'
 import { emptyWorkspace } from '../../src/domain/initial'
-import { restoreForTest } from '../helpers/workspace-archive'
+import type { Plan } from '../../src/domain/models'
+import { exportForTest, restoreForTest } from '../helpers/workspace-archive'
+
+const start = '2026-04-08T01:00:00Z'
+function groupedPlan() {
+  const state = emptyWorkspace('3.2.6', start, 'Asia/Shanghai')
+  const base = { description: '', categoryId: 'work', estimatedMinutes: 0 }
+  const plan: Plan = { id: 'proof', title: '出版校样', description: '', createdAt: start, updatedAt: start,
+    nodes: [
+      { ...base, id: 'chapter', kind: 'group', title: '附录', order: 0, parentId: null },
+      { ...base, id: 'proof-a', kind: 'task', title: '核对', description: '校对作者名与文献。', order: 0, parentId: 'chapter', estimatedMinutes: 60 },
+      { ...base, id: 'proof-b', kind: 'task', title: '核对', description: '校对封面。', order: 1, parentId: null },
+    ], logs: [] }
+  state.plans.push(plan)
+  return { state, plan }
+}
 
 test('opens an untimed task from its tree title without including a sibling’s time or progress', async ({ page }) => {
   const at = '2026-04-08T01:00:00Z', state = emptyWorkspace('3.2.6', at, 'Asia/Shanghai')
@@ -24,4 +39,61 @@ test('opens an untimed task from its tree title without including a sibling’s 
   await page.reload()
   await page.getByRole('link', { name: '返回', exact: true }).click()
   await expect(source).toBeFocused()
+})
+
+test('captures progress on the correct same-name item on a narrow screen and leaves it in progress', async ({ page }) => {
+  const { state } = groupedPlan()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await restoreForTest(page, state)
+  await page.goto('/#/plans/proof')
+  const title = page.locator('[data-node-id="proof-a"] .task-title-link')
+  await title.focus()
+  await title.press('Enter')
+  await expect(page.getByText('校对作者名与文献。')).toBeVisible()
+  await expect(page.getByText('预计投入 1 小时')).toBeVisible()
+  await expect(page.getByText('这个子项还没有用时记录')).toBeVisible()
+  await page.getByRole('button', { name: '记录进展', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByLabel('计划子项')).toHaveValue('proof-a')
+  await dialog.getByLabel('同时记录实际用时').uncheck()
+  await dialog.getByLabel('这次做了什么？').fill('已向作者确认译名')
+  await dialog.getByRole('button', { name: '保存' }).click()
+  await expect(dialog).toBeHidden()
+  await page.reload()
+  await expect(page.getByText('已向作者确认译名', { exact: true })).toBeVisible()
+  await expect(page.locator('.task-summary')).toContainText('进行中')
+  await expect(page.locator('.task-summary .stat-value')).toHaveText('0 分钟')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('link', { name: '返回', exact: true }).click()
+  await expect(title).toBeFocused()
+  await page.locator('[data-node-id="proof-b"] .task-title-link').click()
+  await expect(page.getByText('校对封面。')).toBeVisible()
+  await expect(page.getByText('已向作者确认译名')).toHaveCount(0)
+  const saved = await exportForTest(page)
+  expect(saved.plans[0]!.logs.map(log => [log.taskId, log.kind, log.content])).toEqual([['proof-a', 'progress', '已向作者确认译名']])
+  expect(saved.plans[0]!.nodes.find(node => node.id === 'proof-a')?.completedAt).toBeUndefined()
+  expect(saved.records).toHaveLength(0)
+})
+
+test('reads archived logs at their original precision and retains the route back to action history', async ({ page }) => {
+  const { state, plan } = groupedPlan()
+  plan.archivedAt = start
+  plan.logs.push({ id: 'old-date', taskId: 'proof-a', content: '旧稿的日期笔记', kind: 'progress', occurredAt: start, timePrecision: 'date', recordIds: [] },
+    { id: 'old-hour', taskId: 'proof-a', content: '约略时刻的笔记', kind: 'progress', occurredAt: start, timePrecision: 'hour', recordIds: [] })
+  await restoreForTest(page, state)
+  await page.goto('/#/history?q=' + encodeURIComponent('旧稿的日期笔记'))
+  const history = page.locator('#history-log-old-date')
+  await history.click()
+  const logLink = page.locator('[data-log-id="old-date"]').getByRole('link', { name: '核对', exact: true })
+  await logLink.click()
+  await expect(page.locator('.task-summary')).toContainText('已归档')
+  await expect(page.getByRole('button', { name: '记录进展', exact: true })).toHaveCount(0)
+  await expect(page.locator('[data-log-id="old-date"] time')).toHaveText('2026年4月8日')
+  await expect(page.locator('[data-log-id="old-hour"] time')).toContainText('约 09 时')
+  await page.reload()
+  await page.getByRole('link', { name: '返回', exact: true }).click()
+  await expect(logLink).toBeFocused()
+  await expect(page.locator('[data-log-id="old-date"]')).toHaveAttribute('data-selected', 'true')
+  await page.getByRole('link', { name: /返回.*行动历史/ }).click()
+  await expect(history).toBeFocused()
 })
