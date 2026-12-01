@@ -17,6 +17,7 @@ import Panel from '../../ui/Panel.vue'
 import EmptyState from '../../ui/EmptyState.vue'
 import Icon from '../../ui/Icon.vue'
 import TextEditorDialog from '../../ui/TextEditorDialog.vue'
+import { planReportReturn } from '../reports/report-route'
 import { logDateLabel } from './log-date'
 import PlanTree, { type TreeAction } from './PlanTree.vue'
 import CategorySelect from '../categories/CategorySelect.vue'
@@ -26,7 +27,9 @@ import LogEditor from './LogEditor.vue'
 
 const route = useRoute(), router = useRouter()
 useActivityReturn('plan-row', () => document.getElementById('plan-task-search') || document.getElementById('plan-first-group') || document.getElementById('plan-back'))
-const origin = computed(() => activityOrigin(route.query))
+const origin = computed(() => route.query.from === 'plan-report'
+  ? planReportReturn(router, route.query.report, route.params.id, 'log', route.query.log)
+  : activityOrigin(route.query))
 const plan = computed(() => current.value.plans.find(item => item.id === route.params.id))
 const nodesById = computed(() => new Map(plan.value?.nodes.map(node => [node.id, node])))
 const progress = computed(() => plan.value ? planProgress(plan.value) : { total: 0, completed: 0, percent: 0, logs: 0 })
