@@ -1,0 +1,53 @@
+
+> effilife@3.20.0 test:browser
+> playwright test plan-task-search.spec.ts -g former drag placeholder --output=.cache/iteration-023-placeholder
+
+[WebServer] (node:2180156) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2180338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/plan-task-search.spec.ts:65:1 › locates an imported task whose ID matches the former drag placeholder (4.1s)
+
+
+  1) tests/browser/plan-task-search.spec.ts:65:1 › locates an imported task whose ID matches the former drag placeholder
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: locator('.plan-tree').getByRole('link', { name: '审核旧存档编号' })
+    Expected: focused
+    Timeout: 2500ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" locator('.plan-tree').getByRole('link', { name: '审核旧存档编号' }) with timeout 2500ms
+      - waiting for locator('.plan-tree').getByRole('link', { name: '审核旧存档编号' })
+
+
+      70 |   const row = page.locator('.task-search-result')
+      71 |   await row.getByRole('button', { name: '在计划树中定位: 审核旧存档编号' }).click()
+    > 72 |   await expect(page.locator('.plan-tree').getByRole('link', { name: '审核旧存档编号' })).toBeFocused({ timeout: 2_500 })
+         |                                                                                   ^
+      73 |   await expect(page.locator('.tree-drop-gap')).toHaveCount(0)
+      74 | })
+      75 |
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/plan-task-search.spec.ts:72:83
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-023-placeholder/plan-task-search-locates-a-e5221-the-former-drag-placeholder/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-023-placeholder/plan-task-search-locates-a-e5221-the-former-drag-placeholder/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-023-placeholder/plan-task-search-locates-a-e5221-the-former-drag-placeholder/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-023-placeholder/plan-task-search-locates-a-e5221-the-former-drag-placeholder/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/plan-task-search.spec.ts:65:1 › locates an imported task whose ID matches the former drag placeholder
