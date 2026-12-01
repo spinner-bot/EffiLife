@@ -39,7 +39,7 @@ export class WorkspaceService {
     this.notify()
     return committed
   }
-  replace(workspace: Workspace) {
+  async replace(workspace: Workspace) {
     const context = this.context()
     return this.applyReplacement({ kind: 'import', workspace: plainDto(workspace), id: context.id(), savedAt: context.now })
   }
