@@ -29,6 +29,31 @@ it('clips week edges, merges simultaneous intervals, and counts genuine events s
   expect(weeklyReview(state, '2026-03-08')).toMatchObject({ first: '2026-03-08', minutes: 110 })
 })
 
+it('keeps logged progress independent of attached time, unconfirmed estimates and reopened to-dos', () => {
+  const at = '2026-04-08T16:00:00Z'
+  const state = emptyWorkspace('3.2.6', at, 'Asia/Shanghai')
+  record(state, '2026-04-08T15:50:00Z', '2026-04-08T16:30:00Z')
+  record(state, '2026-04-08T16:10:00Z', '2026-04-08T16:40:00Z', 'study', true)
+  state.plans.push({ id: 'p', title: 'Draft', nodes: [], description: '', createdAt: at, updatedAt: at, archivedAt: at,
+    logs: [{ id: 'l', kind: 'progress', content: 'Proofread', recordIds: ['r0'], occurredAt: at, timePrecision: 'date',
+      timingReference: { startAt: '2026-04-01T16:00:00Z', endAt: at, minutes: 10080, source: 'previous-observation', anchorId: 'old' } }] })
+  Object.assign(state.records[0]!, { planId: 'p', logId: 'l' })
+  state.todos.push({ id: 't', title: 'Collect', description: '', createdAt: at, updatedAt: at, startAt: at, completedAt: at,
+    categoryId: 'work', priorityRank: 0, urgent: false, important: false, estimatedMinutes: 60, status: 'completed', tags: [], recordIds: [] })
+  const before = JSON.stringify(state)
+  const day = dailyReview(state, '2026-04-09')
+  expect(day).toMatchObject({ minutes: 40, reference: 30, logs: 1, todos: 1 })
+  expect(day.events).toMatchObject([{ id: 'l', planId: 'p', precision: 'date', content: 'Proofread' }, { id: 't', source: 'todo' }])
+  expect(dailyReview(state, '2026-04-08')).toMatchObject({ minutes: 10, reference: 0, logs: 0, todos: 0, events: [] })
+  expect(dailyReview(state, '2026-04-10')).toMatchObject({ minutes: 0, reference: 0, logs: 0, todos: 0, events: [] })
+  expect(JSON.stringify(state)).toBe(before)
+  state.records = []
+  state.plans[0]!.logs[0]!.recordIds = []
+  delete state.todos[0]!.completedAt
+  state.todos[0]!.status = 'active'
+  expect(dailyReview(state, '2026-04-09')).toMatchObject({ minutes: 0, reference: 0, logs: 1, todos: 0 })
+})
+
 it('retains the weekday grid across a skipped local date and year boundary', () => {
   const state = emptyWorkspace('3.3.0', undefined, 'Pacific/Apia')
   record(state, '2011-12-30T09:45:00Z', '2011-12-30T10:15:00Z')
