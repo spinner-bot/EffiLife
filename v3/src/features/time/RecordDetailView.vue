@@ -7,7 +7,7 @@ import { dateKey, minutesBetween, validDay } from '../../domain/time'
 import { t, calendarDate, recordClock, exactDuration, categoryName, errorMessage } from '../../i18n'
 import { confirmAction, notify } from '../../ui/state'
 import { planReturn } from '../plans/task-route'
-import { todoTimeReturn } from '../todos/todo-time-route'
+import { reportReturn } from '../reports/report-route'
 import { activityOrigin } from '../history/history-route'
 import PageHeader from '../../ui/PageHeader.vue'
 import Panel from '../../ui/Panel.vue'
@@ -26,7 +26,7 @@ const backTo = computed(() => {
     const source = planReturn(router, route.query.origin, 'plan-task', record.value?.planId)
     if (source) return source
   }
-  const report = todoTimeReturn(router, route.query.report)
+  const report = reportReturn(router, route.query.report)
   if (report && route.query.from === 'todo-time') return report
   const origin = activityOrigin(route.query)
   if (origin) return origin

@@ -68,7 +68,7 @@ useActivityReturn('month-day')
           <div v-for="(day, index) in report.days" :key="day.date" :data-date="day.date" :style="{ gridColumnStart: index === 0 ? firstColumn : undefined }">
             <RouterLink v-if="day.exists" :id="'month-day-' + day.date" :to="dayTarget(day.date)" class="month-day"
               :aria-current="day.date === today ? 'date' : undefined"
-              :aria-label="calendarDate(day.date, { year: 'numeric' }) + ' · ' + exactDuration(day.minutes) + ' · ' + t('weekly.counts', day)">
+              :aria-label="calendarDate(day.date, { year: 'numeric' }) + ' · ' + exactDuration(day.minutes) + ' · ' + t('weekly.counts', { logs: day.logs, todos: day.todos })">
               <span class="day-top"><strong>{{ Number(day.date.slice(-2)) }}</strong><span class="day-marks"><Icon v-if="day.logs" name="log" :size="12" /><Icon v-if="day.todos" name="done" :size="12" /></span></span>
               <small v-if="day.minutes">{{ duration(day.minutes) }}</small>
               <i v-if="day.minutes" class="day-bar" :style="{ width: (100 * day.minutes / peak) + '%' }" aria-hidden="true"></i>
