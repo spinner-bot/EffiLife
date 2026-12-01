@@ -15,7 +15,7 @@ it('follows current tree order, nested names and edits without including a delet
   expect(recordingTaskOptions(plan)).toEqual([{ id: 'first', label: '核对 · 封面' }, { id: 'second', label: '核对 · 正文 › 附录' }, { id: 'root', label: '交稿' }])
   const branch = plan.nodes.find(item => item.id === 'appendix')!
   branch.parentId = null
-  branch.order = 1.5
+  branch.order = 2
   branch.title = '补遗'
   expect(recordingTaskOptions(plan).find(item => item.id === 'second')?.label).toBe('核对 · 补遗')
 })
@@ -30,4 +30,14 @@ it('uses descriptions only when needed and a visible occurrence when titles and 
     { id: 'first', label: '核对 · 摘录 · 同名第 1 项' }, { id: 'middle', label: '核对 · 摘录 · 同名第 2 项' },
     { id: 'last', label: '核对 · 附图' }, { id: 'single', label: '交稿' },
   ])
+})
+
+it('keeps distinct visible choices after native options collapse whitespace or an authored title matches a generated one', () => {
+  const plan: Plan = { id: 'p', title: 'Proof', description: '', createdAt: at, updatedAt: at, logs: [], nodes: [
+    node('a', '页码 核对', null, 0), node('b', '页码\n  核对', null, 1), node('literal', '页码 核对 · 同名第 1 项', null, 2),
+  ] }
+  const options = recordingTaskOptions(plan)
+  expect(new Set(options.map(item => item.label)).size).toBe(3)
+  expect(options[2]!.label).toBe(plan.nodes[2]!.title)
+  expect(plan.nodes[1]!.title).toBe('页码\n  核对')
 })
