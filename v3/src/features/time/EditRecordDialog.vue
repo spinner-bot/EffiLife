@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import type { TimeRecord } from '../../domain/models'
 import { current, dispatch } from '../../application/runtime'
-import { dateTimeInput, editedRecordInstant } from '../../ui/datetime'
+import { dateTimeInput, parseDateTimeInput } from '../../ui/datetime'
 import { minutesBetween } from '../../domain/time'
 import { t, exactDuration, recordClock, errorMessage } from '../../i18n'
 import { confirmAction } from '../../ui/state'
@@ -15,8 +15,8 @@ const form = reactive({ title: '', note: '', categoryId: '', startAt: '', endAt:
 const error = ref('')
 const editZone = ref('')
 function readInterval(record: TimeRecord) {
-  const startAt = editedRecordInstant(form.startAt, record.startAt, editZone.value)
-  const endAt = editedRecordInstant(form.endAt, record.endAt, editZone.value)
+  const startAt = parseDateTimeInput(form.startAt, editZone.value, record.startAt)
+  const endAt = parseDateTimeInput(form.endAt, editZone.value, record.endAt)
   return { startAt, endAt, expectedMinutes: minutesBetween(startAt, endAt) }
 }
 const interval = computed(() => {

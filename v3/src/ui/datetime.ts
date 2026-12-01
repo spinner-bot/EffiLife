@@ -7,11 +7,6 @@ export function dateTimeInput(value: string, timeZone: string): string {
   const field = (name: string) => parts.find(part => part.type === name)!.value
   return field('year') + '-' + field('month') + '-' + field('day') + 'T' + field('hour') + ':' + field('minute')
 }
-export function editedRecordInstant(value: string, original: string, timeZone: string): string {
-  if (value === dateTimeInput(original, timeZone)) return original
-  return zonedInstant(value, timeZone, original)
-}
-
 export function defaultRecordEnd(now: string, timeZone: string, date?: string): string {
   const local = dateTimeInput(now, timeZone)
   if (!date || local.startsWith(date + 'T')) return local
@@ -24,7 +19,8 @@ export function defaultRecordEnd(now: string, timeZone: string, date?: string): 
     return dateTimeInput(new Date(dayBounds(date, timeZone)[0]).toISOString(), timeZone)
   }
 }
-export function parseDateTimeInput(value: string, timeZone: string): string {
-  return zonedInstant(value, timeZone)
+export function parseDateTimeInput(value: string, timeZone: string, original?: string): string {
+  if (original && value === dateTimeInput(original, timeZone)) return original
+  return zonedInstant(value, timeZone, original)
 }
 

@@ -3,7 +3,7 @@ import { adjacentDay, validDay, dayBounds, dateKey, minutesBetween, overlapMinut
 import { emptyWorkspace } from '../../src/domain/initial'
 import type { TimeRecord } from '../../src/domain/models'
 
-import { defaultRecordEnd, editedRecordInstant } from '../../src/ui/datetime'
+import { defaultRecordEnd, parseDateTimeInput } from '../../src/ui/datetime'
 
 it('walks local day boundaries across leap and skipped days', () => {
   expect(adjacentDay('2024-03-01', -1, 'Asia/Shanghai')).toBe('2024-02-29')
@@ -23,16 +23,16 @@ it('suggests a valid local end on a historical date, including a missing clock h
 it('preserves seconds and the original side of an hour or half-hour fold', () => {
   const zone = 'America/New_York'
   const early = '2026-11-01T05:15:18.400Z', late = '2026-11-01T06:15:18.400Z'
-  expect(editedRecordInstant('2026-11-01T01:15', late, zone)).toBe(late)
-  expect(editedRecordInstant('2026-11-01T01:20', early, zone)).toBe('2026-11-01T05:20:00.000Z')
-  expect(editedRecordInstant('2026-11-01T01:20', late, zone)).toBe('2026-11-01T06:20:00.000Z')
-  expect(editedRecordInstant('2026-04-05T01:40', '2026-04-04T15:05:18Z', 'Australia/Lord_Howe')).toBe('2026-04-04T15:10:00.000Z')
+  expect(parseDateTimeInput('2026-11-01T01:15', zone, late)).toBe(late)
+  expect(parseDateTimeInput('2026-11-01T01:20', zone, early)).toBe('2026-11-01T05:20:00.000Z')
+  expect(parseDateTimeInput('2026-11-01T01:20', zone, late)).toBe('2026-11-01T06:20:00.000Z')
+  expect(parseDateTimeInput('2026-04-05T01:40', 'Australia/Lord_Howe', '2026-04-04T15:05:18Z')).toBe('2026-04-04T15:10:00.000Z')
 })
 it('accepts a changed seasonal offset and rejects nonexistent edited times', () => {
   const original = '2026-01-12T07:15:18.400Z', zone = 'America/New_York'
-  expect(editedRecordInstant('2026-07-15T02:15', original, zone)).toBe('2026-07-15T06:15:00.000Z')
-  expect(() => editedRecordInstant('2026-03-08T02:15', original, zone)).toThrow('validation.invalidTime')
-  expect(() => editedRecordInstant('2026-02-31T02:15', original, zone)).toThrow('validation.invalidTime')
+  expect(parseDateTimeInput('2026-07-15T02:15', zone, original)).toBe('2026-07-15T06:15:00.000Z')
+  expect(() => parseDateTimeInput('2026-03-08T02:15', zone, original)).toThrow('validation.invalidTime')
+  expect(() => parseDateTimeInput('2026-02-31T02:15', zone, original)).toThrow('validation.invalidTime')
 })
 
 function record(startAt: string, endAt: string, id = startAt): TimeRecord {
