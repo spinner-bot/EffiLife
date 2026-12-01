@@ -122,7 +122,7 @@ Received: 2
   2   | import { emptyWorkspace } from '../../src/domain/initial'
   3   | import type { Plan, PlanNode } from '../../src/domain/models'
   4   | import { exportForTest, restoreForTest } from '../helpers/workspace-archive'
-  5   | 
+  5   |
   6   | const at = '2026-12-02T04:00:00Z'
   7   | function fixture() {
   8   |   const ws = emptyWorkspace('3.2.6', at, 'Asia/Shanghai')
@@ -138,7 +138,7 @@ Received: 2
   18  |   ws.plans.push(plan)
   19  |   return { ws, add }
   20  | }
-  21  | 
+  21  |
   22  | test('finds a folded same-name item, records untimed progress and reveals only its original branch', async ({ page }, info) => {
   23  |   const { ws } = fixture()
   24  |   await restoreForTest(page, ws)
@@ -181,7 +181,7 @@ Received: 2
   61  |   expect(saved.plans[0]?.nodes).toEqual(ws.plans[0]?.nodes)
   62  |   expect(saved.records).toEqual([])
   63  | })
-  64  | 
+  64  |
   65  | test('waits for composed search text and keeps long paths readable at phone width', async ({ page }, info) => {
   66  |   const { ws, add } = fixture()
   67  |   add('long', '附录校样'.repeat(18), null, { kind: 'group', categoryId: 'exercise' })
@@ -221,7 +221,7 @@ Received: 2
   100 |   await page.locator('.toast').waitFor({ state: 'hidden' })
   101 |   await panel.screenshot({ path: info.outputPath('phone-search.png') })
   102 | })
-  103 | 
+  103 |
   104 | test('clears a saved search into a usable empty plan and ignores malformed search parameters', async ({ page }) => {
   105 |   const { ws } = fixture()
   106 |   ws.plans[0]!.nodes.forEach(node => { node.deletedAt = at })
@@ -235,7 +235,7 @@ Received: 2
   114 |   await expect(page.getByRole('heading', { name: '先为计划添加一个分组或子项' })).toBeVisible()
   115 |   await expect(page.locator('.plan-search-results')).toHaveCount(0)
   116 | })
-  117 | 
+  117 |
   118 | test('locates an imported task whose ID matches the former drag placeholder', async ({ page }) => {
   119 |   const { ws, add } = fixture()
   120 |   add('__gap__','审核旧存档编号','appendix-notes')
@@ -246,7 +246,7 @@ Received: 2
   125 |   await expect(page.locator('.plan-tree').getByRole('link', { name: '审核旧存档编号' })).toBeFocused({ timeout: 2_500 })
   126 |   await expect(page.locator('.tree-drop-gap')).toHaveCount(0)
   127 | })
-  128 | 
+  128 |
   129 | test('keeps focus usable when completion removes the source or another window completes a reviewed result', async ({ page, context }) => {
   130 |   const { ws } = fixture()
   131 |   await restoreForTest(page, ws)
@@ -274,7 +274,7 @@ Received: 2
   153 |   await expect(rows).toHaveCount(2)
   154 |   await other.close()
   155 | })
-  156 | 
+  156 |
   157 | test('keeps paged unfinished search on reload and returns to the chosen result in an archived plan', async ({ page }) => {
   158 |   const { ws, add } = fixture()
   159 |   ws.preferences.locale = 'en-US'
@@ -307,5 +307,5 @@ Received: 2
   186 |   await expect(search).toBeFocused()
   187 |   await expect(page.locator('.plan-tree a.task-title-link')).toHaveCount(39)
   188 | })
-  189 | 
+  189 |
 ```
