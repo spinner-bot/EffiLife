@@ -128,6 +128,7 @@
   "inbox.empty": "当前没有到期提醒",
   "inbox.emptyHelp": "为待办设置截止时间和提前提醒天数，到期前就能在这里看到。",
   "inbox.caughtUp": "所有提醒都已读",
+  "checkins.overview": "本周打卡",
   "checkins.title": "习惯打卡",
   "checkins.add": "新建打卡目标",
   "checkins.edit": "调整打卡目标",

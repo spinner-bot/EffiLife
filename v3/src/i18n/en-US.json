@@ -128,6 +128,7 @@
   "inbox.empty": "No deadline reminders",
   "inbox.emptyHelp": "Set a deadline and warning period on a to-do to see its reminder here.",
   "inbox.caughtUp": "All reminders read",
+  "checkins.overview": "This week’s habits",
   "checkins.title": "Habit check-ins",
   "checkins.add": "Add check-in goal",
   "checkins.edit": "Adjust check-in goal",
