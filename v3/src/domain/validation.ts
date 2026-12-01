@@ -141,6 +141,10 @@ export function assertWorkspace(value: unknown): asserts value is Workspace {
     if (todo.sortOrder !== undefined) requireCondition(Number.isFinite(todo.sortOrder), 'storage.invalidWorkspace')
     if (todo.deadlineWarningDays !== undefined) requireCondition(Number.isSafeInteger(todo.deadlineWarningDays) && Number(todo.deadlineWarningDays) >= 0, 'storage.invalidWorkspace')
     if (todo.recurrence !== undefined) { requireCondition(isObject(todo.recurrence), 'storage.invalidWorkspace'); assertRecurrence(todo.recurrence as unknown as TodoRecurrence) }
+    if (todo.recurrenceBaseDeadline !== undefined) {
+      requireCondition(todo.recurrence && todo.deadline, 'storage.invalidWorkspace')
+      validInstant(todo.recurrenceBaseDeadline)
+    }
     if (todo.subtasks !== undefined) {
       const subtasks = rows(todo.subtasks)
       unique(subtasks.map(item => item.id))

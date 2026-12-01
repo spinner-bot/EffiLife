@@ -24,7 +24,7 @@ export function nextTodoOccurrence(todo: Todo, completedAt: string, timeZone: st
   const rule = todo.recurrence
   if (!rule) return undefined
   assertRecurrence(rule)
-  const base = todo.deadline || todo.startAt
+  const base = todo.recurrenceBaseDeadline || todo.deadline || todo.startAt
   const date = dateKey(base, timeZone), today = dateKey(completedAt, timeZone)
   const [year, month, day] = date.split('-').map(Number) as [number, number, number]
   const [nowYear, nowMonth] = today.split('-').map(Number) as [number, number]

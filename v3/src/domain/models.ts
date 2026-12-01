@@ -99,6 +99,7 @@ export interface Todo {
   sortOrder?: number
   subtasks?: TodoSubtask[]
   recurrence?: TodoRecurrence
+  recurrenceBaseDeadline?: Instant
   readReminder?: { deadline: Instant; stage: import('./inbox').ReminderStage; snoozedUntil?: Instant }
   reminderVersion?: string
   deadlineWarningDays?: number

@@ -107,7 +107,7 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
       const next = nextTodoOccurrence(todo, context.now, workspace.preferences.timeZone)!
       const nextId = context.id()
       const clone = structuredClone(todo)
-      workspace.todos.push({ ...clone, id: nextId, reminderVersion: undefined, createdAt: context.now, updatedAt: context.now, startAt: context.now, deadline: next.at, recurrence: next.recurrence, status: 'pending', completedAt: undefined, recordIds: [], previousOccurrenceId: todo.id, nextOccurrenceId: undefined, subtasks: clone.subtasks?.map(item => ({ id: context.id(), title: item.title, completed: false })) })
+      workspace.todos.push({ ...clone, id: nextId, reminderVersion: undefined, createdAt: context.now, updatedAt: context.now, startAt: context.now, deadline: next.at, recurrence: next.recurrence, recurrenceBaseDeadline: undefined, status: 'pending', completedAt: undefined, recordIds: [], previousOccurrenceId: todo.id, nextOccurrenceId: undefined, subtasks: clone.subtasks?.map(item => ({ id: context.id(), title: item.title, completed: false })) })
       todo.nextOccurrenceId = nextId
     }
     todo.status = command.status
