@@ -9,6 +9,7 @@ import { t, calendarDate, clock, duration, errorMessage } from '../../i18n'
 import { notify } from '../../ui/state'
 import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
+import ReminderTimeDialog from './ReminderTimeDialog.vue'
 import ActionMenu from '../../ui/ActionMenu.vue'
 import Icon from '../../ui/Icon.vue'
 import EmptyState from '../../ui/EmptyState.vue'
@@ -16,6 +17,16 @@ import CategoryBadge from '../categories/CategoryBadge.vue'
 
 const router = useRouter()
 const unreadOnly = ref(false)
+const scheduling = ref<InboxMessage>()
+const openerId = ref('')
+const unreadFilter = ref<HTMLButtonElement>()
+function openSchedule(message: InboxMessage) {
+  openerId.value = 'reminder-later-' + message.todoId
+  scheduling.value = message
+}
+function returnToInbox() {
+  return document.getElementById(openerId.value) || unreadFilter.value || null
+}
 const messages = inject(inboxKey)!
 const unread = computed(() => messages.value.filter(message => !message.read))
 const rows = computed(() => unreadOnly.value ? unread.value : messages.value)
@@ -49,8 +60,13 @@ function reminderMenu(message: InboxMessage) {
       action: () => setReminder(message, minutes) })
     if (atDeadline) break
   }
+  items.push({ label: t('inbox.chooseTime'), action: () => openSchedule(message) })
   if (message.snoozedUntil) items.push({ label: t('inbox.resume'), action: () => setReminder(message) })
   return items
+}
+function finishSchedule(at?: string) {
+  scheduling.value = undefined
+  if (at && unreadOnly.value) notify(t('inbox.snoozedUntil', { when: localTime(at) }))
 }
 async function markRead(items: InboxMessage[]) {
   if (items.length) await dispatch({ type: 'readReminders', reminders: items.map(reminderKey) })
@@ -71,7 +87,7 @@ async function open(message: InboxMessage) {
     <header class="panel-header">
       <div class="filter-tabs">
         <button type="button" class="filter-tab" :aria-pressed="!unreadOnly" @click="unreadOnly = false">{{ t('common.all') }}</button>
-        <button type="button" class="filter-tab" :aria-pressed="unreadOnly" @click="unreadOnly = true">{{ t('inbox.unread', { count: unread.length }) }}</button>
+        <button ref="unreadFilter" type="button" class="filter-tab" :aria-pressed="unreadOnly" @click="unreadOnly = true">{{ t('inbox.unread', { count: unread.length }) }}</button>
       </div>
     </header>
     <div v-for="message in rows" :key="message.todoId" class="inbox-item">
@@ -89,11 +105,12 @@ async function open(message: InboxMessage) {
         <Icon name="next" :size="16" />
       </button>
       <ActionMenu :items="reminderMenu(message)"><template #trigger>
-        <UiButton variant="ghost" class="snooze-button" :aria-label="t('inbox.snooze') + ' · ' + message.title"><Icon name="timer" :size="16" /><span class="full-label">{{ t('inbox.snooze') }}</span><span class="short-label">{{ t('inbox.later') }}</span></UiButton>
+        <UiButton :id="'reminder-later-' + message.todoId" variant="ghost" class="snooze-button" :aria-label="t('inbox.snooze') + ' · ' + message.title"><Icon name="timer" :size="16" /><span class="full-label">{{ t('inbox.snooze') }}</span><span class="short-label">{{ t('inbox.later') }}</span></UiButton>
       </template></ActionMenu>
     </div>
     <EmptyState v-if="!rows.length" icon="bell" :title="t(unreadOnly ? 'inbox.caughtUp' : 'inbox.empty')" :description="unreadOnly ? undefined : t('inbox.emptyHelp')" />
   </section>
+  <ReminderTimeDialog :message="scheduling" :return-focus="returnToInbox" @close="finishSchedule()" @saved="finishSchedule" />
 </template>
 <style scoped>
 .inbox-item { display: flex; align-items: center; gap: .25rem; padding-inline-end: var(--space-4); border-bottom: 1px solid var(--line); }

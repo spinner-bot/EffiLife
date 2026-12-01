@@ -29,7 +29,7 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
     }
     return {}
   }
-  if (command.type === 'snoozeReminder' || command.type === 'resumeReminder') {
+  if (command.type === 'snoozeReminder' || command.type === 'scheduleReminder' || command.type === 'resumeReminder') {
     const key = command.reminder
     const todo = workspace.todos.find(item => item.id === key.todoId)
     const now = Date.parse(context.now)
@@ -39,9 +39,18 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
       requireCondition(message.snoozedUntil, 'validation.reminderChanged')
       resetReminder(todo, context)
     } else {
-      const duration = command.minutes * 60_000
-      requireCondition(Number.isSafeInteger(command.minutes) && command.minutes > 0 && Number.isFinite(new Date(now + duration).getTime()), 'validation.invalidDuration')
-      const wake = message.stage === 'upcoming' ? Math.min(now + duration, Date.parse(message.deadline)) : now + duration
+      const latest = message.stage === 'upcoming' ? Date.parse(message.deadline) : Infinity
+      let wake: number
+      if (command.type === 'scheduleReminder') {
+        requireCondition(typeof command.at === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/i.test(command.at), 'validation.invalidTime')
+        wake = Date.parse(instant(command.at))
+        requireCondition(wake > now, 'validation.reminderFuture')
+        requireCondition(wake <= latest, 'validation.reminderDeadline')
+      } else {
+        const duration = command.minutes * 60_000
+        requireCondition(Number.isSafeInteger(command.minutes) && command.minutes > 0 && Number.isFinite(new Date(now + duration).getTime()), 'validation.invalidDuration')
+        wake = Math.min(now + duration, latest)
+      }
       todo.readReminder = { deadline: key.deadline, stage: key.stage, snoozedUntil: new Date(wake).toISOString() }
       todo.reminderVersion = context.id()
     }

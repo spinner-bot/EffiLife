@@ -1,0 +1,53 @@
+
+> effilife@3.16.0 test:browser
+> playwright test reminder-time.spec.ts --output .cache/iteration-019-red
+
+[WebServer] (node:2058916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2059195) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/reminder-time.spec.ts:5:1 › moves an overdue inbox reminder to tomorrow at nine while keeping the original deadline (11.8s)
+
+
+  1) tests/browser/reminder-time.spec.ts:5:1 › moves an overdue inbox reminder to tomorrow at nine while keeping the original deadline
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('menuitem', { name: '选择日期和时间' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('menuitem', { name: '选择日期和时间' }) with timeout 10000ms
+      - waiting for getByRole('menuitem', { name: '选择日期和时间' })
+
+
+      13 |   await page.getByRole('button', { name: /稍后提醒.*归还借阅设备/ }).click()
+      14 |   const choose = page.getByRole('menuitem', { name: '选择日期和时间' })
+    > 15 |   await expect(choose).toBeVisible()
+         |                        ^
+      16 |   await choose.click()
+      17 |   const dialog = page.getByRole('dialog')
+      18 |   await dialog.getByLabel('提醒时刻', { exact: true }).fill('2026-04-10T09:00')
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/reminder-time.spec.ts:15:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-019-red/reminder-time-moves-an-ove-5c75f-eping-the-original-deadline/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-019-red/reminder-time-moves-an-ove-5c75f-eping-the-original-deadline/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-019-red/reminder-time-moves-an-ove-5c75f-eping-the-original-deadline/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-019-red/reminder-time-moves-an-ove-5c75f-eping-the-original-deadline/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/reminder-time.spec.ts:5:1 › moves an overdue inbox reminder to tomorrow at nine while keeping the original deadline

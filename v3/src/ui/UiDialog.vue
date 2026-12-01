@@ -4,7 +4,7 @@ import Icon from './Icon.vue'
 import UiButton from './UiButton.vue'
 import { t } from '../i18n'
 import { useDialogLayer } from './dialog-layers'
-const props = defineProps<{ open: boolean; title: string; description?: string }>()
+const props = defineProps<{ open: boolean; title: string; description?: string; returnFocus?: () => HTMLElement | null }>()
 const emit = defineEmits<{ close: [] }>()
 const { overlay, content } = useDialogLayer(() => props.open)
 let opener: HTMLElement | null = null
@@ -22,7 +22,10 @@ function restoreFocus(event: Event) {
   const target = opener
   // Nested confirmations unmount before the underlying dialog. Restore only
   // targets still in the document, after Reka has removed the inner focus scope.
-  requestAnimationFrame(() => { if (target?.isConnected) target.focus({ preventScroll: true }) })
+  requestAnimationFrame(() => {
+    const destination = props.returnFocus?.() || target
+    if (destination?.isConnected) destination.focus({ preventScroll: true })
+  })
 }
 </script>
 <template>

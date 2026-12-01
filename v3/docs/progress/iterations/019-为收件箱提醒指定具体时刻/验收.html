@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>019 · 指定提醒时刻验收</title><main>
+<h1>为收件箱提醒指定具体时刻 · v3.17.0</h1><p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题与基线</a> · <a href="使用说明.html">使用说明</a></p>
+<p>在上海时区 20:15:26 打开已逾期的“归还借阅设备”，选次日 09:00。导出存档核对，唤醒时刻为 01:00:00 UTC，原截止时间未改变。重开后 08:59:59 仍为零条未读，09:00 恢复一条。未读筛选中的提醒保存后移出列表，键盘焦点回到未读筛选；取消时回到原提醒按钮。<a href="基线/明早还设备.jsonl">旧菜单</a> · <a href="验证过程/明早还设备.jsonl">新菜单</a> · <a href="验收/重开应用.jsonl">重开读数</a> · <a href="验证过程/键盘返回/error-context.md">键盘问题复现</a>。</p>
+<p>纽约秋季有两次 01:30，可以选 GMT−4 或 GMT−5。即使另一个窗口在编辑期间把工作区时区改为上海，原草稿仍按打开时的纽约时区保存。另一个窗口已经改过提醒时，旧草稿保存会提示状态更新，重新打开可读回最新安排。已有的相对提醒含秒数时，原样保存会保留秒数。春季跳过的时间、过期的预约和晚于截止时间的临期预约均受校验。<a href="验收/窄屏重复小时.png">窄屏截图</a> · <a href="验收/native-desktop/custom-reminder.png">Linux 桌面</a> · <a href="验收/专项复跑.log">新旧提醒动线各复跑两次</a>。</p>
+<h2>发布验收</h2><p>153 项单元测试、103 项 Chromium 回归、32 项 Linux Tauri 检查和 9 项独立 WebKitGTK 检查通过。生产构建通过版本、生成文件与严格类型门禁，已核对安装包内程序与生产前端指纹。当前交付范围为应用内收件箱提醒。Windows、macOS、移动端原生程序及系统推送本轮未实测。<a href="验收/最终单元.log">单元</a> · <a href="验收/最终浏览器.log">浏览器</a> · <a href="验收/iteration-019-native-build.log">生产打包</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p></main></html>

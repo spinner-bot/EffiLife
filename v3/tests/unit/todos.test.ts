@@ -50,6 +50,24 @@ it('deduplicates deadline messages and scopes reads to their current occurrence 
   expect(() => assertWorkspace(bad)).toThrow('storage.invalidWorkspace')
 })
 
+it('schedules an exact future instant without shortening it to whole minutes or changing the deadline', () => {
+  const at = '2026-04-09T12:15:26.789Z', due = '2026-04-10T03:00:00.000Z', requested = '2026-04-10T01:00:00.000Z'
+  const f = setup(at)
+  f.run({ type: 'saveTodo', title: 'Library', deadline: due })
+  const original = inboxMessages(f.state, at)[0]!
+  for (const value of [at, '2026-04-09T12:14:59Z', '2026-04-10T03:00:00.001Z', '2026-04-10T09:00', 'n/a']) {
+    expect(() => f.run({ type: 'scheduleReminder', reminder: original, at: value })).toThrow()
+  }
+  f.run({ type: 'scheduleReminder', reminder: original, at: requested })
+  expect(f.state.todos[0]!.deadline).toBe(due)
+  expect(inboxMessages(f.state, at)[0]).toMatchObject({ read: true, snoozedUntil: requested })
+  expect(inboxMessages(f.state, requested)[0]).toMatchObject({ read: false })
+  expect(() => f.run({ type: 'scheduleReminder', reminder: original, at: due })).toThrow('validation.reminderChanged')
+  const latest = inboxMessages(f.state, at)[0]!
+  f.run({ type: 'scheduleReminder', reminder: latest, at: due })
+  expect(inboxMessages(f.state, due)[0]).toMatchObject({ read: false, stage: 'overdue' })
+})
+
 it('keeps deferrals across archive recovery, rescheduling and stale reads from another window', async () => {
   const at = '2026-11-11T09:00:00Z', wake = '2026-11-11T09:30:00Z'
   const f = setup(at)

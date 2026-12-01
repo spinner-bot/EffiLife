@@ -1,0 +1,32 @@
+
+> effilife@3.16.0 test
+> vitest run --run tests/unit/todos.test.ts -t schedules an exact
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+ ❯ tests/unit/todos.test.ts (12 tests | 1 failed | 11 skipped) 37ms
+   × schedules an exact future instant without shortening it to whole minutes or changing the deadline 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/todos.test.ts > schedules an exact future instant without shortening it to whole minutes or changing the deadline
+DomainError: validation.unknownCommand
+ ❯ requireCondition src/domain/errors.ts:9:25
+      7|
+      8| export function requireCondition(condition: unknown, code: string, det…
+      9|   if (!condition) throw new DomainError(code, details)
+       |                         ^
+     10| }
+     11|
+ ❯ execute src/domain/engine.ts:81:3
+ ❯ Object.run tests/unit/todos.test.ts:18:23
+ ❯ tests/unit/todos.test.ts:61:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  04:09:26
+   Duration  462ms (transform 48%, import 38%, tests 13%, worker 1%)

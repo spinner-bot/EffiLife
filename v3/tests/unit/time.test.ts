@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adjacentDay, validDay, dayBounds, dateKey, minutesBetween, overlapMinutes, recordedMinutes, referenceFor } from '../../src/domain/time'
+import { localTimeOccurrences, adjacentDay, validDay, dayBounds, dateKey, minutesBetween, overlapMinutes, recordedMinutes, referenceFor } from '../../src/domain/time'
 import { emptyWorkspace } from '../../src/domain/initial'
 import type { TimeRecord } from '../../src/domain/models'
 
@@ -78,6 +78,12 @@ describe('actual time accounting', () => {
   it('rejects invalid times and reversed intervals', () => {
     expect(() => minutesBetween('wrong', '2026-11-11T01:00:00Z')).toThrow('validation.invalidTime')
     expect(() => minutesBetween('2026-11-11T02:00:00Z', '2026-11-11T01:00:00Z')).toThrow('validation.timeOrder')
+  })
+  it('offers both real occurrences for a clock fold and rejects a skipped local minute', () => {
+    expect(localTimeOccurrences('2026-11-01T01:30', 'America/New_York')).toEqual(['2026-11-01T05:30:00.000Z', '2026-11-01T06:30:00.000Z'])
+    expect(localTimeOccurrences('2026-04-05T01:45', 'Australia/Lord_Howe')).toEqual(['2026-04-04T14:45:00.000Z', '2026-04-04T15:15:00.000Z'])
+    expect(localTimeOccurrences('2026-04-10T09:00', 'Asia/Shanghai')).toEqual(['2026-04-10T01:00:00.000Z'])
+    expect(() => localTimeOccurrences('2026-03-08T02:30', 'America/New_York')).toThrow('validation.invalidTime')
   })
   it('does not manufacture references without a previous observation', () => {
     expect(referenceFor(emptyWorkspace('3.0.0'), '2026-11-11T01:00:00Z')).toBeUndefined()
