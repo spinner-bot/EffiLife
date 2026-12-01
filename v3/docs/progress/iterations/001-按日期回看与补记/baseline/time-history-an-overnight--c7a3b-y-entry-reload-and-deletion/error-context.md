@@ -45,7 +45,7 @@ Call log:
 
 ```ts
   1  | import { expect, test } from '@playwright/test'
-  2  | 
+  2  |
   3  | test('date navigation survives refresh and the mobile picker handles leap day', async ({ page }, info) => {
   4  |   await page.setViewportSize({ width: 390, height: 844 })
   5  |   await page.goto('/#/time')
@@ -66,7 +66,7 @@ Call log:
   20 |   await page.goto('/#/time?date=2024-02-31')
   21 |   await expect(date).toHaveValue(today)
   22 | })
-  23 | 
+  23 |
   24 | test('both recording entries use the viewed day with no invented start time', async ({ page }) => {
   25 |   await page.goto('/#/time?date=2024-02-29')
   26 |   for (const entry of [page.locator('.app-topbar'), page.locator('.empty-state').last()]) {
@@ -77,7 +77,7 @@ Call log:
   31 |     await dialog.getByRole('button', { name: '取消' }).click()
   32 |   }
   33 | })
-  34 | 
+  34 |
   35 | test('an overnight record keeps its source day across every entry, reload and deletion', async ({ page }, info) => {
   36 |   await page.goto('/#/time?date=2024-03-01')
   37 |   await page.locator('.app-topbar').getByRole('button', { name: '记录行动' }).click()
@@ -111,5 +111,5 @@ Call log:
   64 |   await expect(page).toHaveURL(/date=2024-03-01$/)
   65 |   await expect(row).toHaveCount(0)
   66 | })
-  67 | 
+  67 |
 ```
