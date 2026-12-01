@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>015 · 同名子项录入验收</title><main>
+<h1>统一录入时辨认同名计划子项 · v3.13.1</h1><p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题与基线</a> · <a href="使用说明.html">使用说明</a></p>
+<h2>把附录的进展记在附录</h2><p>同一份旧存档原先会出现两个“核对引用”。更新后，录入入口显示“核对引用 · 正文”和“核对引用 · 附录”。在 390 像素窄屏上选择附录，表单带入“学习”类别。保存后只有附录子项显示新日志，导出的存档里只新增一条未计时进展。正文、完成状态与累计用时均符合原始存档。<a href="基线/同名子项.jsonl">更新前</a> · <a href="验证过程/同名子项.jsonl">更新后</a> · <a href="验收/窄屏录入.png">窄屏截图</a>。</p>
+<p>通过键盘将嵌套分组移到最外层、改名，再从其子项直接打开记录入口。表单展示新路径，隐藏已删除子项，仍可切换为整份计划写日志。同组重名、相同说明，以及原始名称恰好等于自动生成标签的情况另有单元测试。<a href="验收/计划移动与录入.log">浏览器联调</a>。</p>
+<p>用同一脚本生成两个合成计划，在本机各运行五次。6000 个节点、3000 个分组的选项遍历中位数由 270.6 毫秒降至 6.8 毫秒；3501 个节点的深层树由 182.4 毫秒降至 1.8 毫秒。计时范围为生成选项的函数调用。<a href="验证过程/较大计划.mjs">脚本</a> · <a href="验证过程/较大计划-调整前.jsonl">调整前</a> · <a href="验证过程/较大计划-调整后.jsonl">调整后</a>。</p>
+<h2>发布验收</h2><p>147 项单元测试和 85 项 Chromium 测试全部通过，版本、CSP 生成文件、严格类型和生产构建通过。Linux 原生首次运行在打开行动历史时发生 WebDriver 断线，未到达本轮新用例。对同一安装包内的可执行程序使用新测试会话从头复跑，28 项 Tauri 检查全部通过；独立 WebKitGTK 另通过 9 项。Windows、macOS 与移动端原生程序本轮未实测。<a href="验证过程/首次原生运行/运行.log">断线记录</a> · <a href="验收/最终单元.log">单元测试</a> · <a href="验收/最终浏览器.log">浏览器回归</a> · <a href="验收/iteration-015-native-build.log">生产打包</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/native-desktop/record-task-path.png">桌面截图</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p></main></html>
