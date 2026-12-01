@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import type { Todo, TodoStatus } from '../../domain/models'
 import { current, dispatch } from '../../application/runtime'
 import { priorityScore } from '../../domain/priority'
+import { deadlineStage } from '../../domain/inbox'
 import { activeTodo, matchesTodo, sortTodos, todoMinutes, type TodoSort } from '../../domain/todos'
 import { dateKey } from '../../domain/time'
 import { t, calendarDate, categoryName, duration, errorMessage } from '../../i18n'
@@ -56,7 +57,7 @@ async function changeStatus(todo: Todo, value: TodoStatus) { try { await dispatc
 async function pin(todo: Todo) { try { await dispatch({ type: 'setTodoPinned', todoId: todo.id, pinned: !todo.pinned }) } catch (failure) { notify(errorMessage(failure), 'error') } }
 async function check(todo: Todo, subtaskId: string, completed: boolean) { try { await dispatch({ type: 'setTodoSubtask', todoId: todo.id, subtaskId, completed }) } catch (failure) { notify(errorMessage(failure), 'error') } }
 function timeLink(todo: Todo) { const record = current.value.records.filter(record => todo.recordIds.includes(record.id)).sort((a, b) => Date.parse(b.endAt) - Date.parse(a.endAt))[0]; return { path: '/time', query: record ? { date: dateKey(record.startAt, current.value.preferences.timeZone), record: record.id } : {} } }
-function dueSoon(todo: Todo) { const remaining = todo.deadline ? Date.parse(todo.deadline) - Date.parse(now.value) : Infinity; return activeTodo(todo) && remaining > 0 && remaining <= (todo.deadlineWarningDays ?? 3) * 86400000 }
+function dueSoon(todo: Todo) { return deadlineStage(todo, Date.parse(now.value)) === 'upcoming' }
 async function remove(todo: Todo) {
   if (!await confirmAction(t('todos.deleteConfirm'))) return
   try { await dispatch({ type: 'deleteTodo', todoId: todo.id }) } catch (failure) { notify(errorMessage(failure), 'error') }
@@ -73,7 +74,7 @@ function menu(todo: Todo) {
 }
 </script>
 <template>
-  <PageHeader :back="activityOrigin(route.query)" :title="t('todos.title')" :subtitle="t('todos.subtitle')"><UiButton @click="edit()"><Icon name="plus" :size="18" />{{ t('todos.add') }}</UiButton></PageHeader>
+  <PageHeader :back="route.query.from === 'inbox' ? '/inbox' : activityOrigin(route.query)" :title="t('todos.title')" :subtitle="t('todos.subtitle')"><UiButton @click="edit()"><Icon name="plus" :size="18" />{{ t('todos.add') }}</UiButton></PageHeader>
   <Panel>
     <div class="panel-body stack">
       <form class="quick-capture" @submit.prevent="capture"><label class="field grow"><span class="sr-only">{{ t('todos.placeholder') }}</span><input v-model="quick" class="input" :placeholder="t('todos.placeholder')" /></label><UiButton type="submit" variant="primary" :disabled="busy || !quick.trim()"><Icon name="plus" :size="18" />{{ t('todos.add') }}</UiButton></form>

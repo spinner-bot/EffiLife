@@ -1,10 +1,21 @@
 import type { CommandContext, OperationResult, Workspace } from './models'
 import type { WorkspaceCommand } from './commands'
 import { requireCondition, requireTitle } from './errors'
+import { deadlineStage } from './inbox'
 import { instant } from './time'
 import { assertRecurrence, nextTodoOccurrence } from './todo-recurrence'
 
 export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand, context: CommandContext): OperationResult | undefined {
+  if (command.type === 'readReminders') {
+    const todos = new Map(workspace.todos.map(todo => [todo.id, todo]))
+    const now = Date.parse(context.now)
+    for (const key of command.reminders) {
+      const todo = todos.get(key.todoId)
+      if (!todo || !todo.deadline || todo.deadline !== key.deadline || deadlineStage(todo, now) !== key.stage) continue
+      todo.readReminder = { deadline: todo.deadline, stage: key.stage }
+    }
+    return {}
+  }
   if (command.type === 'saveTodo') {
     const current = command.todoId ? workspace.todos.find(todo => todo.id === command.todoId) : undefined
     requireCondition(!command.todoId || current, 'validation.todoMissing')
@@ -38,6 +49,7 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
       recurrence: command.recurrence === undefined ? current?.recurrence : command.recurrence || undefined,
       deadlineWarningDays: warning,
     }
+    if (current && current.deadline !== value.deadline) delete current.readReminder
     if (current) Object.assign(current, value)
     else workspace.todos.push(value)
     return { entityId: id }
@@ -46,6 +58,7 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
     const todo = workspace.todos.find(item => item.id === command.todoId)
     requireCondition(todo, 'validation.todoMissing')
     requireCondition(['pending', 'in-progress', 'completed', 'archived', 'cancelled'].includes(command.status), 'validation.todoMissing')
+    if (command.status !== todo.status && ['completed', 'archived', 'cancelled'].includes(command.status)) delete todo.readReminder
     if (command.status === 'completed' && todo.status !== 'completed' && todo.recurrence && !todo.nextOccurrenceId) {
       const next = nextTodoOccurrence(todo, context.now, workspace.preferences.timeZone)!
       const nextId = context.id()
