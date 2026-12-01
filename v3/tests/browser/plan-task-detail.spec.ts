@@ -97,3 +97,45 @@ test('reads archived logs at their original precision and retains the route back
   await page.getByRole('link', { name: /返回.*行动历史/ }).click()
   await expect(history).toBeFocused()
 })
+
+test('keeps overlapping actual and confirmed time distinct and restores a paged source record', async ({ page }) => {
+  const { state, plan } = groupedPlan()
+  const record = { categoryId: 'work', source: 'archive' as const, timing: 'actual' as const, planId: plan.id, taskId: 'proof-a', note: '' }
+  state.records.push(
+    { ...record, id: 'first', title: '核对原书页码', startAt: start, endAt: '2026-04-08T01:20:00Z' },
+    { ...record, id: 'reference', title: '核对图版', startAt: '2026-04-08T01:10:00Z', endAt: '2026-04-08T01:25:00Z', timing: 'confirmed-reference' })
+  for (let index = 0; index < 30; index++) {
+    const ms = Date.parse(start) + (60 + index) * 60_000
+    state.records.push({ ...record, id: 'new-' + index, title: '批注 ' + index, startAt: new Date(ms).toISOString(), endAt: new Date(ms + 1000).toISOString() })
+  }
+  await restoreForTest(page, state)
+  await page.goto('/#/plans/proof/tasks/proof-a')
+  await expect(page.locator('.task-summary .stat-value')).toHaveText('25 分钟 30 秒')
+  await expect(page.locator('.task-summary')).toContainText('10 分钟 重叠时间')
+  await expect(page.locator('.task-summary')).toContainText('15 分钟 来自已确认的参考区间')
+  await expect(page.locator('.task-session')).toHaveCount(30)
+  await page.getByRole('button', { name: '显示更早的行动' }).click()
+  const link = page.locator('#task-record-reference')
+  await expect(link).toContainText('已确认参考区间')
+  await link.click()
+  await expect(page.getByRole('heading', { name: '核对图版' })).toBeVisible()
+  await page.reload()
+  await page.getByRole('link', { name: '返回', exact: true }).click()
+  await expect(link).toBeFocused()
+  await expect(page.locator('.task-session')).toHaveCount(32)
+  await page.getByRole('link', { name: '返回', exact: true }).click()
+  await expect(page.locator('#plan-row-task-proof-a')).toBeFocused()
+})
+
+test('a deleted item, a group or an unknown task gives a working return to the plan', async ({ page }) => {
+  const { state, plan } = groupedPlan()
+  plan.nodes[2]!.deletedAt = start
+  await restoreForTest(page, state)
+  for (const id of ['proof-b', 'chapter', 'unknown']) {
+    await page.goto('/#/plans/proof/tasks/' + id)
+    await expect(page.getByRole('heading', { name: '找不到这个计划子项' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '记录进展', exact: true })).toHaveCount(0)
+    await page.getByRole('link', { name: '返回', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '出版校样' })).toBeVisible()
+  }
+})
