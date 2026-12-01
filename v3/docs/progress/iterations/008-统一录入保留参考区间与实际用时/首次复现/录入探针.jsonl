@@ -1,0 +1,3 @@
+{"scenario":"elapsed across a repeated hour","requested":45,"calculated":"2026-11-01T06:30:00.000Z","reparsed":"2026-11-01T05:30:00.000Z","displayedMinutes":105}
+{"scenario":"confirm a recent exact observation","observed":"2026-12-02T08:00:37.625Z","rounded":"2026-12-02T08:00:00.000Z","observedSeconds":22.375,"roundedSeconds":60}
+{"scenario":"record at the current repeated hour","actual":"2026-11-01T06:18:00.000Z","stored":"2026-11-01T05:18:00.000Z"}

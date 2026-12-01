@@ -3,12 +3,12 @@ import { computed, reactive, ref, watch } from 'vue'
 import { current, dispatch } from '../../application/runtime'
 import { DomainError } from '../../domain/errors'
 import { effectivePlanCategory } from '../../domain/plans'
-import { referenceFor, minutesBetween } from '../../domain/time'
+import { referenceFor, minutesBetween, zonedInstant } from '../../domain/time'
 import { activeTodo } from '../../domain/todos'
 import { newItemCategory } from '../../domain/category-default'
 import { dateTimeInput, defaultRecordEnd, parseDateTimeInput } from '../../ui/datetime'
 import { recording, confirmAction, notify } from '../../ui/state'
-import { t, errorMessage } from '../../i18n'
+import { t, exactDuration, recordClock, errorMessage } from '../../i18n'
 import CategorySelect from '../categories/CategorySelect.vue'
 import UiDialog from '../../ui/UiDialog.vue'
 import UiButton from '../../ui/UiButton.vue'
@@ -18,9 +18,12 @@ function standaloneCategory() {
   const categories = current.value.categories
   return categories.find(item => item.id === recording.categoryId)?.id || newItemCategory(current.value)
 }
-const blank = (date?: string) => ({
+const zone = ref(current.value.preferences.timeZone)
+const exactStart = ref<string>()
+const exactEnd = ref<string>()
+const blank = (endAt = '') => ({
   title: '', content: '', target: '', planId: '', taskId: '', todoId: '', categoryId: standaloneCategory(),
-  startAt: '', endAt: defaultRecordEnd(new Date().toISOString(), current.value.preferences.timeZone, date),
+  startAt: '', endAt,
   withTime: true, complete: false, reference: false,
 })
 const form = reactive(blank())
@@ -34,20 +37,28 @@ const plan = computed(() => plans.value.find(item => item.id === form.planId))
 const todos = computed(() => current.value.todos.filter(todo => activeTodo(todo) || todo.id === recording.todoId))
 const todo = computed(() => todos.value.find(item => item.id === form.todoId))
 const tasks = computed(() => plan.value?.nodes.filter(node => node.kind === 'task' && !node.deletedAt) || [])
+function startInstant() { return parseDateTimeInput(form.startAt, zone.value, exactStart.value) }
+function endInstant() { return parseDateTimeInput(form.endAt, zone.value, exactEnd.value) }
 const reference = computed(() => {
-  try { return referenceFor(current.value, parseDateTimeInput(form.endAt, current.value.preferences.timeZone)) } catch { return undefined }
+  try { return referenceFor(current.value, endInstant()) } catch { return undefined }
 })
 const elapsed = computed(() => {
-  try { return minutesBetween(parseDateTimeInput(form.startAt, current.value.preferences.timeZone), parseDateTimeInput(form.endAt, current.value.preferences.timeZone)) } catch { return 0 }
+  try { return minutesBetween(startInstant(), endInstant()) } catch { return 0 }
 })
-watch([() => form.startAt, () => form.endAt], () => { durationInput.value = elapsed.value > 0 ? String(elapsed.value) : '' }, { flush: 'sync' })
+watch(elapsed, minutes => { durationInput.value = minutes > 0 ? String(Number(minutes.toFixed(6))) : '' }, { flush: 'sync' })
 watch(() => recording.sequence, () => {
-  Object.assign(form, blank(recording.date), { planId: recording.planId, taskId: recording.taskId, todoId: recording.todoId, target: recording.planId ? 'plan:' + recording.planId : recording.todoId ? 'todo:' + recording.todoId : '' })
+  const now = new Date().toISOString()
+  zone.value = current.value.preferences.timeZone
+  const endAt = defaultRecordEnd(now, zone.value, recording.date)
+  exactStart.value = undefined
+  exactEnd.value = zonedInstant(endAt, zone.value, now)
+  Object.assign(form, blank(endAt), { planId: recording.planId, taskId: recording.taskId, todoId: recording.todoId, target: recording.planId ? 'plan:' + recording.planId : recording.todoId ? 'todo:' + recording.todoId : '' })
   if (recording.planId) {
     const selected = plans.value.find(item => item.id === recording.planId)
     if (selected) form.categoryId = effectivePlanCategory(current.value, selected, recording.taskId || undefined)
   }
   if (recording.todoId) { const selected = current.value.todos.find(item => item.id === recording.todoId); if (selected) { form.categoryId = selected.categoryId; form.title = selected.title } }
+  durationInput.value = ''
   initial = JSON.stringify(form)
   operationId = crypto.randomUUID()
   error.value = ''
@@ -67,19 +78,23 @@ function changeTask() {
   form.complete = false
 }
 function useReference() {
-  if (!reference.value) return
-  form.startAt = dateTimeInput(reference.value.startAt, current.value.preferences.timeZone)
-  form.endAt = dateTimeInput(reference.value.endAt, current.value.preferences.timeZone)
+  const selected = reference.value
+  if (!selected) return
+  exactStart.value = selected.startAt
+  exactEnd.value = selected.endAt
+  form.startAt = dateTimeInput(selected.startAt, zone.value)
+  form.endAt = dateTimeInput(selected.endAt, zone.value)
   form.withTime = true
   form.reference = true
 }
 function setDuration(event: Event) {
   durationInput.value = (event.target as HTMLInputElement).value
   const minutes = Number(durationInput.value)
-  if (!Number.isInteger(minutes) || minutes <= 0 || !form.endAt) return
+  if (!Number.isFinite(minutes) || minutes <= 0 || !form.endAt) return
   try {
-    const end = parseDateTimeInput(form.endAt, current.value.preferences.timeZone)
-    form.startAt = dateTimeInput(new Date(Date.parse(end) - minutes * 60000).toISOString(), current.value.preferences.timeZone)
+    const start = new Date(Date.parse(endInstant()) - Math.round(minutes * 60000)).toISOString()
+    exactStart.value = start
+    form.startAt = dateTimeInput(start, zone.value)
     form.reference = false
   } catch (failure) { error.value = errorMessage(failure) }
 }
@@ -92,17 +107,18 @@ async function save() {
   error.value = ''
   saving.value = true
   try {
-    const timeZone = current.value.preferences.timeZone
-    if (form.withTime && (!durationInput.value || elapsed.value <= 0 || Math.abs(Number(durationInput.value) - elapsed.value) > 1e-6)) throw new DomainError('validation.durationMismatch')
+    const endAt = endInstant()
+    const enteredMinutes = Number(durationInput.value)
+    if (form.withTime && (!Number.isFinite(enteredMinutes) || enteredMinutes <= 0 || elapsed.value <= 0 || Math.abs(enteredMinutes - elapsed.value) > 1e-6)) throw new DomainError('validation.durationMismatch')
     await dispatch({
       type: 'recordAction', title: form.title || undefined, content: form.content,
       planId: form.planId || undefined, taskId: form.taskId || undefined,
       todoId: form.todoId || undefined, completeTodo: Boolean(form.todoId && form.complete),
       categoryId: form.categoryId, completeTask: Boolean(form.taskId && form.complete),
-      occurredAt: parseDateTimeInput(form.endAt, timeZone),
-      startAt: form.withTime ? parseDateTimeInput(form.startAt, timeZone) : undefined,
-      endAt: form.withTime ? parseDateTimeInput(form.endAt, timeZone) : undefined,
-      expectedMinutes: form.withTime ? Number(durationInput.value) : undefined,
+      occurredAt: endAt,
+      startAt: form.withTime ? startInstant() : undefined,
+      endAt: form.withTime ? endAt : undefined,
+      expectedMinutes: form.withTime ? enteredMinutes : undefined,
       timing: form.reference ? 'confirmed-reference' : 'actual',
     }, operationId)
     recording.open = false
@@ -120,16 +136,16 @@ async function save() {
       </div>
       <label class="field"><span>{{ t('form.content') }}</span><textarea v-model="form.content" class="textarea" :placeholder="t('form.contentPlaceholder')" :required="!form.taskId && Boolean(form.planId)" /></label>
       <label class="field"><span>{{ t('form.category') }}</span><CategorySelect v-model="form.categoryId" required /></label>
-      <label v-if="plan" class="check-field"><input v-model="form.withTime" type="checkbox" /><span>{{ t('form.withTime') }}</span></label>
+      <label v-if="plan" class="check-field"><input v-model="form.withTime" type="checkbox" /><span>{{ t(form.reference ? 'record.withReferenceTime' : 'form.withTime') }}</span></label>
       <label v-if="!form.withTime" class="field"><span>{{ t('form.logTime') }}</span><input v-model="form.endAt" class="input" type="datetime-local" required /></label>
       <div v-if="form.withTime" class="stack">
         <div class="form-grid">
           <label class="field"><span>{{ t('form.start') }}</span><input v-model="form.startAt" class="input" type="datetime-local" required @input="form.reference = false" /></label>
           <label class="field"><span>{{ t('form.end') }}</span><input v-model="form.endAt" class="input" type="datetime-local" required @input="form.reference = false" /></label>
-          <label class="field"><span>{{ t('form.duration') }} · {{ t('common.minutes', { value: '' }).trim() }}</span><input class="input" type="number" min="1" step="1" :value="durationInput" required @input="setDuration" /></label>
+          <label class="field"><span>{{ t(form.reference ? 'record.referenceDurationLabel' : 'form.duration') }} · {{ t('common.minutes', { value: '' }).trim() }}</span><input class="input" type="number" min="0" step="any" :value="durationInput" required @input="setDuration" /></label>
         </div>
-        <div v-if="reference" class="notice stack"><p>{{ t('record.reference', { minutes: Math.round(reference.minutes) }) }}</p><UiButton variant="ghost" @click="useReference"><Icon name="timer" :size="17" />{{ t('record.useReference') }}</UiButton></div>
-        <p v-if="form.reference" class="small muted">{{ t('record.referenceConfirmed') }}</p>
+        <div v-if="reference" class="notice stack"><p>{{ Number.isInteger(reference.minutes) ? t('record.reference', { minutes: reference.minutes }) : t('record.referencePrecise', { duration: exactDuration(reference.minutes) }) }}</p><UiButton variant="ghost" @click="useReference"><Icon name="timer" :size="17" />{{ t('record.useReference') }}</UiButton></div>
+        <p v-if="elapsed > 0" class="small muted" aria-live="polite"><span v-if="form.reference">{{ t('record.referenceConfirmed') }} · </span>{{ exactDuration(elapsed) }}<br>{{ recordClock(startInstant(), zone) }} – {{ recordClock(endInstant(), zone) }}</p>
       </div>
       <label v-if="form.taskId" class="check-field"><input v-model="form.complete" type="checkbox" /><span>{{ t('form.markComplete') }}</span></label>
       <label v-if="todo && todo.status !== 'completed'" class="check-field"><input v-model="form.complete" type="checkbox" /><span>{{ t('record.completeTodo') }}</span></label>

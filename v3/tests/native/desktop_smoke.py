@@ -230,7 +230,19 @@ def main():
         driver.fill(driver.element(".quick-capture input"), "使用默认类别")
         driver.button("添加待办", "document.querySelector('.quick-capture')")
         driver.wait(lambda: driver.script("return Array.from(document.querySelectorAll('.list-row')).some(row => row.textContent.includes('使用默认类别') && row.querySelector('.category-badge')?.textContent === '学习')"), "native quick capture uses the new category")
-        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native deadline reminder and read state", "check-in credited from unified recording", "precise record edit survives a native reload", "category preference reaches quick capture", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
+        driver.button("记录行动")
+        driver.fill(driver.field("名称", dialog), "回拨区间")
+        end_field = driver.field("结束时间", dialog)
+        driver.script("arguments[0].value='2026-11-01T02:15'; arguments[0].dispatchEvent(new Event('input',{bubbles:true}))", end_field)
+        driver.fill(driver.element("[role=dialog] input[type=number]"), "45")
+        driver.button("保存", dialog)
+        driver.wait(lambda: driver.script("return !document.querySelector('[role=dialog]')"))
+        driver.script("location.hash='/time?date=2026-11-01'")
+        link = driver.wait(lambda: driver.script("return Array.from(document.querySelectorAll('.compact-record-link')).find(item=>item.textContent.includes('回拨区间'))"), "record created across the repeated hour")
+        driver.click(link)
+        interval = driver.wait(lambda: driver.script("return document.querySelector('.detail-grid')?.textContent"))
+        assert all(part in interval for part in ["01:30:00", "02:15:00", "45 分钟", "GMT-5"]), interval
+        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native deadline reminder and read state", "check-in credited from unified recording", "precise record edit survives a native reload", "category preference reaches quick capture", "typed elapsed time across a repeated hour", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print("Tauri desktop smoke passed:", ", ".join(report["checks"]), flush=True)
 
