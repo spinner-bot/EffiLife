@@ -1,5 +1,5 @@
 import type { Category, TimeRecord, Workspace } from './models'
-import { intervalsForDate, unionMinutes } from './time'
+import { dayBounds, unionMinutes } from './time'
 import { resolveTimePlan } from './time-planning'
 
 export interface CategorySegment {
@@ -41,12 +41,21 @@ export function categoryTargets(workspace: Workspace, date: string): Map<string,
 
 export function categoryDetails(workspace: Workspace, date: string): CategoryDetail[] {
   const targets = categoryTargets(workspace, date)
+  const [start, end] = dayBounds(date, workspace.preferences.timeZone)
+  const byCategory = new Map<string, CategorySegment[]>()
+  for (const record of workspace.records) {
+    const from = Math.max(start, Date.parse(record.startAt)), until = Math.min(end, Date.parse(record.endAt))
+    if (from >= until) continue
+    const segment: CategorySegment = {
+      record, minutes: (until - from) / 60000, intervals: [[from, until]],
+      color: recordColor(record.id), length: 0, offset: 0,
+    }
+    const existing = byCategory.get(record.categoryId)
+    if (existing) existing.push(segment)
+    else byCategory.set(record.categoryId, [segment])
+  }
   return workspace.categories.flatMap((category): CategoryDetail[] => {
-    const records = workspace.records.filter(record => record.categoryId === category.id).flatMap(record => {
-      const intervals = intervalsForDate([record], date, workspace.preferences.timeZone)
-      if (!intervals.length) return []
-      return [{ record, minutes: unionMinutes(intervals), intervals, color: recordColor(record.id), length: 0, offset: 0 }]
-    }).sort((a, b) => Date.parse(a.record.startAt) - Date.parse(b.record.startAt))
+    const records = (byCategory.get(category.id) || []).sort((a, b) => Date.parse(a.record.startAt) - Date.parse(b.record.startAt))
     const target = targets.get(category.id) ?? 0
     // A planned category still earns a ring before its first record, so the
     // remaining goal stays visible instead of the whole card disappearing.

@@ -6,7 +6,7 @@ import { current, dispatch } from '../../application/runtime'
 import { dateKey, minutesBetween, validDay } from '../../domain/time'
 import { t, calendarDate, clock, duration, categoryName, errorMessage } from '../../i18n'
 import { confirmAction, notify } from '../../ui/state'
-import { returnToHistory } from '../history/history-route'
+import { activityOrigin } from '../history/history-route'
 import PageHeader from '../../ui/PageHeader.vue'
 import Panel from '../../ui/Panel.vue'
 import EmptyState from '../../ui/EmptyState.vue'
@@ -20,10 +20,10 @@ const record = computed<TimeRecord | undefined>(() => current.value.records.find
 const day = computed(() => record.value ? dateKey(record.value.startAt, current.value.preferences.timeZone) : '')
 const endDay = computed(() => record.value ? dateKey(record.value.endAt, current.value.preferences.timeZone) : '')
 const backTo = computed(() => {
-  const history = returnToHistory(route.query)
-  if (history) return history
+  const origin = activityOrigin(route.query)
+  if (origin) return origin
   const date = validDay(route.query.date, current.value.preferences.timeZone) || day.value
-  return date ? '/time?date=' + date : '/time'
+  return { name: 'time', query: { date: date || undefined, week: validDay(route.query.week, current.value.preferences.timeZone) } }
 })
 const editing = ref<TimeRecord>()
 const plan = computed(() => record.value?.planId ? current.value.plans.find(item => item.id === record.value!.planId) : undefined)

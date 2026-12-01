@@ -15,13 +15,14 @@ export function historyQuery(q: string, source: string, page = 1): LocationQuery
 }
 
 export function activityTarget(entry: Activity, origin?: LocationQueryRaw) {
-  const query = origin ? { ...origin, from: 'history' } : {}
+  const query = origin || {}
   if (entry.source === 'record') return { name: 'record', params: { id: entry.id }, query }
   if (entry.source === 'todo') return { name: 'todos', query: { ...query, todo: entry.id } }
   return { name: 'plan', params: { id: entry.planId }, query: { ...query, task: entry.taskId, log: entry.id } }
 }
 
-export function returnToHistory(query: LocationQuery) {
+export function activityOrigin(query: LocationQuery) {
+  if (query.from === 'weekly' && typeof query.date === 'string') return { name: 'weekly', query: { date: query.date, events: typeof query.events === 'string' ? query.events : undefined } }
   if (query.from !== 'history') return undefined
   const { q, source, page } = historyFilters(query)
   return { name: 'history', query: historyQuery(q, source, page) }
