@@ -22,7 +22,7 @@ export function activityTarget(entry: Activity, origin?: LocationQueryRaw) {
 }
 
 export function activityOrigin(query: LocationQuery) {
-  if (query.from === 'weekly' && typeof query.date === 'string') return { name: 'weekly', query: { date: query.date } }
+  if (query.from === 'weekly' && typeof query.date === 'string') return { name: 'weekly', query: { date: query.date, events: typeof query.events === 'string' ? query.events : undefined } }
   if (query.from !== 'history') return undefined
   const { q, source, page } = historyFilters(query)
   return { name: 'history', query: historyQuery(q, source, page) }

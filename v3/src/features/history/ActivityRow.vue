@@ -9,9 +9,9 @@ import CategoryBadge from '../categories/CategoryBadge.vue'
 import Icon from '../../ui/Icon.vue'
 import { activityTarget } from './history-route'
 
-const props = defineProps<{ entry: Activity; origin?: LocationQueryRaw; today?: string }>()
+const props = defineProps<{ entry: Activity; origin?: LocationQueryRaw; today?: string; showDate?: boolean }>()
 const timeLabel = computed(() => {
-  const day = props.today ? dateKey(props.entry.at, current.value.preferences.timeZone) : ''
+  const day = props.today || props.showDate ? dateKey(props.entry.at, current.value.preferences.timeZone) : ''
   const prefix = day && day !== props.today ? calendarDate(day) : ''
   if (props.entry.precision === 'date') return prefix
   const value = clock(props.entry.at, current.value.preferences.timeZone)

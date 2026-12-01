@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { current } from '../../application/runtime'
 import { dateKey, validDay } from '../../domain/time'
@@ -19,9 +19,10 @@ const today = computed(() => dateKey(now.value, zone.value))
 const anchor = computed(() => validDay(route.query.date, zone.value) || today.value)
 const review = computed(() => weeklyReview(current.value, anchor.value))
 const peak = computed(() => Math.max(1, ...review.value.days.map(day => day.minutes)))
-const showEvents = ref(false)
-const eventLimit = ref(20)
-watch(() => review.value.first, () => { showEvents.value = false; eventLimit.value = 20 })
+const eventPage = computed(() => typeof route.query.events === 'string' && /^[1-9]\d{0,5}$/.test(route.query.events) ? Number(route.query.events) : 0)
+function eventPages(pages: number) {
+  return router.replace({ name: 'weekly', query: { ...route.query, events: pages ? String(pages) : undefined } })
+}
 function openWeek(date?: string) {
   return router.push({ name: 'weekly', query: date ? { date } : {} })
 }
@@ -66,10 +67,10 @@ function changeDate(event: Event) {
       </div>
     </Panel>
     <Panel v-if="review.events.length" :title="t('weekly.events')">
-      <template #actions><UiButton variant="ghost" :aria-expanded="showEvents" @click="showEvents = !showEvents">{{ t(showEvents ? 'weekly.hide' : 'weekly.show') }}</UiButton></template>
-      <template v-if="showEvents">
-        <ActivityRow v-for="entry in review.events.slice(0, eventLimit)" :key="entry.source + ':' + entry.id" :entry="entry" :origin="{ from: 'weekly', date: anchor }" />
-        <UiButton v-if="eventLimit < review.events.length" @click="eventLimit += 20">{{ t('history.more') }}</UiButton>
+      <template #actions><UiButton variant="ghost" :aria-expanded="Boolean(eventPage)" @click="eventPages(eventPage ? 0 : 1)">{{ t(eventPage ? 'weekly.hide' : 'weekly.show') }}</UiButton></template>
+      <template v-if="eventPage">
+        <ActivityRow v-for="entry in review.events.slice(0, eventPage * 20)" :key="entry.source + ':' + entry.id" :entry="entry" :origin="{ from: 'weekly', date: anchor, events: String(eventPage) }" show-date />
+        <UiButton v-if="eventPage * 20 < review.events.length" @click="eventPages(eventPage + 1)">{{ t('history.more') }}</UiButton>
       </template>
     </Panel>
     <Panel :title="t('weekly.categories')"><div class="panel-body stack">
