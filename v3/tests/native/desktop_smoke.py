@@ -96,6 +96,18 @@ def main():
         driver.click(driver.element(".inbox-link"))
         driver.button("全部标为已读")
         driver.wait(lambda: driver.script("return !document.querySelector('.inbox-count') && Boolean(document.querySelector('.inbox-row'))"), "native receipt")
+        deadline = driver.script("return document.querySelector('.inbox-row time').dateTime")
+        driver.click(driver.element(".snooze-button"))
+        driver.click(driver.wait(lambda: driver.script("return Array.from(document.querySelectorAll('[role=menuitem]')).find(item => item.textContent.trim() === '30 分钟后')")))
+        driver.wait(lambda: driver.script("return Boolean(document.querySelector('.wake-time time'))"), "native reminder deferral")
+        wake = driver.script("return document.querySelector('.wake-time time').dateTime")
+        driver.call("POST", "/refresh", {})
+        driver.wait(lambda: driver.script("return document.querySelector('.wake-time time')?.dateTime === arguments[0] && !document.querySelector('.inbox-count')", wake), "reminder deferral after native reload")
+        assert driver.script("return document.querySelector('.inbox-row time').dateTime") == deadline
+        snapshot("snoozed-reminder.png")
+        driver.click(driver.element(".snooze-button"))
+        driver.click(driver.wait(lambda: driver.script("return Array.from(document.querySelectorAll('[role=menuitem]')).find(item => item.textContent.trim() === '现在提醒')")))
+        driver.wait(lambda: driver.script("return document.querySelector('.inbox-count')?.textContent === '1' && !document.querySelector('.wake-time')"), "resumed reminder is unread")
         driver.click(driver.element(".inbox-row"))
         driver.wait(lambda: driver.script("return Boolean(document.querySelector('.list-row[data-selected=true] .todo-check'))"))
         driver.click(driver.element(".todo-check"))
@@ -259,7 +271,7 @@ def main():
         driver.click(driver.element(".back-link"))
         driver.wait(lambda: driver.script("return document.activeElement?.classList.contains('activity-row') && document.activeElement.textContent.includes('回拨区间')"), "date-filtered history restores the original row")
         assert driver.script("return Array.from(document.querySelectorAll('.history-dates input')).map(input => input.value)") == ["2026-11-01", "2026-11-01"]
-        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "daily review opens untimed completion and restores focus", "native deadline reminder and read state", "check-in credited from unified recording", "precise record edit survives a native reload", "category preference reaches quick capture", "typed elapsed time across a repeated hour", "date-filtered action history restores the source row", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
+        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "daily review opens untimed completion and restores focus", "native deadline reminder and read state", "snooze persists across reload and resume restores unread", "check-in credited from unified recording", "precise record edit survives a native reload", "category preference reaches quick capture", "typed elapsed time across a repeated hour", "date-filtered action history restores the source row", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print("Tauri desktop smoke passed:", ", ".join(report["checks"]), flush=True)
 
