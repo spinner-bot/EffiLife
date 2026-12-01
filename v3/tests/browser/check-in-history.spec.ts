@@ -55,7 +55,7 @@ test('compares existing action days against an edited target and never counts fu
   const toggle = goal.getByRole('button', { name: 'Previous six weeks · Study' })
   await toggle.click()
   const weeks = goal.getByRole('list', { name: 'Check-in days in the previous six weeks' })
-  await expect(weeks.getByRole('link').first()).toContainText('Nov 22')
+  await expect(weeks.getByRole('link').first()).toContainText('November 22')
   await expect(weeks.getByRole('link').first()).toContainText('2 / 3')
   await expect(goal).toContainText('reached it in 0 of the previous six full weeks')
   await goal.getByRole('button', { name: 'More actions' }).click()
