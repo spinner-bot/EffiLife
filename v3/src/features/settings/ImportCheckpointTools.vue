@@ -15,7 +15,7 @@ import { notify } from '../../ui/state'
 
 const props = defineProps<{ recovery?: boolean; disabled?: boolean }>()
 const opener = ref<InstanceType<typeof UiButton>>()
-function returnFocus() { return opener.value?.$el as HTMLButtonElement | undefined }
+function returnFocus(): HTMLElement | null { return opener.value?.$el ?? null }
 const available = ref(false), busy = ref(false), error = ref(''), outdated = ref(false)
 const review = shallowRef<{ copy: ImportCheckpoint; revision: number | null; current?: ReturnType<typeof workspaceCounts> }>()
 const stale = computed(() => outdated.value || Boolean(review.value && workspace.value && review.value.revision !== workspace.value.revision))
