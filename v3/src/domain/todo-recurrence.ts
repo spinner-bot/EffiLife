@@ -1,22 +1,24 @@
 import type { Todo, TodoRecurrence } from './models'
-import { dateKey, localTimestamp, zonedInstant } from './time'
+import { dateKey, localTimestamp, validDay, zonedInstant } from './time'
 import { requireCondition } from './errors'
 
 export function assertRecurrence(value: TodoRecurrence): void {
   requireCondition(value && ['day', 'week', 'month'].includes(value.frequency) && Number.isSafeInteger(value.interval) && value.interval > 0, 'validation.invalidRecurrence')
   requireCondition(value.anchorDay === undefined || Number.isInteger(value.anchorDay) && value.anchorDay >= 1 && value.anchorDay <= 31, 'validation.invalidRecurrence')
 }
-function resolveLocal(date: string, clock: string, zone: string): string {
+function resolveLocal(date: string, clock: string, zone: string): string | undefined {
   // If a spring transition removes the local clock time, use the first valid
   // minute after it; never silently convert it to a different calendar date.
   const local = date + 'T' + clock
   try { return zonedInstant(local, zone) } catch { /* Fall through for a missing clock time. */ }
+  if (!validDay(date, zone)) return undefined
   const desired = Date.parse(local.slice(0, 16) + ':00Z')
-  for (let offset = 1; offset <= 180; offset++) {
-    const local = new Date(desired + offset * 60000).toISOString().slice(0, 16)
-    try { return zonedInstant(local, zone) } catch { /* Try the next local minute. */ }
+  const end = Date.parse(date + 'T23:59:00Z')
+  for (let instant = desired + 60000; instant <= end; instant += 60000) {
+    const minute = new Date(instant).toISOString().slice(0, 16)
+    try { return zonedInstant(minute, zone) } catch { /* Try the next local minute. */ }
   }
-  requireCondition(false, 'validation.invalidRecurrence')
+  return undefined
 }
 export function nextTodoOccurrence(todo: Todo, completedAt: string, timeZone: string) {
   const rule = todo.recurrence
@@ -41,7 +43,7 @@ export function nextTodoOccurrence(todo: Todo, completedAt: string, timeZone: st
     } else target = new Date(Date.parse(date + 'T12:00:00Z') + steps * stepDays * 86400000)
     requireCondition(Number.isFinite(target.getTime()) && target.getUTCFullYear() <= 9999, 'validation.invalidRecurrence')
     const at = resolveLocal(target.toISOString().slice(0, 10), clock, timeZone)
-    if (Date.parse(at) > Date.parse(completedAt)) return { at, recurrence: { ...rule, anchorDay: rule.frequency === 'month' ? anchorDay : undefined } }
+    if (at && Date.parse(at) > Date.parse(completedAt)) return { at, recurrence: { ...rule, anchorDay: rule.frequency === 'month' ? anchorDay : undefined } }
   }
   requireCondition(false, 'validation.invalidRecurrence')
 }
