@@ -5,6 +5,8 @@ test-results/
 playwright-report/
 .tools/
 .cache/
+/backups/*.zip
+/backups/*.zip.sha256
 *.tsbuildinfo
 .env.local
 apps/desktop/src-tauri/target/
