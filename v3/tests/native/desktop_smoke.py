@@ -87,6 +87,12 @@ def main():
         driver.wait(lambda: driver.script("return document.querySelector('.list-row')?.textContent.includes('原生桌面真实待办')"))
         driver.call("POST", "/refresh", {})
         driver.wait(lambda: driver.script("return document.querySelector('.list-row')?.textContent.includes('原生桌面真实待办')"), "native IndexedDB persistence")
+        driver.click(driver.element(".todo-check"))
+        driver.script("location.hash='/history?source=todo'")
+        driver.wait(lambda: driver.script("return document.querySelector('.activity-row')?.textContent.includes('原生桌面真实待办')"), "completed to-do in activity history")
+        driver.click(driver.element(".activity-row"))
+        driver.wait(lambda: driver.script("return document.querySelector('.list-row[data-selected=true]')?.textContent.includes('原生桌面真实待办')"), "history opens original to-do")
+        driver.click(driver.element(".todo-check"))
         driver.script("location.hash='/more/settings'")
         driver.wait(lambda: driver.script("return Boolean(document.querySelector('input[aria-label=\"导入存档\"]'))"))
         forbidden = output / "unselected-path.d3el"
@@ -167,7 +173,7 @@ def main():
         driver.wait(lambda: driver.script("return Boolean(document.querySelector('.quick-capture')) && document.querySelectorAll('.list-row').length===2"), "durable backup restore after process restart")
         rect = driver.call("GET", "/window/rect")
         subprocess.run([sys.executable, str(ROOT / "scripts/capture-display.py"), str(output / "desktop.png"), *[str(rect[key]) for key in ["x", "y", "width", "height"]]], env=env, check=True)
-        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
+        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print("Tauri desktop smoke passed:", ", ".join(report["checks"]), flush=True)
 

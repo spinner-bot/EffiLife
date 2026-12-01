@@ -3,16 +3,20 @@ import { computed } from 'vue'
 import { RouterLink, type LocationQueryRaw } from 'vue-router'
 import type { Activity } from '../../domain/activity-history'
 import { current } from '../../application/runtime'
-import { t, duration, clock } from '../../i18n'
+import { t, calendarDate, duration, clock } from '../../i18n'
+import { dateKey } from '../../domain/time'
 import CategoryBadge from '../categories/CategoryBadge.vue'
 import Icon from '../../ui/Icon.vue'
 import { activityTarget } from './history-route'
 
-const props = defineProps<{ entry: Activity; origin?: LocationQueryRaw; compact?: boolean }>()
+const props = defineProps<{ entry: Activity; origin?: LocationQueryRaw; today?: string }>()
 const timeLabel = computed(() => {
-  if (props.entry.precision === 'date') return ''
+  const day = props.today ? dateKey(props.entry.at, current.value.preferences.timeZone) : ''
+  const prefix = day && day !== props.today ? calendarDate(day) : ''
+  if (props.entry.precision === 'date') return prefix
   const value = clock(props.entry.at, current.value.preferences.timeZone)
-  return props.entry.precision === 'hour' ? t('common.approxHour', { hour: value.split(':')[0]! }) : value
+  const time = props.entry.precision === 'hour' ? t('common.approxHour', { hour: value.split(':')[0]! }) : value
+  return [prefix, time].filter(Boolean).join(' · ')
 })
 </script>
 <template>
@@ -24,10 +28,10 @@ const timeLabel = computed(() => {
         <strong v-if="timeLabel">{{ timeLabel }}</strong>
         <span>{{ entry.minutes === undefined ? t('history.' + entry.source) : duration(entry.minutes) }}</span>
         <span v-if="entry.timing === 'confirmed-reference'">{{ t('record.estimated') }}</span>
-        <span v-if="!compact && entry.context.length">{{ entry.context.join(' · ') }}</span>
+        <span v-if="!today && entry.context.length">{{ entry.context.join(' · ') }}</span>
       </div>
-      <p v-if="!compact && entry.content && entry.content !== entry.title" class="activity-note">{{ entry.content }}</p>
-      <p v-if="!compact && entry.logContent" class="activity-note">{{ entry.logContent }}</p>
+      <p v-if="!today && entry.content && entry.content !== entry.title" class="activity-note">{{ entry.content }}</p>
+      <p v-if="!today && entry.logContent" class="activity-note">{{ entry.logContent }}</p>
     </div>
     <Icon name="next" :size="16" />
   </RouterLink>

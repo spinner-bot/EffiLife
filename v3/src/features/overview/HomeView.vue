@@ -54,7 +54,7 @@ async function completeTodo(id: string) {
       </Panel>
       <Panel :title="t('home.recent')">
         <template #actions><RouterLink to="/history" class="text-link">{{ t('history.title') }}<Icon name="arrow" :size="16" /></RouterLink></template>
-        <ActivityRow v-for="activity in recent" :key="activity.source + ':' + activity.id" :entry="activity" compact />
+        <ActivityRow v-for="activity in recent" :key="activity.source + ':' + activity.id" :entry="activity" :today="date" />
         <EmptyState v-if="!recent.length" :title="t('home.emptyRecordsTitle')" icon="log"><button type="button" class="button ghost" @click="openRecord()">{{ t('common.record') }}<Icon name="arrow" :size="16" /></button></EmptyState>
       </Panel>
     </div>
