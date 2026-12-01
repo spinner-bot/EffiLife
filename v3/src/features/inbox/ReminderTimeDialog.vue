@@ -8,7 +8,7 @@ import { dateTimeInput } from '../../ui/datetime'
 import UiButton from '../../ui/UiButton.vue'
 import UiDialog from '../../ui/UiDialog.vue'
 
-const props = defineProps<{ message?: InboxMessage }>()
+const props = defineProps<{ message?: InboxMessage; returnFocus: () => HTMLElement | null }>()
 const emit = defineEmits<{ close: []; saved: [instant: string] }>()
 const local = ref(''), zone = ref('UTC'), selected = ref(''), error = ref(''), busy = ref(false)
 watch(() => props.message, message => {
@@ -25,8 +25,10 @@ const original = computed(() => {
   const previous = props.message?.snoozedUntil
   return previous && dateTimeInput(previous, zone.value) === local.value ? previous : undefined
 })
-const occurrence = computed(() => selected.value || choices.value.find(value =>
-  original.value && Math.floor(Date.parse(value) / 60_000) === Math.floor(Date.parse(original.value) / 60_000)) || '')
+function matchesOriginalMinute(value: string) {
+  return original.value !== undefined && Math.floor(Date.parse(value) / 60_000) === Math.floor(Date.parse(original.value) / 60_000)
+}
+const occurrence = computed(() => selected.value || choices.value.find(matchesOriginalMinute) || '')
 const deadline = computed(() => {
   const at = props.message?.deadline
   return at ? calendarDate(dateKey(at, zone.value), { year: 'numeric' }) + ' · ' + clock(at, zone.value, 'shortOffset') : ''
@@ -36,7 +38,7 @@ async function save() {
   if (!message || busy.value) return
   const candidate = choices.value.length === 1 ? choices.value[0] : occurrence.value
   if (!candidate) { error.value = t(choices.value.length ? 'inbox.chooseOccurrence' : 'inbox.missingLocalTime'); return }
-  const at = original.value && Math.floor(Date.parse(candidate) / 60_000) === Math.floor(Date.parse(original.value) / 60_000) ? original.value : candidate
+  const at = original.value && matchesOriginalMinute(candidate) ? original.value : candidate
   busy.value = true; error.value = ''
   try {
     const { todoId, version, stage, deadline } = message
@@ -46,7 +48,7 @@ async function save() {
 }
 </script>
 <template>
-  <UiDialog :open="Boolean(message)" :title="t('inbox.chooseTime')" :description="message?.title" @close="!busy && emit('close')">
+  <UiDialog :open="Boolean(message)" :title="t('inbox.chooseTime')" :description="message?.title" :return-focus="returnFocus" @close="!busy && emit('close')">
     <form class="stack" @submit.prevent="save">
       <label class="field"><span>{{ t('inbox.wakeAt') }}</span>
         <input v-model="local" class="input" type="datetime-local" required @input="selected = ''; error = ''" />
