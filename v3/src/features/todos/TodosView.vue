@@ -73,7 +73,8 @@ async function changeStatus(todo: Todo, value: TodoStatus) { try { await dispatc
 async function pin(todo: Todo) { try { await dispatch({ type: 'setTodoPinned', todoId: todo.id, pinned: !todo.pinned }) } catch (failure) { notify(errorMessage(failure), 'error') } }
 async function check(todo: Todo, subtaskId: string, completed: boolean) { try { await dispatch({ type: 'setTodoSubtask', todoId: todo.id, subtaskId, completed }) } catch (failure) { notify(errorMessage(failure), 'error') } }
 function timeLink(todo: Todo) {
-  return { name: 'todo-time', params: { id: todo.id }, query: selected.value === todo.id ? route.query : {} }
+  const { report, ...origin } = route.query
+  return { name: 'todo-time', params: { id: todo.id }, query: selected.value === todo.id ? origin : {} }
 }
 function dueSoon(todo: Todo) { return deadlineStage(todo, Date.parse(now.value)) === 'upcoming' }
 async function remove(todo: Todo) {

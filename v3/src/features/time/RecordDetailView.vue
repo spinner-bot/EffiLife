@@ -6,6 +6,7 @@ import { current, dispatch } from '../../application/runtime'
 import { dateKey, minutesBetween, validDay } from '../../domain/time'
 import { t, calendarDate, recordClock, exactDuration, categoryName, errorMessage } from '../../i18n'
 import { confirmAction, notify } from '../../ui/state'
+import { todoTimeReturn } from '../todos/todo-time-route'
 import { activityOrigin } from '../history/history-route'
 import PageHeader from '../../ui/PageHeader.vue'
 import Panel from '../../ui/Panel.vue'
@@ -20,10 +21,12 @@ const record = computed<TimeRecord | undefined>(() => current.value.records.find
 const day = computed(() => record.value ? dateKey(record.value.startAt, current.value.preferences.timeZone) : '')
 const endDay = computed(() => record.value ? dateKey(record.value.endAt, current.value.preferences.timeZone) : '')
 const backTo = computed(() => {
+  const report = todoTimeReturn(router, route.query.report)
+  if (report && route.query.from === 'todo-time') return report
   const origin = activityOrigin(route.query)
   if (origin) return origin
   const date = validDay(route.query.date, current.value.preferences.timeZone) || day.value
-  return { name: 'time', query: { date: date || undefined, week: validDay(route.query.week, current.value.preferences.timeZone) } }
+  return { name: 'time', query: { date: date || undefined, week: validDay(route.query.week, current.value.preferences.timeZone), report } }
 })
 const editing = ref<TimeRecord>()
 const plan = computed(() => record.value?.planId ? current.value.plans.find(item => item.id === record.value!.planId) : undefined)

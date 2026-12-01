@@ -52,7 +52,7 @@ export function activityOrigin(query: LocationQuery) {
   if (query.from === 'weekly' && typeof query.date === 'string') return { name: 'weekly', query: { date: query.date, events: typeof query.events === 'string' ? query.events : undefined } }
   if (query.from === 'daily' && typeof query.date === 'string') {
     return { name: 'time', query: { date: query.date, week: typeof query.week === 'string' ? query.week : undefined,
-      dayPage: typeof query.dayPage === 'string' ? query.dayPage : undefined },
+      report: typeof query.report === 'string' ? query.report : undefined, dayPage: typeof query.dayPage === 'string' ? query.dayPage : undefined },
       hash: typeof query.returnRow === 'string' && query.returnRow.startsWith('daily-') ? '#' + query.returnRow : undefined }
   }
   if (query.from !== 'history') return undefined

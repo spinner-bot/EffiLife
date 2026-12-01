@@ -9,7 +9,7 @@ import UiButton from '../../ui/UiButton.vue'
 import ActivityRow from '../history/ActivityRow.vue'
 import { activityRowId, useActivityReturn } from '../history/history-route'
 
-const props = defineProps<{ date: string; week?: string }>()
+const props = defineProps<{ date: string; week?: string; report?: string }>()
 const route = useRoute(), router = useRouter()
 const review = computed(() => dailyReview(current.value, props.date))
 const page = computed(() => typeof route.query.dayPage === 'string' && /^[1-9]\d{0,5}$/.test(route.query.dayPage) ? Number(route.query.dayPage) : 0)
@@ -18,7 +18,7 @@ const remaining = computed(() => review.value.events.length - visible.value.leng
 function setPage(next: number) {
   return router.replace({ name: 'time', query: { ...route.query, dayPage: next ? String(next) : undefined } })
 }
-const origin = computed(() => ({ from: 'daily', date: props.date, week: props.week, dayPage: page.value ? String(page.value) : undefined }))
+const origin = computed(() => ({ from: 'daily', date: props.date, week: props.week, report: props.report, dayPage: page.value ? String(page.value) : undefined }))
 useActivityReturn('daily')
 </script>
 <template>
