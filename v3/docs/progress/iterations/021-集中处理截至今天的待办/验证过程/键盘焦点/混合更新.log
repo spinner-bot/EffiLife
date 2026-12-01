@@ -1,0 +1,60 @@
+
+> effilife@3.19.0 test:browser
+> playwright test todo-agenda.spec.ts --output=.cache/iteration-021-recheck --workers=2
+
+[WebServer] (node:2115718) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 2 workers
+
+(node:2116023) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2116024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/todo-agenda.spec.ts:61:1 › keeps the two local 01:30 deadlines distinct and removes externally archived work in an open queue (2.0s)
+  ✓  3 tests/browser/todo-agenda.spec.ts:87:1 › reclassifies at the exact deadline and includes tomorrow at local midnight while the page stays open (1.3s)
+  ✘  2 tests/browser/todo-agenda.spec.ts:13:1 › triages overdue and later work from home, restores the same row, and completes a recurring occurrence once (12.0s)
+
+
+  1) tests/browser/todo-agenda.spec.ts:13:1 › triages overdue and later work from home, restores the same row, and completes a recurring occurrence once
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('region', { name: '已到期', exact: true }).getByRole('button', { name: '标记完成: 还图书', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('region', { name: '已到期', exact: true }).getByRole('button', { name: '标记完成: 还图书', exact: true }) with timeout 10000ms
+      - waiting for getByRole('region', { name: '已到期', exact: true }).getByRole('button', { name: '标记完成: 还图书', exact: true })
+        24 × locator resolved to <button type="button" data-v-7c099938="" class="todo-check" aria-disabled="false" id="due-check-library" aria-label="标记完成: 还图书"></button>
+           - unexpected value "inactive"
+
+
+      42 |   await finish.press('Space')
+      43 |   const library = overdue.getByRole('button', { name: '标记完成: 还图书', exact: true })
+    > 44 |   await expect(library).toBeFocused()
+         |                         ^
+      45 |   await expect(later).toHaveCount(0)
+      46 |   await library.press('Space')
+      47 |   await expect(page.getByRole('heading', { name: '截至今天的待办都处理好了' })).toBeVisible()
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/todo-agenda.spec.ts:44:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-021-recheck/todo-agenda-triages-overdu-b4d2c-a-recurring-occurrence-once/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-021-recheck/todo-agenda-triages-overdu-b4d2c-a-recurring-occurrence-once/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-021-recheck/todo-agenda-triages-overdu-b4d2c-a-recurring-occurrence-once/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-021-recheck/todo-agenda-triages-overdu-b4d2c-a-recurring-occurrence-once/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/todo-agenda.spec.ts:13:1 › triages overdue and later work from home, restores the same row, and completes a recurring occurrence once
+  2 passed (14.3s)
