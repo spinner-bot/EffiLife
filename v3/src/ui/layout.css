@@ -52,6 +52,8 @@
 
 
 .app-topbar { position: relative; }
+.inbox-link { position: relative; text-decoration: none; }
+.inbox-count { position: absolute; inset-block-start: -.15rem; inset-inline-end: -.2rem; background: var(--accent); color: var(--accent-ink, white); min-width: 1rem; padding: .05rem .2rem; border-radius: 1rem; font-size: .65rem; line-height: 1.25; text-align: center; font-variant-numeric: tabular-nums; }
 .breadcrumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar-date { margin-inline-start: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .app-topbar[data-clock-align="center"] { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }

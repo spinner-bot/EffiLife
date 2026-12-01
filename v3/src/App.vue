@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { navigation } from './router'
 import { current, workspace, loading, startupError, initialize, dispatch } from './application/runtime'
 import { t, setLocale, currentLocale, errorMessage } from './i18n'
+import { inboxMessages } from './domain/inbox'
 import { validDay } from './domain/time'
 import { defaultHeaderClock } from './domain/preferences'
 import { headerClockText } from './ui/header-clock'
@@ -37,6 +38,7 @@ const colorScheme = matchMedia('(prefers-color-scheme: dark)')
 function schemeChanged() { applyTheme(safeMode ? 1 : current.value.preferences.themeId) }
 const title = computed(() => t(String(route.meta.title || 'nav.home')))
 const now = useNow()
+const unreadReminders = computed(() => inboxMessages(current.value, now.value).filter(message => !message.read).length)
 const clockOptions = computed(() => current.value.preferences.headerClock || defaultHeaderClock)
 const today = computed(() => headerClockText(now.value, currentLocale.value, current.value.preferences.timeZone, clockOptions.value))
 watch(() => [current.value.preferences, current.value.packages] as const, async ([preferences, packages]) => {
@@ -68,7 +70,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', recoveryKey); colo
       <div class="sidebar-bottom"><p class="sidebar-version">{{ t('app.name') }} v{{ version }}</p></div>
     </aside>
     <div class="app-body">
-      <header class="app-topbar" :data-clock-align="clockOptions.align"><span class="breadcrumb">{{ t('app.name') }} <span aria-hidden="true">/</span> {{ title }}</span><RouterLink to="/" class="mobile-brand">{{ t('app.name') }}</RouterLink><time class="muted small topbar-date" :datetime="now" :data-display="clockOptions.display">{{ today }}</time><div class="topbar-actions"><UiButton variant="primary" @click="openRecord({ date: route.name === 'time' ? validDay(route.query.date, current.preferences.timeZone) : undefined })"><Icon name="plus" :size="18" />{{ t('common.record') }}</UiButton></div></header>
+      <header class="app-topbar" :data-clock-align="clockOptions.align"><span class="breadcrumb">{{ t('app.name') }} <span aria-hidden="true">/</span> {{ title }}</span><RouterLink to="/" class="mobile-brand">{{ t('app.name') }}</RouterLink><time class="muted small topbar-date" :datetime="now" :data-display="clockOptions.display">{{ today }}</time><div class="topbar-actions"><RouterLink to="/inbox" class="button ghost icon inbox-link" :aria-label="t('inbox.bell', { count: unreadReminders })" :title="t('inbox.title')"><Icon name="bell" :size="19" /><span v-if="unreadReminders" class="inbox-count" aria-hidden="true">{{ unreadReminders > 99 ? '99+' : unreadReminders }}</span></RouterLink><UiButton variant="primary" @click="openRecord({ date: route.name === 'time' ? validDay(route.query.date, current.preferences.timeZone) : undefined })"><Icon name="plus" :size="18" />{{ t('common.record') }}</UiButton></div></header>
       <main id="main-content" class="app-main" tabindex="-1"><p v-if="startupError" role="alert" class="form-error">{{ errorMessage(startupError) }}</p><RouterView /></main>
     </div>
   </div>
