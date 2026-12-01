@@ -1,0 +1,33 @@
+
+> effilife@3.22.0 test
+> vitest run --run tests/unit/todo-reschedule.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+ ❯ tests/unit/todo-reschedule.test.ts (5 tests | 1 failed) 82ms
+   × keeps the original daily cadence when the next scheduled calendar day was skipped entirely 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/todo-reschedule.test.ts > keeps the original daily cadence when the next scheduled calendar day was skipped entirely
+DomainError: validation.invalidRecurrence
+ ❯ requireCondition src/domain/errors.ts:9:25
+      7|
+      8| export function requireCondition(condition: unknown, code: string, det…
+      9|   if (!condition) throw new DomainError(code, details)
+       |                         ^
+     10| }
+     11|
+ ❯ resolveLocal src/domain/todo-recurrence.ts:19:3
+ ❯ nextTodoOccurrence src/domain/todo-recurrence.ts:43:16
+ ❯ tests/unit/todo-reschedule.test.ts:97:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  05:29:49
+   Duration  448ms (transform 50%, tests 27%, import 22%, worker 1%)
+
