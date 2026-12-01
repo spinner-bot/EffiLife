@@ -66,7 +66,7 @@ Call log:
   1  | import { expect, test } from '@playwright/test'
   2  | import { emptyWorkspace } from '../../src/domain/initial'
   3  | import { exportForTest, restoreForTest } from '../helpers/workspace-archive'
-  4  | 
+  4  |
   5  | function officeWeek() {
   6  |   const state = emptyWorkspace('3.2.6', '2026-04-08T01:00:00Z', 'Asia/Shanghai')
   7  |   state.timePlanning = {
@@ -77,7 +77,7 @@ Call log:
   12 |   }
   13 |   return state
   14 | }
-  15 | 
+  15 |
   16 | test('derives a working-at-home allocation without reassigning the office schedule', async ({ page }, info) => {
   17 |   const state = officeWeek(), planning = state.timePlanning!
   18 |   await restoreForTest(page, state)
@@ -113,7 +113,7 @@ Call log:
   47 |   expect(saved.timePlanning!.overrides).toEqual(planning.overrides)
   48 |   expect(saved.records).toEqual([])
   49 | })
-  50 | 
+  50 |
   51 | test('renames an archived plan with precise minute targets without changing its stored amounts', async ({ page }) => {
   52 |   const state = officeWeek()
   53 |   await restoreForTest(page, state)
@@ -126,5 +126,5 @@ Call log:
   60 |   const saved = await exportForTest(page)
   61 |   expect(saved.timePlanning).toEqual({ ...state.timePlanning, plans: [{ ...state.timePlanning!.plans[0], name: '办公室常规日' }] })
   62 | })
-  63 | 
+  63 |
 ```

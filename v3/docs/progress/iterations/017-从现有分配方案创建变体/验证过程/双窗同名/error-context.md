@@ -133,7 +133,7 @@ Received: 2
 # Test source
 
 ```ts
-  56  | 
+  56  |
   57  | test('renames an archived plan with precise minute targets without changing its stored amounts', async ({ page }) => {
   58  |   const state = officeWeek()
   59  |   await restoreForTest(page, state)
@@ -146,7 +146,7 @@ Received: 2
   66  |   const saved = await exportForTest(page)
   67  |   expect(saved.timePlanning).toEqual({ ...state.timePlanning, plans: [{ ...state.timePlanning!.plans[0], name: '办公室常规日' }] })
   68  | })
-  69  | 
+  69  |
   70  | test('saves a numbered allocation copy for the chosen day only when explicitly assigned', async ({ page }) => {
   71  |   const state = officeWeek(), planning = state.timePlanning!
   72  |   const ordinary = { id: 'weekend', mode: 'allocation' as const, name: '周末', items: [{ categoryId: 'life', minutes: 90 }] }
@@ -171,7 +171,7 @@ Received: 2
   91  |   expect(saved.rules).toEqual(planning.rules)
   92  |   expect(saved.overrides).toEqual({ ...planning.overrides, '2026-04-10': copy.id })
   93  | })
-  94  | 
+  94  |
   95  | test('changing units preserves a blank input and cancelling a modified copy discards the entire draft', async ({ page }) => {
   96  |   const state = officeWeek()
   97  |   await restoreForTest(page, state)
@@ -197,7 +197,7 @@ Received: 2
   117 |   const saved = await exportForTest(page)
   118 |   expect(saved.timePlanning).toEqual(state.timePlanning)
   119 | })
-  120 | 
+  120 |
   121 | test('reaches a localized copy of a long named allocation from the keyboard on a small screen', async ({ page }, info) => {
   122 |   const state = officeWeek()
   123 |   state.preferences.locale = 'en-US'
@@ -220,7 +220,7 @@ Received: 2
   140 |   await expect(dialog).toBeHidden()
   141 |   await expect(copy).toBeFocused()
   142 | })
-  143 | 
+  143 |
   144 | test('saves distinct suggested names when two open copies are submitted together', async ({ page, context }) => {
   145 |   const state = officeWeek()
   146 |   await restoreForTest(page, state)
@@ -239,5 +239,5 @@ Received: 2
   158 |   expect(planning.rules).toEqual(state.timePlanning!.rules)
   159 |   expect(planning.overrides).toEqual(state.timePlanning!.overrides)
   160 | })
-  161 | 
+  161 |
 ```
