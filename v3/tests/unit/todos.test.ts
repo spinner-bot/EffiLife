@@ -7,6 +7,9 @@ import type { WorkspaceCommand } from '../../src/domain/commands'
 import type { Todo } from '../../src/domain/models'
 import { matchesTodo, sortTodos } from '../../src/domain/todos'
 
+import { inboxMessages } from '../../src/domain/inbox'
+import { exportArchive, inspectArchive } from '../../src/adapters/archive'
+
 function setup(now = '2026-11-11T02:00:00Z', zone = 'Asia/Shanghai') {
   let workspace = emptyWorkspace('3.0.0', now, zone), id = 0, operation = 0
   return {
@@ -18,6 +21,35 @@ function setup(now = '2026-11-11T02:00:00Z', zone = 'Asia/Shanghai') {
     },
   }
 }
+it('deduplicates deadline messages and scopes reads to their current occurrence and stage', async () => {
+  const f = setup('2026-11-10T12:00:00Z')
+  const at = '2026-11-11T12:00:00Z'
+  const id = f.run({ type: 'saveTodo', title: 'Borrow', deadline: at, deadlineWarningDays: 1, recurrence: { frequency: 'day', interval: 1 } }).entityId!
+  expect(inboxMessages(f.state, '2026-11-10T11:59:59Z')).toEqual([])
+  const [first] = inboxMessages(f.state, '2026-11-10T12:00:00Z')
+  expect(first).toMatchObject({ todoId: id, stage: 'upcoming', read: false })
+  const { todoId, deadline, stage } = first!
+  const read = { type: 'readReminders' as const, reminders: [{ todoId, deadline, stage }] }
+  f.run(read)
+  const archive = await exportArchive(f.state, '3.5.0')
+  const restored = await inspectArchive(archive.bytes, '3.5.0', 'Asia/Shanghai')
+  expect(inboxMessages(restored.workspace, '2026-11-10T13:00:00Z')).toMatchObject([{ read: true }])
+  f.run(read, at)
+  expect(inboxMessages(f.state, at)).toMatchObject([{ stage: 'overdue', read: false }])
+  f.run({ type: 'readReminders', reminders: [{ todoId, deadline, stage: 'overdue' }] }, at)
+  expect(inboxMessages(f.state, at)).toMatchObject([{ read: true }])
+  f.run({ type: 'saveTodo', todoId: id, title: 'Rescheduled', deadline: '2026-11-12T12:00:00Z' }, at)
+  f.run(read, at)
+  expect(inboxMessages(f.state, at)).toMatchObject([{ stage: 'upcoming', read: false }])
+  f.run({ type: 'setTodoStatus', todoId: id, status: 'completed' }, at)
+  expect(inboxMessages(f.state, at)).toHaveLength(0)
+  f.run({ type: 'setTodoStatus', todoId: id, status: 'pending' }, at)
+  expect(inboxMessages(f.state, at)).toMatchObject([{ todoId: id, read: false }])
+  const bad = structuredClone(f.state)
+  Object.assign(bad.todos[0]!, { readReminder: { deadline: at, stage: 'arbitrary' } })
+  expect(() => assertWorkspace(bad)).toThrow('storage.invalidWorkspace')
+})
+
 function todo(at: string, frequency: 'day' | 'week' | 'month' = 'day'): Todo {
   return { id: 'one', title: 'Repeated', description: '', categoryId: 'life', createdAt: at, updatedAt: at, startAt: at, deadline: at, priorityRank: 5, important: false, urgent: false, estimatedMinutes: 0, status: 'pending', tags: [], recordIds: [], recurrence: { frequency, interval: 1 } }
 }
