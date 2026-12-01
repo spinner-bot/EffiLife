@@ -2,8 +2,8 @@ import type { Todo, Workspace } from './models'
 import { activeTodo } from './todos'
 
 export type ReminderStage = 'upcoming' | 'overdue'
-export interface ReminderKey { todoId: string; deadline: string; stage: ReminderStage }
-export interface InboxMessage extends ReminderKey { title: string; categoryId: string; read: boolean }
+export interface ReminderKey { todoId: string; deadline: string; stage: ReminderStage; version?: string }
+export interface InboxMessage extends ReminderKey { title: string; categoryId: string; read: boolean; snoozedUntil?: string }
 
 export function deadlineStage(todo: Todo, now: number): ReminderStage | undefined {
   if (!activeTodo(todo) || !todo.deadline) return undefined
