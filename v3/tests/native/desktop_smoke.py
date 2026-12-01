@@ -141,7 +141,7 @@ def main():
         driver.call("POST", "/refresh", {})
         driver.wait(lambda: driver.script("return document.querySelector('.inbox-row time')?.dateTime === arguments[0]", new_due), "new deadline survives native reload")
         driver.script("location.hash='/todos/due'")
-        driver.wait(lambda: driver.script("return Boolean(document.querySelector('.due-agenda .empty-state')) && !document.querySelector('.due-row')"), "postponed item leaves the due queue")
+        driver.wait(lambda: driver.script("return document.querySelector('.due-agenda h3')?.textContent === '截至今天的待办都处理好了' && !document.querySelector('.due-row')"), "postponed item leaves the due queue")
         driver.click(driver.element(".inbox-link"))
         driver.click(driver.wait(lambda: driver.element(".inbox-row")))
         driver.wait(lambda: driver.script("return Boolean(document.querySelector('.list-row[data-selected=true] .todo-check'))"))
