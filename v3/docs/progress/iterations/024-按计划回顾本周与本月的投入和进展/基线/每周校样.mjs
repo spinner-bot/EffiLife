@@ -2,7 +2,7 @@ import { createServer, preview } from 'vite'
 import { chromium } from 'playwright'
 
 const modules = await createServer({ configFile: false, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } })
-const web = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 3454, strictPort: true } })
+const web = await preview({ configFile: false, build: { outDir: process.argv[2] || 'dist' }, preview: { host: '127.0.0.1', port: 3454, strictPort: true } })
 const browser = await chromium.launch({ args: ['--no-sandbox'] })
 try {
   const { emptyWorkspace } = await modules.ssrLoadModule('/src/domain/initial.ts')
@@ -25,6 +25,8 @@ try {
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
   for (const path of ['/weekly?date=2026-12-02','/monthly?month=2026-12']) {
     await page.goto('/#'+path)
+    const title = path.startsWith('/weekly') ? '每周回顾' : '月度回顾'
+    await page.getByRole('heading', { level: 1, name: title, exact: true }).waitFor()
     await page.locator('.category-toggle').waitFor()
     const rows = page.locator('.report-plan-toggle')
     const report = { path, summary: await page.locator('.stat-value').allTextContents(), categories: await page.locator('.category-toggle').allInnerTexts(), plans: await rows.allInnerTexts() }
