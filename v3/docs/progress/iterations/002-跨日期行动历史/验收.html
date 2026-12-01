@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>002 · 跨日期行动历史验收</title><main><h1>跨日期行动历史 · v3.3.0</h1>
+<p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">设计</a> · <a href="使用说明.html">使用说明</a></p>
+<p>恢复包含 32 条时间记录、1 条日期级日志和 1 条已完成待办的工作区。首页显示最近五条，历史可加载全部 34 条。搜索备注、键盘打开详情、返回及刷新能保留检索。筛选日志和待办后都能回到正确条目。<a href="验收/mobile-log-history.png">窄屏日志截图</a>。</p>
+<p>首次全量回归有一项失败。刚写入时区并立即导入时，旧预览可能用上一次的时区，接受了当地夏令时跳过的区间。保留了<a href="时区竞态/verify.log">失败输出</a>及同目录的轨迹和截图。修复后通过真实 IndexedDB 写事务阻塞用例，恢复模式仍可在主存档损坏时读取替换文件。</p>
+<p>从仓库根目录运行 <code>python3 v3/scripts/run.py npm run verify</code>，128 项单元、50 项 Chromium 测试及版本、CSP、类型、生产构建门禁通过。<a href="验收/verify.log">完整输出</a>。</p>
+<p>运行仓库 Tauri 构建脚本生成 .deb，在 Linux amd64 上解包执行 desktop_smoke.py，15 项通过，包含从历史打开已完成待办；webkit_smoke.py 在 WebKitGTK 实测 9 项通过。<a href="验收/native-desktop/result.json">桌面报告</a> · <a href="验收/native-webkit/result.json">WebKit 报告</a>。Windows、macOS、移动端原生与独立人工审核留待实测。</p>
+<p>该版本首次提供跨模块的完整历史入口，保留关键版本备份。交付脚本从提交 732c408d 打包 736 个文件，逐项校验 ZIP 内文件，并核验副本 SHA-256。归档位于 v3/.cache/delivery；版本源代码通过 Git 标签 v3.3.0 索引。<a href="备份.json">本机归档路径、大小及 SHA-256</a>。</p></main></html>
