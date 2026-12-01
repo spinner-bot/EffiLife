@@ -2,6 +2,7 @@
 import { reactive, ref, watch } from 'vue'
 import type { Todo, TodoRecurrence } from '../../domain/models'
 import { current, dispatch } from '../../application/runtime'
+import { todoDeadlineKey, type TodoDeadlineKey } from '../../domain/todo-deadline'
 import { newItemCategory } from '../../domain/category-default'
 import { dateTimeInput, parseDateTimeInput } from '../../ui/datetime'
 import { t, errorMessage } from '../../i18n'
@@ -20,11 +21,13 @@ let initial = ''
 let operationId = ''
 let editZone = ''
 let originalDeadline: string | undefined
+let originalKey: TodoDeadlineKey | undefined
 watch(() => props.open, value => {
   if (!value) return
   const todo = props.todo
   editZone = current.value.preferences.timeZone
   originalDeadline = todo?.deadline
+  originalKey = todo && todoDeadlineKey(todo)
   Object.assign(form, { title: todo?.title || '', description: todo?.description || '', categoryId: todo?.categoryId || newItemCategory(current.value), deadline: todo?.deadline ? dateTimeInput(todo.deadline, editZone) : '', priorityRank: todo?.priorityRank ?? 5, urgent: todo?.urgent || false, important: todo?.important || false, estimatedMinutes: todo?.estimatedMinutes || 0, tags: todo?.tags.join(', ') || '' })
   Object.assign(form, { pinned: todo?.pinned || false, sortOrder: todo?.sortOrder || 0, deadlineWarningDays: todo?.deadlineWarningDays ?? 3, repeat: todo?.recurrence?.frequency || 'none', interval: todo?.recurrence?.interval || 1, subtasks: (todo?.subtasks || []).map(item => ({ id: item.id, title: item.title, completed: item.completed })) })
   checklistTitle.value = ''; operationId = crypto.randomUUID()
@@ -39,9 +42,11 @@ async function save() {
   busy.value = true; error.value = ''
   try {
     if (checklistTitle.value.trim()) addChecklist()
-    const recurrence = form.repeat === 'none' ? null : { frequency: form.repeat, interval: form.interval, anchorDay: props.todo?.recurrence?.frequency === form.repeat ? props.todo.recurrence.anchorDay : undefined }
+    const previous = originalKey?.recurrence
+    const ruleChanged = form.repeat !== (previous?.frequency || 'none') || (form.repeat !== 'none' && form.interval !== previous?.interval)
+    const recurrence = !ruleChanged ? undefined : form.repeat === 'none' ? null : { frequency: form.repeat, interval: form.interval, anchorDay: previous?.frequency === form.repeat ? previous.anchorDay : undefined }
     const deadline = form.deadline ? parseDateTimeInput(form.deadline, editZone, originalDeadline) : undefined
-    await dispatch({ ...form, type: 'saveTodo', todoId: props.todo?.id, deadline: deadline === originalDeadline ? undefined : deadline ?? null, tags: form.tags.split(/[,，]/).map(item => item.trim()).filter(Boolean), recurrence }, operationId)
+    await dispatch({ ...form, type: 'saveTodo', todoId: props.todo?.id, deadlineKey: ruleChanged || deadline !== originalDeadline ? originalKey : undefined, deadline: deadline === originalDeadline ? undefined : deadline ?? null, tags: form.tags.split(/[,，]/).map(item => item.trim()).filter(Boolean), recurrence }, operationId)
     emit('close')
   } catch (failure) { error.value = errorMessage(failure) } finally { busy.value = false }
 }
