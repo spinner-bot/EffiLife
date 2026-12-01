@@ -105,6 +105,16 @@ def main():
         driver.wait(lambda: driver.script("return document.querySelector('.list-row[data-selected=true]')?.textContent.includes('原生桌面真实待办')"), "history opens original to-do")
         driver.script("location.hash='/weekly'")
         driver.wait(lambda: driver.script("return document.querySelectorAll('.week-day').length === 7 && document.querySelectorAll('.stat-value')[2]?.textContent === '1'"), "weekly completion count")
+        progress_day = driver.wait(lambda: driver.script("return Array.from(document.querySelectorAll('.week-day')).find(row => row.textContent.includes('完成待办 1'))"), "weekly day with completed to-do")
+        driver.click(progress_day)
+        daily_item = driver.wait(lambda: driver.script("return Array.from(document.querySelectorAll('.daily-review .activity-row')).find(row => row.textContent.includes('原生桌面真实待办'))"), "untimed completed to-do on the daily review")
+        assert driver.script("return Array.from(document.querySelectorAll('.daily-review dd')).map(node => node.textContent)") == ["0 分钟", "0", "1"]
+        driver.click(daily_item)
+        driver.wait(lambda: driver.script("return document.querySelector('.list-row[data-selected=true]')?.textContent.includes('原生桌面真实待办')"), "daily completion source")
+        driver.click(driver.element(".back-link"))
+        driver.wait(lambda: driver.script("return document.activeElement?.classList.contains('activity-row') && document.activeElement.textContent.includes('原生桌面真实待办')"), "daily review restores the original row")
+        snapshot("daily-review.png")
+        driver.click(driver.element(".back-link"))
         driver.button("查看明细")
         driver.click(driver.element(".activity-row"))
         driver.wait(lambda: driver.script("return document.querySelector('.list-row[data-selected=true]')?.textContent.includes('原生桌面真实待办')"), "weekly completion source")
@@ -249,7 +259,7 @@ def main():
         driver.click(driver.element(".back-link"))
         driver.wait(lambda: driver.script("return document.activeElement?.classList.contains('activity-row') && document.activeElement.textContent.includes('回拨区间')"), "date-filtered history restores the original row")
         assert driver.script("return Array.from(document.querySelectorAll('.history-dates input')).map(input => input.value)") == ["2026-11-01", "2026-11-01"]
-        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native deadline reminder and read state", "check-in credited from unified recording", "precise record edit survives a native reload", "category preference reaches quick capture", "typed elapsed time across a repeated hour", "date-filtered action history restores the source row", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
+        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "daily review opens untimed completion and restores focus", "native deadline reminder and read state", "check-in credited from unified recording", "precise record edit survives a native reload", "category preference reaches quick capture", "typed elapsed time across a repeated hour", "date-filtered action history restores the source row", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print("Tauri desktop smoke passed:", ", ".join(report["checks"]), flush=True)
 
