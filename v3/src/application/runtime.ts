@@ -1,5 +1,6 @@
 import { computed, ref, shallowRef } from 'vue'
 import { emptyWorkspace } from '../domain/initial'
+import type { CheckpointReview } from './workspace-replacement'
 import type { Workspace } from '../domain/models'
 import type { WorkspaceCommand } from '../domain/commands'
 import { IndexedDBRepository } from '../adapters/indexeddb-repository'
@@ -34,12 +35,12 @@ export async function dispatch(command: WorkspaceCommand, operationId: string = 
 }
 export async function replaceWorkspace(value: Workspace) {
   pendingWrites.value++
-  try { const state = await service.replace(value); workspace.value = state; startupError.value = null }
+  try { const state = await service.replace(value); accept(state) }
   finally { pendingWrites.value-- }
 }
-export async function restoreWorkspace() {
+export async function restoreWorkspace(review?: CheckpointReview) {
   pendingWrites.value++
-  try { const state = await service.restoreBackup(); workspace.value = state; startupError.value = null }
+  try { const state = await (review ? service.restoreBeforeImport(review) : service.restoreBackup()); accept(state) }
   finally { pendingWrites.value-- }
 }
 service.subscribe(() => {

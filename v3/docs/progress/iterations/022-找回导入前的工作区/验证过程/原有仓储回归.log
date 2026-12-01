@@ -1,0 +1,12 @@
+
+> effilife@3.19.0 test
+> vitest run tests/unit/application.test.ts tests/unit/storage.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  04:38:13
+   Duration  689ms (transform 65%, import 19%, tests 15%, worker 1%)

@@ -11,6 +11,7 @@ import { notify, confirmAction } from '../../ui/state'
 import UiButton from '../../ui/UiButton.vue'
 import UiDialog from '../../ui/UiDialog.vue'
 import Icon from '../../ui/Icon.vue'
+import ImportCheckpointTools from './ImportCheckpointTools.vue'
 const props = defineProps<{ recovery?: boolean }>()
 const input = ref<HTMLInputElement>()
 const preview = shallowRef<ArchivePreview>()
@@ -51,7 +52,7 @@ function warning(key: string) { const message = t(key); return message === key ?
 </script>
 <template>
   <div class="stack" :aria-busy="busy">
-    <div class="cluster"><UiButton v-if="!recovery" :disabled="busy || !workspace" @click="exportData"><Icon name="download" :size="18" />{{ t('settings.export') }}</UiButton><UiButton :disabled="busy" @click="input?.click()"><Icon name="upload" :size="18" />{{ t('settings.import') }}</UiButton><UiButton :disabled="busy" variant="ghost" @click="restore"><Icon name="restore" :size="18" />{{ t('settings.restore') }}</UiButton></div>
+    <div class="cluster"><UiButton v-if="!recovery" :disabled="busy || !workspace" @click="exportData"><Icon name="download" :size="18" />{{ t('settings.export') }}</UiButton><UiButton :disabled="busy" @click="input?.click()"><Icon name="upload" :size="18" />{{ t('settings.import') }}</UiButton><UiButton :disabled="busy" variant="ghost" @click="restore"><Icon name="restore" :size="18" />{{ t('settings.restore') }}</UiButton><ImportCheckpointTools :recovery="recovery" :disabled="busy" /></div>
     <input ref="input" type="file" :accept="accept" class="sr-only" tabindex="-1" :aria-label="t('settings.import')" @change="readFile" />
   </div>
   <UiDialog :open="Boolean(preview)" :title="t('settings.importTitle')" :description="t('settings.importBody')" @close="() => { if (!busy) preview = undefined }">

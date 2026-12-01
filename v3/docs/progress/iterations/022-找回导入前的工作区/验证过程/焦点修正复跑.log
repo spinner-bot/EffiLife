@@ -1,0 +1,25 @@
+
+> effilife@3.19.0 test:browser
+> playwright test import-checkpoint.spec.ts --workers=2 --repeat-each=2 --output=.cache/iteration-022-recheck
+
+[WebServer] (node:2142702) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 2 workers
+
+(node:2142886) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2142887) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/import-checkpoint.spec.ts:66:1 › requires a fresh comparison when another window edits or replaces the workspace (4.9s)
+  ✓  3 tests/browser/import-checkpoint.spec.ts:87:1 › can inspect and restore a local pre-import copy from the startup recovery screen (2.1s)
+(node:2143201) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/import-checkpoint.spec.ts:24:1 › exports and restores the pre-import workspace after edits, cancellation, a reload and a rolling restore (13.1s)
+(node:2143362) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 tests/browser/import-checkpoint.spec.ts:66:1 › requires a fresh comparison when another window edits or replaces the workspace (4.3s)
+  ✓  6 tests/browser/import-checkpoint.spec.ts:87:1 › can inspect and restore a local pre-import copy from the startup recovery screen (2.0s)
+  ✓  4 tests/browser/import-checkpoint.spec.ts:24:1 › exports and restores the pre-import workspace after edits, cancellation, a reload and a rolling restore (12.9s)
+
+  6 passed (21.8s)

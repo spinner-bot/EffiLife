@@ -2,6 +2,7 @@ import type { WorkspaceRepository, WorkspaceEvents } from './ports'
 import type { CommandEnvelope } from '../domain/commands'
 import type { CommandContext, Workspace } from '../domain/models'
 import { execute } from '../domain/engine'
+import type { CheckpointReview, WorkspaceReplacement } from './workspace-replacement'
 import { DomainError } from '../domain/errors'
 
 function plainDto<T>(value: T): T {
@@ -33,15 +34,18 @@ export class WorkspaceService {
   async dispatch(envelope: CommandEnvelope) {
     return (await this.dispatchCommitted(envelope)).result
   }
-  async replace(workspace: Workspace) {
-    const committed = await this.repository.replace(plainDto(workspace))
+  private async applyReplacement(change: WorkspaceReplacement) {
+    const committed = await this.repository.applyReplacement(change)
     this.notify()
     return committed
   }
-  async restoreBackup() {
-    const backup = await this.repository.readBackup()
-    if (!backup) throw new DomainError('storage.noBackup')
-    return this.replace(backup)
+  async replace(workspace: Workspace) {
+    const context = this.context()
+    return this.applyReplacement({ kind: 'import', workspace: plainDto(workspace), id: context.id(), savedAt: context.now })
+  }
+  restoreBackup() { return this.applyReplacement({ kind: 'previous' }) }
+  restoreBeforeImport(review: CheckpointReview) {
+    return this.applyReplacement({ kind: 'before-import', review: { ...review } })
   }
   subscribe(listener: () => void) { return this.events?.subscribe(listener) || (() => {}) }
   dispose() { this.repository.close(); this.events?.dispose() }

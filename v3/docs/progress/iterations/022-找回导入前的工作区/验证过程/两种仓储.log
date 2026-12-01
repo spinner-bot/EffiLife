@@ -1,0 +1,12 @@
+
+> effilife@3.19.0 test
+> vitest run tests/unit/import-checkpoint.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  04:38:37
+   Duration  430ms (transform 41%, import 31%, tests 26%, worker 1%)

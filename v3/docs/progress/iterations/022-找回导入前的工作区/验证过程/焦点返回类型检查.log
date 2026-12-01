@@ -1,0 +1,13 @@
+
+> effilife@3.19.0 build
+> npm run check:version && node scripts/sync-frame.mjs --check && vue-tsc --noEmit && vite build
+
+
+> effilife@3.19.0 check:version
+> node scripts/version.mjs
+
+EffiLife v3.19.0: version and changelog are consistent
+Trusted frame CSP: sha256-mcgiMGAo3TxNACEY13ZqhkOO/7wxs1ikIXRA4sBZMsk=
+src/features/settings/ImportCheckpointTools.vue(93,116): error TS2322: Type '() => HTMLButtonElement | undefined' is not assignable to type '() => HTMLElement | null'.
+  Type 'HTMLButtonElement | undefined' is not assignable to type 'HTMLElement | null'.
+    Type 'undefined' is not assignable to type 'HTMLElement | null'.

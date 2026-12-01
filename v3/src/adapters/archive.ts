@@ -1,4 +1,5 @@
 import JSZip from 'jszip'
+import { workspaceCounts } from '../domain/workspace-counts'
 import type { Workspace } from '../domain/models'
 import { assertWorkspace, isObject } from '../domain/validation'
 import { requireCondition, DomainError } from '../domain/errors'
@@ -12,7 +13,7 @@ export interface ArchivePreview {
   workspace: Workspace
   warnings: string[]
   source: 'v3' | 'legacy'
-  counts: { plans: number; archivedPlans: number; tasks: number; logs: number; records: number; todos: number }
+  counts: ReturnType<typeof workspaceCounts>
 }
 
 export async function sha256(bytes: Uint8Array): Promise<string> {
@@ -40,13 +41,7 @@ function preview(workspace: Workspace, source: ArchivePreview['source'], warning
   assertWorkspace(workspace)
   return {
     workspace, source, warnings,
-    counts: {
-      plans: workspace.plans.filter(plan => !plan.archivedAt).length,
-      archivedPlans: workspace.plans.filter(plan => plan.archivedAt).length,
-      tasks: workspace.plans.reduce((sum, plan) => sum + plan.nodes.filter(node => node.kind === 'task').length, 0),
-      logs: workspace.plans.reduce((sum, plan) => sum + plan.logs.length, 0),
-      records: workspace.records.length, todos: workspace.todos.length,
-    },
+    counts: workspaceCounts(workspace),
   }
 }
 

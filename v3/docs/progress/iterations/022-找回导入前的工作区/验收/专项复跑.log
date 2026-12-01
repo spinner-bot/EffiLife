@@ -1,0 +1,27 @@
+
+> effilife@3.20.0 test:browser
+> playwright test --config .cache/iteration-022-playwright.config.ts import-checkpoint.spec.ts --repeat-each=2 --workers=2
+
+[WebServer] (node:2158738) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 2 workers
+
+(node:2159110) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2159109) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/import-checkpoint.spec.ts:66:1 › requires a fresh comparison when another window edits or replaces the workspace (4.9s)
+  ✓  3 tests/browser/import-checkpoint.spec.ts:87:1 › keeps the English comparison and actions readable at narrow phone widths (2.0s)
+  ✓  2 tests/browser/import-checkpoint.spec.ts:24:1 › exports and restores the pre-import workspace after edits, cancellation, a reload and a rolling restore (8.4s)
+(node:2159746) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 tests/browser/import-checkpoint.spec.ts:113:1 › can inspect and restore a local pre-import copy when a stored null primary triggers startup recovery (2.2s)
+(node:2159851) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  6 tests/browser/import-checkpoint.spec.ts:66:1 › requires a fresh comparison when another window edits or replaces the workspace (4.8s)
+  ✓  7 tests/browser/import-checkpoint.spec.ts:87:1 › keeps the English comparison and actions readable at narrow phone widths (2.0s)
+  ✓  5 tests/browser/import-checkpoint.spec.ts:24:1 › exports and restores the pre-import workspace after edits, cancellation, a reload and a rolling restore (8.0s)
+  ✓  8 tests/browser/import-checkpoint.spec.ts:113:1 › can inspect and restore a local pre-import copy when a stored null primary triggers startup recovery (2.2s)
+
+  8 passed (20.9s)
