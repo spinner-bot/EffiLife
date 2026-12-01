@@ -25,11 +25,15 @@ async function exported(page: Page, id: string) {
   return state.records.find(item => item.id === id)
 }
 
-test('editing just the note on a repeated wall time preserves both exact archive instants', async ({ page }) => {
+test('editing just the note on a repeated wall time preserves both exact archive instants', async ({ page }, info) => {
   await restore(page)
   await page.goto('/#/time/records/fold')
   await page.getByRole('button', { name: '编辑', exact: true }).click()
   const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('30 分钟 29.225 秒')
+  await expect(dialog).toContainText('01:15:18.400')
+  await expect(dialog).toContainText('GMT-5')
+  await dialog.screenshot({ path: info.outputPath('exact-edit.png') })
   await dialog.getByLabel('这次做了什么？').fill('仅修改备注')
   await dialog.getByRole('button', { name: '保存', exact: true }).click()
   await expect(dialog).not.toBeVisible()
@@ -42,6 +46,7 @@ test('an unchanged sub-minute interval remains editable from the day list', asyn
   await page.locator('.compact-record').getByRole('button', { name: '更多操作' }).click()
   await page.getByRole('menuitem', { name: '编辑', exact: true }).click()
   const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('30.333 秒')
   await dialog.getByLabel('名称', { exact: true }).fill('更正标题')
   await dialog.getByRole('button', { name: '保存', exact: true }).click()
   await expect(dialog).not.toBeVisible()
@@ -58,4 +63,3 @@ test('adjusting one endpoint in the second 01:00 keeps its occurrence and the ot
   await expect(dialog).not.toBeVisible()
   expect(await exported(page, 'fold')).toMatchObject({ startAt: start, endAt: '2026-11-01T06:50:00.000Z' })
 })
-
