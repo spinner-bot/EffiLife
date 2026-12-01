@@ -197,6 +197,7 @@
   "record.saved": "Activity recorded",
   "record.reference": "About {minutes} min since the last observation. Reference only; tasks may have been interleaved.",
   "record.useReference": "Use reference interval",
+  "record.withReferenceTime": "Include the confirmed estimated interval",
   "record.referenceDurationLabel": "Estimated duration",
   "record.referencePrecise": "{duration} since the previous observation. Consider any other tasks within that interval before confirming.",
   "record.referenceConfirmed": "Confirm this interval is a reference estimate",

@@ -136,7 +136,7 @@ async function save() {
       </div>
       <label class="field"><span>{{ t('form.content') }}</span><textarea v-model="form.content" class="textarea" :placeholder="t('form.contentPlaceholder')" :required="!form.taskId && Boolean(form.planId)" /></label>
       <label class="field"><span>{{ t('form.category') }}</span><CategorySelect v-model="form.categoryId" required /></label>
-      <label v-if="plan" class="check-field"><input v-model="form.withTime" type="checkbox" /><span>{{ t('form.withTime') }}</span></label>
+      <label v-if="plan" class="check-field"><input v-model="form.withTime" type="checkbox" /><span>{{ t(form.reference ? 'record.withReferenceTime' : 'form.withTime') }}</span></label>
       <label v-if="!form.withTime" class="field"><span>{{ t('form.logTime') }}</span><input v-model="form.endAt" class="input" type="datetime-local" required /></label>
       <div v-if="form.withTime" class="stack">
         <div class="form-grid">
