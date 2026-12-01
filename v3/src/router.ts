@@ -23,6 +23,7 @@ export const router = createRouter({
     { path: '/time', name: 'time', component: () => import('./features/time/TimeView.vue'), meta: { title: 'nav.time' } },
     { path: '/time/records/:id', name: 'record', component: () => import('./features/time/RecordDetailView.vue'), meta: { title: 'time.records' } },
     { path: '/todos', name: 'todos', component: () => import('./features/todos/TodosView.vue'), meta: { title: 'nav.todos' } },
+    { path: '/todos/due', name: 'todo-agenda', component: () => import('./features/todos/TodoAgendaView.vue'), meta: { title: 'todos.dueAgenda' } },
     { path: '/todos/:id/time', name: 'todo-time', component: () => import('./features/todos/TodoTimeView.vue'), meta: { title: 'todos.timeTitle' } },
     { path: '/more', component: () => import('./features/settings/MoreView.vue'), meta: { title: 'nav.more' } },
     { path: '/more/categories', component: () => import('./features/categories/CategoriesView.vue'), meta: { title: 'settings.categories' } },
@@ -41,6 +42,7 @@ export const router = createRouter({
     if (to.name === 'monthly' && to.hash.startsWith('#month-day-')) return false
     if (to.name === 'time' && to.hash.startsWith('#daily-')) return false
     if (to.name === 'todo-time' && to.hash.startsWith('#todo-time-')) return false
+    if (to.name === 'todo-agenda' && to.hash.startsWith('#due-todo-')) return false
     if (to.name === 'todos' && to.hash.startsWith('#todo-total-')) return false
     if (to.name === 'plan' && to.hash.startsWith('#plan-row-')) return false
     if (to.name === 'plan-task' && to.hash.startsWith('#task-record-')) return false
