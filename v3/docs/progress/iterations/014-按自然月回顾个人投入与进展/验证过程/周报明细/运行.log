@@ -1,0 +1,103 @@
+
+> effilife@3.12.0 test:browser
+> playwright test monthly-review.spec.ts --repeat-each=2 --output .cache/iteration-014-repeat
+
+[WebServer] (node:1946329) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 2 workers
+
+(node:1946523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1946524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/monthly-review.spec.ts:5:1 › reviews one calendar month across partial weeks and returns from leap day to that month (6.3s)
+  ✓  3 tests/browser/monthly-review.spec.ts:67:1 › changes months across a year and preserves skipped, log-only and empty dates on a narrow English calendar (2.0s)
+(node:1946839) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/browser/monthly-review.spec.ts:41:1 › month links survive a record round trip and the selected day receives keyboard focus (12.8s)
+(node:1947168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 tests/browser/monthly-review.spec.ts:5:1 › reviews one calendar month across partial weeks and returns from leap day to that month (6.3s)
+  ✓  6 tests/browser/monthly-review.spec.ts:67:1 › changes months across a year and preserves skipped, log-only and empty dates on a narrow English calendar (1.8s)
+  ✘  5 tests/browser/monthly-review.spec.ts:41:1 › month links survive a record round trip and the selected day receives keyboard focus (12.5s)
+
+
+  1) tests/browser/monthly-review.spec.ts:41:1 › month links survive a record round trip and the selected day receives keyboard focus
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('button', { name: '收起明细' })
+    Expected: "true"
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: '收起明细' }) with timeout 10000ms
+      - waiting for getByRole('button', { name: '收起明细' })
+
+
+      62 |   await page.getByRole('link', { name: '返回', exact: true }).click()
+      63 |   await expect(page.getByLabel('日期', { exact: true })).toHaveValue('2026-11-03')
+    > 64 |   await expect(page.getByRole('button', { name: '收起明细' })).toHaveAttribute('aria-expanded', 'true')
+         |                                                            ^
+      65 | })
+      66 |
+      67 | test('changes months across a year and preserves skipped, log-only and empty dates on a narrow English calendar', async ({ page }) => {
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/monthly-review.spec.ts:64:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-014-repeat/monthly-review-month-links-9fa72-day-receives-keyboard-focus/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-014-repeat/monthly-review-month-links-9fa72-day-receives-keyboard-focus/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-014-repeat/monthly-review-month-links-9fa72-day-receives-keyboard-focus/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-014-repeat/monthly-review-month-links-9fa72-day-receives-keyboard-focus/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/monthly-review.spec.ts:41:1 › month links survive a record round trip and the selected day receives keyboard focus
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('button', { name: '收起明细' })
+    Expected: "true"
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: '收起明细' }) with timeout 10000ms
+      - waiting for getByRole('button', { name: '收起明细' })
+
+
+      62 |   await page.getByRole('link', { name: '返回', exact: true }).click()
+      63 |   await expect(page.getByLabel('日期', { exact: true })).toHaveValue('2026-11-03')
+    > 64 |   await expect(page.getByRole('button', { name: '收起明细' })).toHaveAttribute('aria-expanded', 'true')
+         |                                                            ^
+      65 | })
+      66 |
+      67 | test('changes months across a year and preserves skipped, log-only and empty dates on a narrow English calendar', async ({ page }) => {
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/monthly-review.spec.ts:64:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-014-repeat/monthly-review-month-links-9fa72-day-receives-keyboard-focus-repeat1/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-014-repeat/monthly-review-month-links-9fa72-day-receives-keyboard-focus-repeat1/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-014-repeat/monthly-review-month-links-9fa72-day-receives-keyboard-focus-repeat1/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-014-repeat/monthly-review-month-links-9fa72-day-receives-keyboard-focus-repeat1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/monthly-review.spec.ts:41:1 › month links survive a record round trip and the selected day receives keyboard focus
+    tests/browser/monthly-review.spec.ts:41:1 › month links survive a record round trip and the selected day receives keyboard focus
+  4 passed (28.3s)
