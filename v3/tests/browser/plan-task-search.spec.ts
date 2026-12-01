@@ -89,7 +89,16 @@ test('waits for composed search text and keeps long paths readable at phone widt
   await expect(long.locator('.locate-task')).toContainText('附录校样'.repeat(18))
   const fits = await long.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1)
   expect(fits).toBe(true)
-  await page.locator('.panel').filter({ has: search }).screenshot({ path: info.outputPath('phone-search.png') })
+  const panel = page.locator('.panel').filter({ has: search })
+  const heading = panel.getByRole('heading', { name: '计划结构', exact: true })
+  const titleHeight = await heading.evaluate(el => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    return range.getClientRects().length
+  })
+  expect(titleHeight).toBe(1)
+  await page.locator('.toast').waitFor({ state: 'hidden' })
+  await panel.screenshot({ path: info.outputPath('phone-search.png') })
 })
 
 test('clears a saved search into a usable empty plan and ignores malformed search parameters', async ({ page }) => {
