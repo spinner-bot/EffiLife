@@ -181,6 +181,8 @@
   "plans.section": "Section",
   "plans.group": "Group",
   "plans.task": "Item",
+  "time.previousDay": "Previous day",
+  "time.nextDay": "Next day",
   "time.title": "See your time. Make room for life.",
   "time.subtitle": "Look back on your actual investment, one day at a time.",
   "time.records": "Time records",

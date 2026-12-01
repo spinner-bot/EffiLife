@@ -3,9 +3,10 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import type { TimeRecord } from '../../domain/models'
 import { current, dispatch } from '../../application/runtime'
-import { dateKey, dayBounds, overlapMinutes, minutesBetween } from '../../domain/time'
+import { adjacentDay, validDay, dateKey, dayBounds, overlapMinutes, minutesBetween } from '../../domain/time'
 import { t, clock, duration, errorMessage } from '../../i18n'
 import { openRecord, confirmAction, notify } from '../../ui/state'
+import { useNow } from '../../ui/useNow'
 import PageHeader from '../../ui/PageHeader.vue'
 import Panel from '../../ui/Panel.vue'
 import EmptyState from '../../ui/EmptyState.vue'
@@ -18,20 +19,25 @@ import EditRecordDialog from './EditRecordDialog.vue'
 import TimePlanningPanel from './TimePlanningPanel.vue'
 
 const route = useRoute(), router = useRouter()
-function validDate(value: unknown) {
-  if (typeof value === 'string') {
-    try { dayBounds(value, current.value.preferences.timeZone); return value } catch { /* Keep invalid links outside the live query. */ }
-  }
-  return dateKey(new Date(), current.value.preferences.timeZone)
+const now = useNow()
+const zone = computed(() => current.value.preferences.timeZone)
+const today = computed(() => dateKey(now.value, zone.value))
+const date = computed(() => validDay(route.query.date, zone.value) || today.value)
+function selectDay(next?: string) {
+  return router.push({ name: 'time', query: next ? { date: next } : {} })
 }
-const date = ref(validDate(route.query.date))
+function changeDate(event: Event) {
+  const input = event.target as HTMLInputElement
+  const day = validDay(input.value, zone.value)
+  if (day) void selectDay(day)
+  else input.value = date.value
+}
 const editing = ref<TimeRecord>()
 watch(() => route.query.record, async id => {
   if (typeof id !== 'string') return
   await nextTick()
   document.querySelector<HTMLElement>('[data-record-id="' + CSS.escape(id) + '"]')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }, { immediate: true, flush: 'post' })
-watch(() => route.query.date, value => { if (typeof value === 'string') date.value = validDate(value) })
 const records = computed(() => {
   try {
     const [start, end] = dayBounds(date.value, current.value.preferences.timeZone)
@@ -55,7 +61,12 @@ function menu(record: TimeRecord) {
 function todoFor(record: TimeRecord) { return current.value.todos.find(todo => todo.id === record.todoId || todo.recordIds.includes(record.id)) }
 </script>
 <template>
-  <PageHeader :title="t('time.title')" :subtitle="t('time.subtitle')"><label class="field"><span class="sr-only">{{ t('form.date') }}</span><input v-model="date" type="date" class="input" required /></label></PageHeader>
+  <PageHeader :title="t('time.title')" :subtitle="t('time.subtitle')"><div class="day-navigation">
+      <UiButton icon :aria-label="t('time.previousDay')" @click="selectDay(adjacentDay(date, -1, zone))"><Icon name="previous" :size="16" /></UiButton>
+      <label class="field"><span class="sr-only">{{ t('form.date') }}</span><input :value="date" type="date" class="input" required @change="changeDate" /></label>
+      <UiButton icon :aria-label="t('time.nextDay')" @click="selectDay(adjacentDay(date, 1, zone))"><Icon name="next" :size="16" /></UiButton>
+      <UiButton variant="ghost" :disabled="date === today && !route.query.date" @click="selectDay()">{{ t('common.today') }}</UiButton>
+    </div></PageHeader>
   <div class="stack">
     <Panel :title="t('time.categoryBreakdown')"><CategoryRings v-if="date" :date="date" /></Panel>
     <TimePlanningPanel v-if="date" :date="date" />
@@ -73,6 +84,8 @@ function todoFor(record: TimeRecord) { return current.value.todos.find(todo => t
 </template>
 
 <style scoped>
+.day-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.day-navigation .field { margin: 0; }
 .compact-record-link { display: block; color: inherit; text-decoration: none; border-radius: .4rem; transition: background var(--motion-fast); }.compact-record-link:hover { background: var(--subtle); }.compact-record-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .record-heading { gap: .5rem; flex-wrap: nowrap; align-items: baseline; }.record-heading .row-title { min-width: 0; overflow-wrap: anywhere; }.record-links { flex-shrink: 0; }.compact-record-detail { flex-wrap: nowrap; min-width: 0; gap: .6rem; }.compact-record-detail strong { font-weight: 650; flex-shrink: 0; }.record-description { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
 @media(max-width: 520px) { .compact-record-detail { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.record-description { margin-inline-start: .5rem; } }
