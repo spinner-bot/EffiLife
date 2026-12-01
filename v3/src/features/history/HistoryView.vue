@@ -47,7 +47,7 @@ const query = computed({
     </div>
     <section v-for="[day, rows] in days" :key="day" class="panel">
       <header class="panel-header"><h2>{{ calendarDate(day, { year: 'numeric', weekday: 'short' }) }}</h2></header>
-      <ActivityRow v-for="entry in rows" :key="entry.source + ':' + entry.id" :entry="entry" :origin="historyQuery(query, filters.source, filters.page)" />
+      <ActivityRow v-for="entry in rows" :key="entry.source + ':' + entry.id" :entry="entry" :origin="{ ...historyQuery(query, filters.source, filters.page), from: 'history' }" />
     </section>
     <EmptyState v-if="!matches.length" :title="t(entries.length ? 'history.none' : 'home.emptyRecordsTitle')" icon="log">
       <UiButton v-if="query || filters.source" @click="filter('', '')">{{ t('history.reset') }}</UiButton>

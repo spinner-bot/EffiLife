@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { current } from '../../application/runtime'
 import { dateKey, validDay } from '../../domain/time'
@@ -10,6 +10,7 @@ import UiButton from '../../ui/UiButton.vue'
 import PageHeader from '../../ui/PageHeader.vue'
 import Panel from '../../ui/Panel.vue'
 import Icon from '../../ui/Icon.vue'
+import ActivityRow from '../history/ActivityRow.vue'
 import CategoryBadge from '../categories/CategoryBadge.vue'
 
 const route = useRoute(), router = useRouter(), now = useNow()
@@ -18,6 +19,9 @@ const today = computed(() => dateKey(now.value, zone.value))
 const anchor = computed(() => validDay(route.query.date, zone.value) || today.value)
 const review = computed(() => weeklyReview(current.value, anchor.value))
 const peak = computed(() => Math.max(1, ...review.value.days.map(day => day.minutes)))
+const showEvents = ref(false)
+const eventLimit = ref(20)
+watch(() => review.value.first, () => { showEvents.value = false; eventLimit.value = 20 })
 function openWeek(date?: string) {
   return router.push({ name: 'weekly', query: date ? { date } : {} })
 }
@@ -60,6 +64,13 @@ function changeDate(event: Event) {
         </template>
         <p class="small muted">{{ t('weekly.timeHelp') }} <span v-if="review.reference">{{ t('weekly.reference', { value: duration(review.reference) }) }}</span></p>
       </div>
+    </Panel>
+    <Panel v-if="review.events.length" :title="t('weekly.events')">
+      <template #actions><UiButton variant="ghost" :aria-expanded="showEvents" @click="showEvents = !showEvents">{{ t(showEvents ? 'weekly.hide' : 'weekly.show') }}</UiButton></template>
+      <template v-if="showEvents">
+        <ActivityRow v-for="entry in review.events.slice(0, eventLimit)" :key="entry.source + ':' + entry.id" :entry="entry" :origin="{ from: 'weekly', date: anchor }" />
+        <UiButton v-if="eventLimit < review.events.length" @click="eventLimit += 20">{{ t('history.more') }}</UiButton>
+      </template>
     </Panel>
     <Panel :title="t('weekly.categories')"><div class="panel-body stack">
       <div v-for="item in review.categories" :key="item.category.id" class="category-row"><CategoryBadge :category-id="item.category.id" /><strong>{{ duration(item.minutes) }}</strong></div>

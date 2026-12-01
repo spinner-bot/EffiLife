@@ -9,7 +9,7 @@ import { dateKey } from '../../domain/time'
 import { t, calendarDate, categoryName, duration, errorMessage } from '../../i18n'
 import { useNow } from '../../ui/useNow'
 import { confirmAction, notify, openRecord } from '../../ui/state'
-import { returnToHistory } from '../history/history-route'
+import { activityOrigin } from '../history/history-route'
 import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
 import Panel from '../../ui/Panel.vue'
@@ -73,7 +73,7 @@ function menu(todo: Todo) {
 }
 </script>
 <template>
-  <PageHeader :back="returnToHistory(route.query)" :title="t('todos.title')" :subtitle="t('todos.subtitle')"><UiButton @click="edit()"><Icon name="plus" :size="18" />{{ t('todos.add') }}</UiButton></PageHeader>
+  <PageHeader :back="activityOrigin(route.query)" :title="t('todos.title')" :subtitle="t('todos.subtitle')"><UiButton @click="edit()"><Icon name="plus" :size="18" />{{ t('todos.add') }}</UiButton></PageHeader>
   <Panel>
     <div class="panel-body stack">
       <form class="quick-capture" @submit.prevent="capture"><label class="field grow"><span class="sr-only">{{ t('todos.placeholder') }}</span><input v-model="quick" class="input" :placeholder="t('todos.placeholder')" /></label><UiButton type="submit" variant="primary" :disabled="busy || !quick.trim()"><Icon name="plus" :size="18" />{{ t('todos.add') }}</UiButton></form>
