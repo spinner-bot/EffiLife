@@ -1,8 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
-import JSZip from 'jszip'
 import { emptyWorkspace } from '../../src/domain/initial'
-import type { Workspace } from '../../src/domain/models'
+import { restoreForTest, exportForTest } from '../helpers/workspace-archive'
 
 const start = '2026-11-01T06:15:18.400Z', end = '2026-11-01T06:45:47.625Z'
 async function restore(page: Page) {
@@ -13,19 +11,7 @@ async function restore(page: Page) {
     createdAt: start, updatedAt: start, startAt: start, deadline: end,
     priorityRank: 1, urgent: false, important: false, estimatedMinutes: 0, status: 'pending', recordIds: [], tags: [],
     readReminder: { deadline: end, stage: 'upcoming' } })
-  await page.goto('/#/more/settings')
-  await page.getByLabel('导入存档').setInputFiles({ name: 'precision.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(state)) })
-  const dialog = page.getByRole('dialog')
-  await dialog.getByRole('button', { name: '确认替换并导入' }).click()
-  await expect(dialog).not.toBeVisible()
-}
-async function exported(page: Page): Promise<Workspace> {
-  await page.goto('/#/more/settings')
-  const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: '导出存档' }).click()
-  const path = await (await download).path()
-  const zip = await JSZip.loadAsync(await readFile(path!))
-  return JSON.parse(await zip.file('payload/workspace.json')!.async('string'))
+  await restoreForTest(page, state)
 }
 
 test('editing just the note on a repeated wall time preserves both exact archive instants', async ({ page }, info) => {
@@ -40,7 +26,7 @@ test('editing just the note on a repeated wall time preserves both exact archive
   await dialog.getByLabel('这次做了什么？').fill('仅修改备注')
   await dialog.getByRole('button', { name: '保存', exact: true }).click()
   await expect(dialog).not.toBeVisible()
-  expect((await exported(page)).records.find(item => item.id === 'fold')).toMatchObject({ startAt: start, endAt: end, note: '仅修改备注' })
+  expect((await exportForTest(page)).records.find(item => item.id === 'fold')).toMatchObject({ startAt: start, endAt: end, note: '仅修改备注' })
 })
 
 test('an unchanged sub-minute interval remains editable from the day list', async ({ page }) => {
@@ -53,7 +39,7 @@ test('an unchanged sub-minute interval remains editable from the day list', asyn
   await dialog.getByLabel('名称', { exact: true }).fill('更正标题')
   await dialog.getByRole('button', { name: '保存', exact: true }).click()
   await expect(dialog).not.toBeVisible()
-  expect((await exported(page)).records.find(item => item.id === 'short')).toMatchObject({ title: '更正标题', startAt: '2026-11-02T14:00:05.123Z', endAt: '2026-11-02T14:00:35.456Z' })
+  expect((await exportForTest(page)).records.find(item => item.id === 'short')).toMatchObject({ title: '更正标题', startAt: '2026-11-02T14:00:05.123Z', endAt: '2026-11-02T14:00:35.456Z' })
 })
 
 test('adjusting one endpoint in the second 01:00 keeps its occurrence and the other endpoint', async ({ page }) => {
@@ -64,7 +50,7 @@ test('adjusting one endpoint in the second 01:00 keeps its occurrence and the ot
   await dialog.getByLabel('结束时间').fill('2026-11-01T01:50')
   await dialog.getByRole('button', { name: '保存', exact: true }).click()
   await expect(dialog).not.toBeVisible()
-  expect((await exported(page)).records.find(item => item.id === 'fold')).toMatchObject({ startAt: start, endAt: '2026-11-01T06:50:00.000Z' })
+  expect((await exportForTest(page)).records.find(item => item.id === 'fold')).toMatchObject({ startAt: start, endAt: '2026-11-01T06:50:00.000Z' })
 })
 
 test('renaming a to-do preserves its precise deadline and its read receipt', async ({ page }) => {
@@ -80,13 +66,13 @@ test('renaming a to-do preserves its precise deadline and its read receipt', asy
   await dialog.getByLabel('名称', { exact: true }).fill('凌晨提交定稿')
   await dialog.getByRole('button', { name: '保存' }).click()
   await expect(dialog).not.toBeVisible()
-  expect((await exported(page)).todos[0]).toMatchObject({ title: '凌晨提交定稿', deadline: end, readReminder: { deadline: end, stage: 'upcoming' } })
+  expect((await exportForTest(page)).todos[0]).toMatchObject({ title: '凌晨提交定稿', deadline: end, readReminder: { deadline: end, stage: 'upcoming' } })
   await expect(page.locator('.inbox-link')).toHaveAccessibleName('收件箱，0 条未读')
   await edit()
   await dialog.getByLabel(/截止时间/).fill('2026-11-01T01:50')
   await dialog.getByRole('button', { name: '保存' }).click()
   await expect(dialog).not.toBeVisible()
-  const rescheduled = (await exported(page)).todos[0]!
+  const rescheduled = (await exportForTest(page)).todos[0]!
   expect(rescheduled.deadline).toBe('2026-11-01T06:50:00.000Z')
   expect(rescheduled.readReminder).toBeUndefined()
   await expect(page.locator('.inbox-link')).toHaveAccessibleName('收件箱，1 条未读')
