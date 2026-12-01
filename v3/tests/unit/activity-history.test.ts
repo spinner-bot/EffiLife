@@ -1,6 +1,17 @@
 import { expect, it } from 'vitest'
 import { emptyWorkspace } from '../../src/domain/initial'
-import { activityHistory, matchesActivity } from '../../src/domain/activity-history'
+import { activityHistory, historyDateBounds, matchesActivity } from '../../src/domain/activity-history'
+
+it('finds inclusive local days across a fold, a skipped day and open bounds', () => {
+  const first = Date.parse('2026-11-01T04:00:00Z'), next = Date.parse('2026-11-02T05:00:00Z')
+  const zone = 'America/New_York'
+  expect(historyDateBounds('2026-11-01', '2026-11-01', zone)).toEqual([first, next])
+  expect(historyDateBounds('', '2026-11-01', zone)).toEqual([-Infinity, next])
+  expect(historyDateBounds('2026-11-01', '', zone)).toEqual([first, Infinity])
+  expect(historyDateBounds('2026-11-02', '2026-11-01', zone)).toBeUndefined()
+  expect(historyDateBounds('2026-02-31', '', zone)).toBeUndefined()
+  expect(historyDateBounds('2011-12-30', '', 'Pacific/Apia')).toBeUndefined()
+})
 
 it('recovers old linked actions once, retaining separate note, context, source and precision', () => {
   const at = '2024-03-01T12:00:00Z'
