@@ -6,12 +6,12 @@ import { calendarDays, calendarWeek } from './calendar-week'
 import { dayBounds, intervalTimeTotals, unionMinutes } from './time'
 
 type Interval = [number, number]
-export interface CategorySource { record: TimeRecord; interval: Interval }
+export interface PeriodRecordSource { record: TimeRecord; interval: Interval }
 
 export interface PlanLogSource { log: ProgressLog; title: string }
 interface PeriodSources {
-  categories: Map<string, CategorySource[]>
-  plans: Map<string, CategorySource[]>
+  categories: Map<string, PeriodRecordSource[]>
+  plans: Map<string, PeriodRecordSource[]>
   logs: Map<string, PlanLogSource[]>
 }
 
@@ -32,7 +32,7 @@ function summarizeDays(workspace: Workspace, calendar: ReturnType<typeof calenda
     const from = Math.max(start, Date.parse(record.startAt)), until = Math.min(end, Date.parse(record.endAt))
     if (from >= until) continue
     if (index) {
-      const source: CategorySource = { record, interval: [from, until] }
+      const source: PeriodRecordSource = { record, interval: [from, until] }
       appendSource(index.categories, record.categoryId, source)
       if (record.planId) appendSource(index.plans, record.planId, source)
     }
@@ -82,7 +82,7 @@ export function dailyReview(workspace: Workspace, date: string) {
   return { ...days[0]!, events }
 }
 
-function sourceTotals(sources: CategorySource[]) {
+function sourceTotals(sources: PeriodRecordSource[]) {
   const intervals = sources.map(source => source.interval)
   const references = sources.filter(source => source.record.timing === 'confirmed-reference').map(source => source.interval)
   return intervalTimeTotals(intervals, references)
