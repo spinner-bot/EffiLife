@@ -77,7 +77,7 @@ for (const series of [false,true]) test('monthly rescheduling survives an archiv
   await page.goto('/#/todos/due')
   await page.getByRole('button', { name: /调整截止时间/ }).click()
   const form = page.getByRole('dialog')
-  await form.getByLabel('新截止时间').fill('2026-02-02T10:20:49.501')
+  await form.getByLabel('新截止时间', { exact:true }).fill('2026-02-02T10:20:49.501')
   const future = form.getByRole('checkbox', { name: '后续也按新截止时间重复' })
   await expect(future).not.toBeChecked()
   if (series) await future.check()
