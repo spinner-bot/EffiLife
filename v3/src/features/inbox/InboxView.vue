@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { inboxMessages, type InboxMessage } from '../../domain/inbox'
+import type { InboxMessage } from '../../domain/inbox'
+import { inboxKey } from './reminder-clock'
 import { current, dispatch } from '../../application/runtime'
 import { dateKey } from '../../domain/time'
 import { t, calendarDate, clock, errorMessage } from '../../i18n'
-import { useNow } from '../../ui/useNow'
 import { notify } from '../../ui/state'
 import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
@@ -13,13 +13,13 @@ import Icon from '../../ui/Icon.vue'
 import EmptyState from '../../ui/EmptyState.vue'
 import CategoryBadge from '../categories/CategoryBadge.vue'
 
-const router = useRouter(), now = useNow()
+const router = useRouter()
 const unreadOnly = ref(false)
-const messages = computed(() => inboxMessages(current.value, now.value))
+const messages = inject(inboxKey)!
 const unread = computed(() => messages.value.filter(message => !message.read))
 const rows = computed(() => unreadOnly.value ? unread.value : messages.value)
 async function markRead(items: InboxMessage[]) {
-  if (items.length) await dispatch({ type: 'readReminders', reminders: items.map(({ todoId, deadline, stage }) => ({ todoId, deadline, stage })) })
+  if (items.length) await dispatch({ type: 'readReminders', reminders: items.map(({ todoId, deadline, stage, version }) => ({ todoId, deadline, stage, version })) })
 }
 async function readAll() {
   try { await markRead(unread.value) } catch (failure) { notify(errorMessage(failure), 'error') }
