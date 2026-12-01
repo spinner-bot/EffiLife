@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { current } from '../../application/runtime'
 import { activityHistory, historyDateBounds, matchesActivity, type Activity, type ActivitySource } from '../../domain/activity-history'
@@ -10,7 +10,7 @@ import EmptyState from '../../ui/EmptyState.vue'
 import UiButton from '../../ui/UiButton.vue'
 import ActivityRow from './ActivityRow.vue'
 import HistoryDateControls from './HistoryDateControls.vue'
-import { historyFilters, historyQuery, type HistoryFilters } from './history-route'
+import { historyFilters, historyQuery, historyRowId, type HistoryFilters } from './history-route'
 
 const route = useRoute(), router = useRouter()
 const filters = computed(() => historyFilters(route.query))
@@ -43,6 +43,18 @@ const days = computed(() => {
 function filter(changes: Partial<HistoryFilters>) {
   return router.replace({ name: 'history', query: historyQuery({ ...filters.value, page: 1, ...changes }) })
 }
+function restoreRow() {
+  if (!route.hash.startsWith('#history-')) return
+  const row = document.getElementById(route.hash.slice(1))
+  if (row) {
+    row.focus({ preventScroll: true })
+    row.scrollIntoView({ block: 'center' })
+  } else {
+    window.scrollTo({ top: 0 })
+  }
+}
+onMounted(restoreRow)
+watch(() => route.hash, restoreRow, { flush: 'post' })
 const query = computed({
   get: () => filters.value.q,
   set: (q: string) => { void filter({ q }) },
@@ -62,7 +74,7 @@ const query = computed({
     <p v-if="!bounds" role="alert" class="form-error">{{ t('history.invalidDates') }}</p>
     <section v-for="[day, rows] in days" :key="day" class="panel">
       <header class="panel-header"><h2>{{ calendarDate(day, { year: 'numeric', weekday: 'short' }) }}</h2></header>
-      <ActivityRow v-for="entry in rows" :key="entry.source + ':' + entry.id" :entry="entry" :origin="{ ...historyQuery(filters), from: 'history' }" />
+      <ActivityRow v-for="entry in rows" :id="historyRowId(entry)" :key="historyRowId(entry)" :entry="entry" :origin="{ ...historyQuery(filters), from: 'history' }" />
     </section>
     <EmptyState v-if="bounds && !matches.length" :title="t(entries.length ? 'history.none' : 'home.emptyRecordsTitle')" icon="log">
       <UiButton v-if="query || filters.source || filters.since || filters.until" @click="filter({ q: '', source: '', since: '', until: '' })">{{ t('history.reset') }}</UiButton>
