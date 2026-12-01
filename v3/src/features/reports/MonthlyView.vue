@@ -87,8 +87,8 @@ useActivityReturn('month-day')
         <p class="small muted">{{ t('weekly.timeHelp') }} <span v-if="report.reference">{{ t('weekly.reference', { value: exactDuration(report.reference) }) }}</span></p>
       </div>
     </Panel>
-    <ReportCategories :categories="report.categories" :period="{ month }" />
     <ReportPlans :plans="report.plans" :period="{ month }" />
+    <ReportCategories :categories="report.categories" :period="{ month }" />
   </div>
 </template>
 <style scoped>

@@ -69,6 +69,7 @@ function changeDate(event: Event) {
         <p class="small muted">{{ t('weekly.timeHelp') }} <span v-if="review.reference">{{ t('weekly.reference', { value: duration(review.reference) }) }}</span></p>
       </div>
     </Panel>
+    <ReportPlans :plans="review.plans" :period="{ date: anchor }" />
     <Panel v-if="review.events.length" :title="t('weekly.events')">
       <template #actions><UiButton variant="ghost" :aria-expanded="Boolean(eventPage)" @click="eventPages(eventPage ? 0 : 1)">{{ t(eventPage ? 'weekly.hide' : 'weekly.show') }}</UiButton></template>
       <template v-if="eventPage">
@@ -77,7 +78,6 @@ function changeDate(event: Event) {
       </template>
     </Panel>
     <ReportCategories :categories="review.categories" :period="{ date: anchor }" />
-    <ReportPlans :plans="review.plans" :period="{ date: anchor }" />
   </div>
 </template>
 <style scoped>
