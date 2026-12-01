@@ -28,7 +28,9 @@ test('reviews one calendar month across partial weeks and returns from leap day 
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await expect(page.locator('.toast')).toHaveCount(0)
-  await page.locator('.month-calendar').scrollIntoViewIfNeeded()
+  await page.locator('.month-calendar').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  const calendarBottom = await page.locator('.month-calendar').evaluate(node => node.getBoundingClientRect().bottom)
+  expect(calendarBottom).toBeLessThanOrEqual(await page.locator('.app-sidebar').evaluate(node => node.getBoundingClientRect().top))
   await page.screenshot({ path: info.outputPath('monthly-mobile.png') })
   await page.locator('.month-calendar').screenshot({ path: info.outputPath('monthly-calendar.png') })
   await leapDay.click()
@@ -42,9 +44,13 @@ test('month links survive a record round trip and the selected day receives keyb
   const state = emptyWorkspace('3.2.6', '2024-01-01T00:00:00Z', 'America/New_York')
   state.records.push({ title: '重复小时里的核对', id: 'fold', source: 'manual', note: '', categoryId: 'work', timing: 'actual',
     startAt: '2026-11-01T05:15:00Z', endAt: '2026-11-01T06:15:30.500Z' })
+  const at = '2026-11-01T06:15:30Z'
+  state.plans.push({ id: 'proof', title: '审读', description: '', createdAt: at, updatedAt: at, nodes: [],
+    logs: [{ id: 'log', kind: 'progress', content: '复核了回拨日的区间', occurredAt: at, recordIds: [] }] })
   state.preferences.weekStartsOn = 0
   await restoreForTest(page, state)
-  await page.goto('/#/weekly?date=2026-11-03&events=1')
+  await page.goto('/#/weekly?date=2026-11-03')
+  await page.getByRole('button', { name: '查看明细' }).click()
   await page.getByRole('link', { name: '月度回顾', exact: true }).click()
   const first = page.locator('#month-day-2026-11-01')
   await expect(first).toHaveAccessibleName(/1 小时 30.5 秒/)

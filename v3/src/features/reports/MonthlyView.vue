@@ -110,7 +110,7 @@ useActivityReturn('month-day')
 @media(max-width:600px) {
   .month-body { padding-inline: .5rem; }
   .month-calendar { gap: .18rem; }
-  .month-day { padding: .25rem; min-height: 3.7rem; }
+  .month-day { padding: .25rem; min-height: 3.7rem; scroll-margin-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .month-day small { font-size: .65rem; }
   .day-marks { gap: .04rem; }
 }
