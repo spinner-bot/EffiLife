@@ -110,7 +110,7 @@ test('keeps the English comparison and actions readable at narrow phone widths',
   await expect(page.getByRole('button', { name: 'Workspace before import', exact: true })).toBeFocused()
 })
 
-test('can inspect and restore a local pre-import copy from the startup recovery screen', async ({ page }) => {
+test('can inspect and restore a local pre-import copy when a stored null primary triggers startup recovery', async ({ page }) => {
   await page.goto('/#/more/settings')
   await expect(page.getByRole('button', { name: '导出存档' })).toBeVisible()
   await expect(opener(page)).toHaveCount(0)
@@ -120,7 +120,7 @@ test('can inspect and restore a local pre-import copy from the startup recovery 
     const open = indexedDB.open('effilife-v3')
     open.onsuccess = () => {
       const tx = open.result.transaction('snapshots', 'readwrite')
-      tx.objectStore('snapshots').put({ damaged: true }, 'workspace')
+      tx.objectStore('snapshots').put(null, 'workspace')
       tx.oncomplete = () => { open.result.close(); resolve() }; tx.onerror = () => reject(tx.error)
     }
   }))

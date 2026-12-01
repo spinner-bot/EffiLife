@@ -65,7 +65,8 @@ export class IndexedDBRepository implements WorkspaceRepository {
   }
 
   async read(): Promise<Workspace> {
-    const value = await this.readKey(PRIMARY) ?? structuredClone(this.initial)
+    const stored = await this.readKey(PRIMARY)
+    const value = stored === undefined ? this.initial : stored
     assertWorkspace(value)
     return structuredClone(value)
   }
@@ -101,7 +102,8 @@ export class IndexedDBRepository implements WorkspaceRepository {
       let failure: unknown
       store.get(PRIMARY).onsuccess = event => {
         try {
-          const current = (event.target as IDBRequest).result ?? structuredClone(this.initial)
+          const stored = (event.target as IDBRequest).result
+          const current = stored === undefined ? structuredClone(this.initial) : stored
           assertWorkspace(current)
           const outcome = reducer(current)
           assertWorkspace(outcome.workspace)
