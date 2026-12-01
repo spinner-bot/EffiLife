@@ -4,6 +4,7 @@ import type { WorkspaceCommand } from './commands'
 import { requireCondition, requireTitle } from './errors'
 import { reminderFor, type ReminderKey } from './inbox'
 import { instant } from './time'
+import { activeTodo } from './todos'
 import { assertRecurrence, nextTodoOccurrence } from './todo-recurrence'
 
 function currentReminder(todo: Todo | undefined, key: ReminderKey, now: number) {
@@ -98,6 +99,9 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
     const todo = workspace.todos.find(item => item.id === command.todoId)
     requireCondition(todo, 'validation.todoMissing')
     requireCondition(['pending', 'in-progress', 'completed', 'archived', 'cancelled'].includes(command.status), 'validation.todoMissing')
+    if (command.expectedDeadline !== undefined) {
+      requireCondition(activeTodo(todo) && todo.deadline === command.expectedDeadline, 'validation.todoDeadlineChanged')
+    }
     if (todo.deadline && command.status !== todo.status && ['completed', 'archived', 'cancelled'].includes(command.status)) resetReminder(todo, context)
     if (command.status === 'completed' && todo.status !== 'completed' && todo.recurrence && !todo.nextOccurrenceId) {
       const next = nextTodoOccurrence(todo, context.now, workspace.preferences.timeZone)!

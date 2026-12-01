@@ -356,6 +356,7 @@
   "validation.taskHasHistory": "该条目已有执行历史，请保留它或归档整份计划。",
   "validation.operationConflict": "这次记录已保存；请重新打开入口以创建另一条记录。",
   "validation.recordMissing": "这条时间记录已不存在，请刷新。",
+  "validation.todoDeadlineChanged": "这条待办的状态或截止时间已更新，请重新查看。",
   "validation.todoMissing": "这条待办已不存在，请刷新。",
   "validation.invalidDuration": "请输入有效的非负用时。",
   "validation.invalidPriority": "优先排位需要为非负整数。",

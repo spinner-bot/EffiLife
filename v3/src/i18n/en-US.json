@@ -356,6 +356,7 @@
   "validation.taskHasHistory": "This item has execution history. Keep it or archive its plan.",
   "validation.operationConflict": "This submission was already saved. Open a new activity to continue.",
   "validation.recordMissing": "This time record no longer exists. Refresh to continue.",
+  "validation.todoDeadlineChanged": "This to-do’s status or deadline has changed. Review it again.",
   "validation.todoMissing": "This item no longer exists. Refresh to continue.",
   "validation.invalidDuration": "Enter a valid nonnegative duration.",
   "validation.invalidPriority": "Priority rank must be a nonnegative integer.",

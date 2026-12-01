@@ -21,6 +21,21 @@ function setup(now = '2026-11-11T02:00:00Z', zone = 'Asia/Shanghai') {
     },
   }
 }
+it('keeps a postponed or archived to-do intact when an old deadline view tries to complete it', () => {
+  const f = setup(), deadline = '2026-11-11T06:00:00.000Z'
+  const id = f.run({ type: 'saveTodo', title: 'Keys', deadline }).entityId!
+  const complete = { type: 'setTodoStatus', todoId: id, status: 'completed', expectedDeadline: deadline } as const
+  f.run({ type: 'saveTodo', todoId: id, title: 'Keys', deadline: '2026-11-13T06:00:00Z' })
+  expect(() => f.run(complete)).toThrow('validation.todoDeadlineChanged')
+  f.run({ type: 'saveTodo', todoId: id, title: 'Keys', deadline })
+  f.run({ type: 'setTodoStatus', todoId: id, status: 'archived' })
+  expect(() => f.run(complete)).toThrow('validation.todoDeadlineChanged')
+  expect(f.state.todos[0]?.status).toBe('archived')
+  f.run({ type: 'setTodoStatus', todoId: id, status: 'pending' })
+  f.run(complete)
+  expect(f.state.todos[0]?.status).toBe('completed')
+})
+
 it('deduplicates deadline messages and scopes reads to their current occurrence and stage', async () => {
   const f = setup('2026-11-10T12:00:00Z')
   const at = '2026-11-11T12:00:00Z'

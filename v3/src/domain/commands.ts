@@ -26,7 +26,7 @@ export type CoreCommand =
   | { type: 'readReminders'; reminders: import('./inbox').ReminderKey[] }
   | { type: 'setTodoPinned'; todoId: string; pinned: boolean }
   | { type: 'setTodoSubtask'; todoId: string; subtaskId: string; completed: boolean }
-  | { type: 'setTodoStatus'; todoId: string; status: TodoStatus; occurredAt?: Instant }
+  | { type: 'setTodoStatus'; todoId: string; status: TodoStatus; occurredAt?: Instant; expectedDeadline?: Instant }
   | { type: 'deleteTodo'; todoId: string }
   | { type: 'savePreferences'; preferences: Partial<Preferences> }
   | { type: 'saveCategory'; categoryId?: string; name?: string; description?: string; color: string; difficulty: number; icon?: string }
