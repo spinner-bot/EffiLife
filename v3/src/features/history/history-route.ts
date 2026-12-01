@@ -23,7 +23,7 @@ export function activityRowId(entry: Pick<Activity, 'source' | 'id'>, view: 'his
   return view + '-' + entry.source + '-' + entry.id
 }
 
-export function useActivityReturn(view: 'history' | 'daily' | 'todo-time' | 'plan-row' | 'task-record' | 'month-day' | 'category-record', fallback?: () => HTMLElement | null) {
+export function useActivityReturn(view: 'history' | 'daily' | 'todo-time' | 'plan-row' | 'task-record' | 'month-day' | 'category-record' | 'checkin-goal', fallback?: () => HTMLElement | null) {
   const route = useRoute()
   function restoreRow() {
     if (!route.hash.startsWith('#' + view + '-')) return

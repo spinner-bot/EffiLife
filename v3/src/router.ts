@@ -35,6 +35,7 @@ export const router = createRouter({
   ],
   scrollBehavior(to, from, saved) {
     // Each activity list restores focus after its rows have mounted.
+    if (to.name === 'checkins' && to.hash.startsWith('#checkin-goal-')) return false
     if (to.name === 'history' && to.hash.startsWith('#history-')) return false
     if ((to.name === 'monthly' || to.name === 'weekly') && to.hash.startsWith('#category-record-')) return false
     if (to.name === 'monthly' && to.hash.startsWith('#month-day-')) return false
