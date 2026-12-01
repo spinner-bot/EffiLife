@@ -1,10 +1,11 @@
 import { reactive, shallowRef } from 'vue'
 
-export const recording = reactive({ open: false, planId: '', taskId: '', todoId: '', sequence: 0 })
-export function openRecord(context: { planId?: string; taskId?: string; todoId?: string } = {}) {
+export const recording = reactive({ open: false, planId: '', taskId: '', todoId: '', date: '', sequence: 0 })
+export function openRecord(context: { planId?: string; taskId?: string; todoId?: string; date?: string } = {}) {
   recording.planId = context.planId || ''
   recording.taskId = context.taskId || ''
   recording.todoId = context.todoId || ''
+  recording.date = context.date || ''
   recording.sequence++
   recording.open = true
 }

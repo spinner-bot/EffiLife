@@ -77,7 +77,7 @@ function todoFor(record: TimeRecord) { return current.value.todos.find(todo => t
           <p class="row-detail compact-record-detail"><strong :title="record.startAt + ' — ' + record.endAt">{{ clock(record.startAt, current.preferences.timeZone) }} — {{ clock(record.endAt, current.preferences.timeZone) }} · {{ duration(minutesBetween(record.startAt, record.endAt)) }}<span v-if="record.timing !== 'actual'"> · {{ t('record.estimated') }}</span></strong><span v-if="record.note" class="record-description" :title="record.note">{{ record.note }}</span><span class="sr-only">{{ t(record.timing === 'actual' ? 'record.actual' : 'record.estimated') }}</span></p>
         </RouterLink><ActionMenu :items="menu(record)" />
       </div>
-      <EmptyState v-if="!records.length" :title="t('time.emptyTitle')" :description="t('time.emptyBody')" icon="time"><UiButton variant="primary" @click="openRecord()">{{ t('common.record') }}<Icon name="plus" :size="17" /></UiButton></EmptyState>
+      <EmptyState v-if="!records.length" :title="t('time.emptyTitle')" :description="t('time.emptyBody')" icon="time"><UiButton variant="primary" @click="openRecord({ date })">{{ t('common.record') }}<Icon name="plus" :size="17" /></UiButton></EmptyState>
     </Panel>
   </div>
   <EditRecordDialog :record="editing" @close="editing = undefined" />

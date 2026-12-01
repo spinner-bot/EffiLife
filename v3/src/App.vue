@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { navigation } from './router'
 import { current, workspace, loading, startupError, initialize, dispatch } from './application/runtime'
 import { t, setLocale, currentLocale, errorMessage } from './i18n'
+import { validDay } from './domain/time'
 import { defaultHeaderClock } from './domain/preferences'
 import { headerClockText } from './ui/header-clock'
 import { applyTheme, themes } from './ui/themes'
@@ -67,7 +68,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', recoveryKey); colo
       <div class="sidebar-bottom"><p class="sidebar-version">{{ t('app.name') }} v{{ version }}</p></div>
     </aside>
     <div class="app-body">
-      <header class="app-topbar" :data-clock-align="clockOptions.align"><span class="breadcrumb">{{ t('app.name') }} <span aria-hidden="true">/</span> {{ title }}</span><RouterLink to="/" class="mobile-brand">{{ t('app.name') }}</RouterLink><time class="muted small topbar-date" :datetime="now" :data-display="clockOptions.display">{{ today }}</time><div class="topbar-actions"><UiButton variant="primary" @click="openRecord()"><Icon name="plus" :size="18" />{{ t('common.record') }}</UiButton></div></header>
+      <header class="app-topbar" :data-clock-align="clockOptions.align"><span class="breadcrumb">{{ t('app.name') }} <span aria-hidden="true">/</span> {{ title }}</span><RouterLink to="/" class="mobile-brand">{{ t('app.name') }}</RouterLink><time class="muted small topbar-date" :datetime="now" :data-display="clockOptions.display">{{ today }}</time><div class="topbar-actions"><UiButton variant="primary" @click="openRecord({ date: route.name === 'time' ? validDay(route.query.date, current.preferences.timeZone) : undefined })"><Icon name="plus" :size="18" />{{ t('common.record') }}</UiButton></div></header>
       <main id="main-content" class="app-main" tabindex="-1"><p v-if="startupError" role="alert" class="form-error">{{ errorMessage(startupError) }}</p><RouterView /></main>
     </div>
   </div>

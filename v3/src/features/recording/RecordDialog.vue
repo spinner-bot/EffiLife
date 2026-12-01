@@ -5,7 +5,7 @@ import { DomainError } from '../../domain/errors'
 import { effectivePlanCategory } from '../../domain/plans'
 import { referenceFor, minutesBetween } from '../../domain/time'
 import { activeTodo } from '../../domain/todos'
-import { dateTimeInput, parseDateTimeInput } from '../../ui/datetime'
+import { dateTimeInput, defaultRecordEnd, parseDateTimeInput } from '../../ui/datetime'
 import { recording, confirmAction, notify } from '../../ui/state'
 import { t, errorMessage } from '../../i18n'
 import CategorySelect from '../categories/CategorySelect.vue'
@@ -13,9 +13,9 @@ import UiDialog from '../../ui/UiDialog.vue'
 import UiButton from '../../ui/UiButton.vue'
 import Icon from '../../ui/Icon.vue'
 
-const blank = () => ({
+const blank = (date?: string) => ({
   title: '', content: '', target: '', planId: '', taskId: '', todoId: '', categoryId: 'life',
-  startAt: '', endAt: dateTimeInput(new Date().toISOString(), current.value.preferences.timeZone),
+  startAt: '', endAt: defaultRecordEnd(new Date().toISOString(), current.value.preferences.timeZone, date),
   withTime: true, complete: false, reference: false,
 })
 const form = reactive(blank())
@@ -37,7 +37,7 @@ const elapsed = computed(() => {
 })
 watch([() => form.startAt, () => form.endAt], () => { durationInput.value = elapsed.value > 0 ? String(elapsed.value) : '' }, { flush: 'sync' })
 watch(() => recording.sequence, () => {
-  Object.assign(form, blank(), { planId: recording.planId, taskId: recording.taskId, todoId: recording.todoId, target: recording.planId ? 'plan:' + recording.planId : recording.todoId ? 'todo:' + recording.todoId : '' })
+  Object.assign(form, blank(recording.date), { planId: recording.planId, taskId: recording.taskId, todoId: recording.todoId, target: recording.planId ? 'plan:' + recording.planId : recording.todoId ? 'todo:' + recording.todoId : '' })
   if (recording.planId) {
     const selected = plans.value.find(item => item.id === recording.planId)
     if (selected) form.categoryId = effectivePlanCategory(current.value, selected, recording.taskId || undefined)
