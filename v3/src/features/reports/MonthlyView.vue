@@ -5,7 +5,7 @@ import { current } from '../../application/runtime'
 import { adjacentMonth, validMonth } from '../../domain/calendar-month'
 import { dateKey, validDay } from '../../domain/time'
 import { monthlyReview } from '../../domain/weekly-review'
-import { calendarDate, currentLocale, duration, exactDuration, t } from '../../i18n'
+import { calendarDate, currentLocale, exactDuration, t } from '../../i18n'
 import { useNow } from '../../ui/useNow'
 import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
@@ -40,6 +40,11 @@ function changeMonth(event: Event) {
   if (selected) void selectMonth(selected)
   else input.value = month.value
 }
+function compactTime(minutes: number) {
+  if (minutes < 1) return [t('monthly.underMinute')]
+  const rounded = Math.round(minutes), hours = Math.floor(rounded / 60), rest = rounded % 60
+  return [hours && t('monthly.shortHours', { value: hours }), rest && t('monthly.shortMinutes', { value: rest })].filter(Boolean)
+}
 function dayTarget(date: string) {
   const origin = router.resolve({ name: 'monthly', query: { ...route.query, month: month.value }, hash: '#month-day-' + date }).fullPath
   return { name: 'time', query: { date, report: origin } }
@@ -70,7 +75,7 @@ useActivityReturn('month-day')
               :aria-current="day.date === today ? 'date' : undefined"
               :aria-label="calendarDate(day.date, { year: 'numeric' }) + ' · ' + exactDuration(day.minutes) + ' · ' + t('weekly.counts', { logs: day.logs, todos: day.todos })">
               <span class="day-top"><strong>{{ Number(day.date.slice(-2)) }}</strong><span class="day-marks"><Icon v-if="day.logs" name="log" :size="12" /><Icon v-if="day.todos" name="done" :size="12" /></span></span>
-              <small v-if="day.minutes">{{ duration(day.minutes) }}</small>
+              <small v-if="day.minutes" class="calendar-time" :title="exactDuration(day.minutes)"><span v-for="unit in compactTime(day.minutes)" :key="unit">{{ unit }}</span></small>
               <i v-if="day.minutes" class="day-bar" :style="{ width: (100 * day.minutes / peak) + '%' }" aria-hidden="true"></i>
             </RouterLink>
             <span v-else class="month-day skipped" :title="t('weekly.skipped')">{{ Number(day.date.slice(-2)) }}<span class="sr-only">{{ t('weekly.skipped') }}</span></span>
@@ -93,6 +98,8 @@ useActivityReturn('month-day')
 .month-day { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; min-height: 4.4rem; padding: .45rem .55rem; gap: .2rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; }
 .month-day:hover, .month-day:focus-visible, .month-day[aria-current] { border-color: var(--accent); background: var(--subtle); }
 .month-day small { color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.calendar-time { display: flex; flex-wrap: wrap; gap: 0 .18rem; }
+.calendar-time span { white-space: nowrap; }
 .day-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem; }
 .day-marks, .month-legend span { display: inline-flex; align-items: center; gap: .3rem; }
 .day-marks, .month-legend svg { color: var(--accent); }
