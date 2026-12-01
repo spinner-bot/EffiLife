@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { emptyWorkspace } from '../../src/domain/initial'
-import { weeklyReview } from '../../src/domain/weekly-review'
+import { dailyReview, weeklyReview } from '../../src/domain/weekly-review'
 import type { Workspace } from '../../src/domain/models'
 
 function record(state: Workspace, startAt: string, endAt: string, categoryId = 'work', reference = false) {
@@ -21,6 +21,9 @@ it('clips week edges, merges simultaneous intervals, and counts genuine events s
   expect([report.first, report.last]).toEqual(['2026-03-02', '2026-03-08'])
   expect(report).toMatchObject({ minutes: 115, reference: 60, logs: 1, todos: 0 })
   expect(report.days.map(day => day.minutes)).toEqual([15, 0, 0, 0, 0, 0, 100])
+  const sunday = dailyReview(state, '2026-03-08')
+  expect(sunday).toMatchObject({ ...report.days[6], minutes: 100, reference: 60, logs: 1, todos: 0 })
+  expect(sunday.events).toEqual(report.events)
   expect(report.categories.map(entry => [entry.category.id, entry.minutes])).toEqual([['work', 85], ['study', 60]])
   state.preferences.weekStartsOn = 0
   expect(weeklyReview(state, '2026-03-08')).toMatchObject({ first: '2026-03-08', minutes: 110 })
@@ -33,4 +36,7 @@ it('retains the weekday grid across a skipped local date and year boundary', () 
   expect(report.days.map(day => day.minutes)).toEqual([0, 0, 0, 15, 0, 15, 0])
   expect(report.days[4]).toMatchObject({ date: '2011-12-30', exists: false })
   expect(report.minutes).toBe(30)
+  expect(dailyReview(state, '2011-12-29').minutes).toBe(15)
+  expect(() => dailyReview(state, '2011-12-30')).toThrow()
+  expect(dailyReview(state, '2011-12-31').minutes).toBe(15)
 })
