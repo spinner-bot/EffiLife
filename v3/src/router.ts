@@ -38,13 +38,13 @@ export const router = createRouter({
     // Each activity list restores focus after its rows have mounted.
     if (to.name === 'checkins' && (to.hash.startsWith('#checkin-goal-') || to.hash.startsWith('#checkin-day-'))) return false
     if (to.name === 'history' && to.hash.startsWith('#history-')) return false
-    if ((to.name === 'monthly' || to.name === 'weekly') && to.hash.startsWith('#category-record-')) return false
+    if ((to.name === 'monthly' || to.name === 'weekly') && (to.hash.startsWith('#category-record-') || to.hash.startsWith('#plan-evidence-'))) return false
     if (to.name === 'monthly' && to.hash.startsWith('#month-day-')) return false
     if (to.name === 'time' && to.hash.startsWith('#daily-')) return false
     if (to.name === 'todo-time' && to.hash.startsWith('#todo-time-')) return false
     if (to.name === 'todo-agenda' && to.hash.startsWith('#due-todo-')) return false
     if (to.name === 'todos' && to.hash.startsWith('#todo-total-')) return false
-    if (to.name === 'plan' && to.hash.startsWith('#plan-row-')) return false
+    if (to.name === 'plan' && (to.hash.startsWith('#plan-row-') || (to.query.from === 'plan-report' && typeof to.query.log === 'string'))) return false
     if (to.name === 'plan-task' && to.hash.startsWith('#task-record-')) return false
     return saved || (to.path === from.path ? {} : { top: 0 })
   },

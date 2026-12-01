@@ -17,6 +17,7 @@ import Panel from '../../ui/Panel.vue'
 import EmptyState from '../../ui/EmptyState.vue'
 import Icon from '../../ui/Icon.vue'
 import TextEditorDialog from '../../ui/TextEditorDialog.vue'
+import { planReportReturn } from '../reports/report-route'
 import { logDateLabel } from './log-date'
 import PlanTree, { type TreeAction } from './PlanTree.vue'
 import CategorySelect from '../categories/CategorySelect.vue'
@@ -26,7 +27,9 @@ import LogEditor from './LogEditor.vue'
 
 const route = useRoute(), router = useRouter()
 useActivityReturn('plan-row', () => document.getElementById('plan-task-search') || document.getElementById('plan-first-group') || document.getElementById('plan-back'))
-const origin = computed(() => activityOrigin(route.query))
+const origin = computed(() => route.query.from === 'plan-report'
+  ? planReportReturn(router, route.query.report, route.params.id, 'log', route.query.log)
+  : activityOrigin(route.query))
 const plan = computed(() => current.value.plans.find(item => item.id === route.params.id))
 const nodesById = computed(() => new Map(plan.value?.nodes.map(node => [node.id, node])))
 const progress = computed(() => plan.value ? planProgress(plan.value) : { total: 0, completed: 0, percent: 0, logs: 0 })
@@ -43,7 +46,10 @@ watch([selected, selectedLog, () => plan.value?.id], async () => {
   await nextTick()
   if (route.hash.startsWith('#plan-row-')) return
   const selector = selectedLog.value ? '[data-log-id="' + CSS.escape(selectedLog.value) + '"]' : selected.value ? '[data-node-id="' + CSS.escape(selected.value) + '"]' : ''
-  if (selector) document.querySelector<HTMLElement>(selector)?.scrollIntoView({ block: 'center' })
+  if (!selector) return
+  const source = document.querySelector<HTMLElement>(selector)
+  if (selectedLog.value && route.query.from === 'plan-report') (source || document.getElementById('plan-back'))?.focus({ preventScroll: true })
+  source?.scrollIntoView({ block: 'center' })
 }, { immediate: true, flush: 'post' })
 function logDate(log: ProgressLog) { const record = current.value.records.find(item => log.recordIds.includes(item.id)); return dateKey(record?.startAt || log.occurredAt, current.value.preferences.timeZone) }
 async function deleteLog(log: ProgressLog) {
@@ -104,7 +110,7 @@ async function rename(value: { title: string; description: string }) {
       <Panel :title="t('plans.logs')">
         <template #actions><RouterLink v-if="selected" :to="{ name: 'plan', params: { id: plan.id } }" class="text-link">{{ t('common.all') }}</RouterLink></template>
         <div v-if="logs.length" class="panel-body">
-          <div v-for="log in logs" :key="log.id" class="log-entry" :data-log-id="log.id" :data-selected="selectedLog === log.id">
+          <div v-for="log in logs" :key="log.id" class="log-entry" :tabindex="selectedLog === log.id ? -1 : undefined" :data-log-id="log.id" :data-selected="selectedLog === log.id">
             <div class="cluster spread small muted"><span>{{ logDateLabel(log, current.preferences.timeZone) }}</span><div class="cluster"><span v-if="log.kind === 'completion'" class="badge success">{{ t('plans.completed') }}</span><ActionMenu :items="logMenu(log)" /></div></div>
             <RouterLink v-if="log.taskId && nodesById.has(log.taskId) && !nodesById.get(log.taskId)?.deletedAt" :id="'plan-row-log-' + log.id" :to="planTaskTarget(router, route, log.taskId, log.id)" class="text-link small">{{ nodesById.get(log.taskId)?.title }}</RouterLink>
             <span v-else-if="log.taskId" class="small muted">{{ nodesById.get(log.taskId)?.title }}</span>

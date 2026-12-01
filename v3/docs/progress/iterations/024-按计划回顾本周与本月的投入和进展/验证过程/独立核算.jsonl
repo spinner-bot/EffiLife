@@ -1,0 +1,2 @@
+{"period":"week","lo":"2026-10-26T04:00:00Z","hi":"2026-11-02T05:00:00Z","inputRecords":2400,"plansVerified":17,"periodPlanRecords":393,"periodPlanLogs":127,"perPlanMillisecondsAndSourceIdsAgree":true}
+{"period":"month","lo":"2026-11-01T04:00:00Z","hi":"2026-12-01T05:00:00Z","inputRecords":2400,"plansVerified":17,"periodPlanRecords":1660,"periodPlanLogs":550,"perPlanMillisecondsAndSourceIdsAgree":true}

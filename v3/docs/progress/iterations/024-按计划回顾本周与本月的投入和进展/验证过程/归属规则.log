@@ -1,0 +1,12 @@
+
+> effilife@3.21.0 test
+> vitest run --run tests/unit/period-plans.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  05:12:13
+   Duration  412ms (tests 50%, transform 38%, import 10%, worker 1%)

@@ -1,0 +1,56 @@
+
+> effilife@3.21.0 test:browser
+> playwright test period-plans.spec.ts category-report.spec.ts --workers=2 --output=.cache/iteration-024-first
+
+[WebServer] (node:2227025) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 2 workers
+
+(node:2227206) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2227207) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/category-report.spec.ts:49:1 › retains the expanded source list across reload, editing and deletion on a week boundary (3.1s)
+  ✓  3 tests/browser/category-report.spec.ts:86:1 › English week shows both repeated local hours and removing the last source restores a readable empty panel (1.3s)
+  ✓  1 tests/browser/category-report.spec.ts:5:1 › opens both April study sources including the clipped cross-month session and recovers the exact report row (6.3s)
+  ✓  4 tests/browser/period-plans.spec.ts:14:1 › reads one archived untimed plan and another plan’s clipped sources, then restores exact log and record focus (2.3s)
+  ✓  6 tests/browser/period-plans.spec.ts:105:1 › separates both repeated hours and restores the period panel after deletion of its last source (1.7s)
+  ✘  5 tests/browser/period-plans.spec.ts:70:1 › pages plans and logs in a narrow English report and reopens the original row from a reloaded plan (1.0m)
+
+
+  1) tests/browser/period-plans.spec.ts:70:1 › pages plans and logs in a narrow English report and reopens the original row from a reloaded plan
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for locator('#plan-back')
+
+
+      92 |   await note.click()
+      93 |   await page.reload()
+    > 94 |   await page.locator('#plan-back').click()
+         |                                    ^
+      95 |   await expect(note).toBeFocused()
+      96 |   await expect(panel.getByRole('link')).toHaveCount(14)
+      97 |   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/period-plans.spec.ts:94:36
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-024-first/period-plans-pages-plans-a-a8d72-al-row-from-a-reloaded-plan/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-024-first/period-plans-pages-plans-a-a8d72-al-row-from-a-reloaded-plan/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-024-first/period-plans-pages-plans-a-a8d72-al-row-from-a-reloaded-plan/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-024-first/period-plans-pages-plans-a-a8d72-al-row-from-a-reloaded-plan/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/period-plans.spec.ts:70:1 › pages plans and logs in a narrow English report and reopens the original row from a reloaded plan
+  5 passed (1.2m)

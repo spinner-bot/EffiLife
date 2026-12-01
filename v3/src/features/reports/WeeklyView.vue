@@ -12,6 +12,7 @@ import PageHeader from '../../ui/PageHeader.vue'
 import Panel from '../../ui/Panel.vue'
 import Icon from '../../ui/Icon.vue'
 import ActivityRow from '../history/ActivityRow.vue'
+import ReportPlans from './ReportPlans.vue'
 import ReportCategories from './ReportCategories.vue'
 
 const route = useRoute(), router = useRouter(), now = useNow()
@@ -68,6 +69,7 @@ function changeDate(event: Event) {
         <p class="small muted">{{ t('weekly.timeHelp') }} <span v-if="review.reference">{{ t('weekly.reference', { value: duration(review.reference) }) }}</span></p>
       </div>
     </Panel>
+    <ReportPlans :plans="review.plans" :period="{ date: anchor }" />
     <Panel v-if="review.events.length" :title="t('weekly.events')">
       <template #actions><UiButton variant="ghost" :aria-expanded="Boolean(eventPage)" @click="eventPages(eventPage ? 0 : 1)">{{ t(eventPage ? 'weekly.hide' : 'weekly.show') }}</UiButton></template>
       <template v-if="eventPage">

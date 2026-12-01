@@ -1,0 +1,18 @@
+
+> effilife@3.21.0 test:browser
+> playwright test period-plans.spec.ts --workers=2 --output=.cache/iteration-024-scroll
+
+[WebServer] (node:2231081) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 2 workers
+
+(node:2231263) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2231262) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/period-plans.spec.ts:70:1 › pages plans and logs in a narrow English report and reopens the original row from a reloaded plan (1.9s)
+  ✓  2 tests/browser/period-plans.spec.ts:14:1 › reads one archived untimed plan and another plan’s clipped sources, then restores exact log and record focus (2.4s)
+  ✓  3 tests/browser/period-plans.spec.ts:109:1 › separates both repeated hours and restores the period panel after deletion of its last source (1.9s)
+
+  3 passed (4.9s)
