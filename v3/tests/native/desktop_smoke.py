@@ -232,6 +232,8 @@ def main():
         }
         task_time_fields = {"categoryId": exported["categories"][0]["id"], "source": "archive", "timing": "actual", "note": ""}
         exported["records"].extend([
+            dict(task_time_fields, id="month-index", title="编写索引", categoryId="study", startAt="2026-06-01T03:40:00Z", endAt="2026-06-01T03:55:00Z"),
+            dict(task_time_fields, id="month-reference", title="跨月校样", categoryId="study", timing="confirmed-reference", startAt="2026-06-01T03:50:00Z", endAt="2026-06-01T04:20:00Z"),
             dict(task_time_fields, id="native-commute", title="地铁通勤", categoryId="work", note="昨天绕路取书", startAt="2026-11-30T13:00:00Z", endAt="2026-11-30T13:25:00Z"),
             dict(task_time_fields, id="native-first", title="校对第一页", startAt="2026-04-08T13:00:00Z", endAt="2026-04-08T13:20:00Z"),
             dict(task_time_fields, id="native-last", title="核对参考文献", todoId="native-report", startAt="2026-04-09T13:00:00Z", endAt="2026-04-09T13:40:00Z"),
@@ -265,6 +267,17 @@ def main():
         driver.click(driver.element(".back-link"))
         driver.wait(lambda: driver.script("return document.activeElement?.id === 'month-day-2026-04-08'"), "month calendar restores the selected day")
         snapshot("monthly-calendar.png")
+        driver.script("location.hash='/monthly?month=2026-05'")
+        study = driver.wait(lambda: driver.script("return Array.from(document.querySelectorAll('.category-toggle')).find(e=>e.textContent.includes('学习') && e.textContent.includes('20 分钟'))"), "study total for May")
+        driver.click(study)
+        source = driver.wait(lambda: driver.element("#category-record-month-reference"), "cross-month record in the category")
+        assert "10 分钟" in driver.script("return arguments[0].textContent", source)
+        assert "已确认参考区间" in driver.script("return arguments[0].textContent", source)
+        snapshot("category-sources.png")
+        driver.click(source)
+        driver.wait(lambda: driver.script("return document.querySelector('h1')?.textContent === '跨月校样' && document.querySelector('.detail-grid')?.textContent.includes('30 分钟')"))
+        driver.click(driver.element(".back-link"))
+        driver.wait(lambda: driver.script("return document.activeElement?.id === 'category-record-month-reference'"), "focus returns to the source inside the original month")
         driver.script("location.hash='/plans/native-proof'")
         task_title = driver.wait(lambda: driver.element("#plan-row-task-intro"), "plan tree offers a task reading link")
         driver.call("POST", "/element/" + task_title[ELEMENT] + "/value", {"text": "\ue007"})
@@ -359,7 +372,7 @@ def main():
         driver.click(driver.element(".back-link"))
         driver.wait(lambda: driver.script("return document.activeElement?.classList.contains('activity-row') && document.activeElement.textContent.includes('回拨区间')"), "date-filtered history restores the original row")
         assert driver.script("return Array.from(document.querySelectorAll('.history-dates input')).map(input => input.value)") == ["2026-11-01", "2026-11-01"]
-        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "daily review opens untimed completion and restores focus", "native deadline reminder and read state", "snooze persists across reload and resume restores unread", "check-in credited from unified recording", "precise record edit survives a native reload", "category preference reaches quick capture", "typed elapsed time across a repeated hour", "date-filtered action history restores the source row", "multi-day to-do time opens and restores its older linked session", "plan tree opens untimed task progress from keyboard and restores focus", "calendar month opens its day and restores keyboard focus", "unified recording chooses a same-name task by group and saves untimed progress", "reuse a recent independent commute on another day with its own duration", "derive an independent allocation while retaining the original day and precise targets", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
+        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "daily review opens untimed completion and restores focus", "native deadline reminder and read state", "snooze persists across reload and resume restores unread", "check-in credited from unified recording", "precise record edit survives a native reload", "category preference reaches quick capture", "typed elapsed time across a repeated hour", "date-filtered action history restores the source row", "multi-day to-do time opens and restores its older linked session", "plan tree opens untimed task progress from keyboard and restores focus", "calendar month opens its day and restores keyboard focus", "unified recording chooses a same-name task by group and saves untimed progress", "reuse a recent independent commute on another day with its own duration", "derive an independent allocation while retaining the original day and precise targets", "monthly category opens its clipped cross-month source and restores keyboard focus", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print("Tauri desktop smoke passed:", ", ".join(report["checks"]), flush=True)
 

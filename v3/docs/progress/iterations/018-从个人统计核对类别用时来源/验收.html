@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>018 · 个人统计类别来源验收</title><main>
+<h1>从个人统计核对类别用时来源 · v3.16.0</h1><p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题与基线</a> · <a href="使用说明.html">使用说明</a></p>
+<p>四月“学习 20 分钟”展开后能看到索引用了 15 分钟，跨月校样有 10 分钟计入四月，扣去重叠的 5 分钟即为类别合计。点击校样可核对原始 30 分钟。切到五月，可看到校样余下的 20 分钟。四月行动历史继续按行动结束日期检索。<a href="基线/四月学习.jsonl">更新前</a> · <a href="验证过程/四月学习.jsonl">同一存档更新后</a> · <a href="验收/本月类别来源.png">窄屏类别明细</a> · <a href="验收/native-desktop/category-sources.png">原生桌面</a>。</p>
+<p>周报有 22 条来源时，先看最近 20 条，再展开到跨周旧记录。更正原名、刷新、返回后焦点仍在该记录。删除后总量从 26 分钟降到 21 分钟，焦点回到“学习”；删除最后一条也能返回空面板。纽约秋季重复的两次 01:30 同时展示各自偏移。领域测试另核对毫秒边界、三个区间重合以及已确认参考时长。<a href="验收/专项复跑.log">3 个浏览器场景各复跑两次</a>。</p>
+<h2>发布验收</h2><p>151 项单元测试、99 项 Chromium 全量测试、31 项 Linux Tauri 桌面检查、9 项独立 WebKitGTK 检查通过。版本、生成文件、严格类型及生产构建均通过。桌面程序从交付用 Linux amd64 包解出运行，已核对原生程序和前端指纹。本轮实测平台为 Chromium、Linux Tauri 和 WebKitGTK。Windows、macOS 和移动端原生程序仍待验证。<a href="验收/最终单元.log">单元</a> · <a href="验收/最终浏览器.log">浏览器</a> · <a href="验收/iteration-018-native-build.log">生产打包</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p>
+<h2>里程碑备份</h2><p>Linux 交付 ZIP 中包含安装包、Web 前端、扩展示例、文档及依赖声明。独立读取 ZIP，核对 1346 份载荷的 SHA-256、文件清单和安装包指纹，全部相符。<a href="备份.json">归档名称和校验值</a> · <a href="验收/独立核验备份.json">独立核验输出</a> · <a href="核验备份.py">核验脚本</a>。</p></main></html>

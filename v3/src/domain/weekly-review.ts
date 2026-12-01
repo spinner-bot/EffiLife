@@ -1,26 +1,29 @@
-import type { Workspace } from './models'
+import type { TimeRecord, Workspace } from './models'
 import type { Activity } from './activity-history'
 import { requireCondition } from './errors'
 import { calendarMonth } from './calendar-month'
 import { calendarDays, calendarWeek } from './calendar-week'
-import { dayBounds, unionMinutes } from './time'
+import { dayBounds, intervalTimeTotals, unionMinutes } from './time'
 
 type Interval = [number, number]
+export interface CategorySource { record: TimeRecord; interval: Interval }
 
-function summarizeDays(workspace: Workspace, calendar: ReturnType<typeof calendarDays>) {
+function summarizeDays(workspace: Workspace, calendar: ReturnType<typeof calendarDays>, byCategory?: Map<string, CategorySource[]>) {
   const days = calendar.map(day => ({
     ...day, intervals: [] as Interval[], reference: [] as Interval[], logs: 0, todos: 0,
   }))
-  const byCategory = new Map<string, Interval[]>()
   const bounds = days.flatMap(day => day.bounds ? [day.bounds] : [])
   requireCondition(bounds.length > 0, 'validation.invalidDate')
   const start = bounds[0]![0], end = bounds.at(-1)![1]
   for (const record of workspace.records) {
     const from = Math.max(start, Date.parse(record.startAt)), until = Math.min(end, Date.parse(record.endAt))
     if (from >= until) continue
-    const intervals = byCategory.get(record.categoryId)
-    if (intervals) intervals.push([from, until])
-    else byCategory.set(record.categoryId, [[from, until]])
+    if (byCategory) {
+      const source: CategorySource = { record, interval: [from, until] }
+      const sources = byCategory.get(record.categoryId)
+      if (sources) sources.push(source)
+      else byCategory.set(record.categoryId, [source])
+    }
     for (const day of days) {
       if (!day.bounds) continue
       const clip: Interval = [Math.max(from, day.bounds[0]), Math.min(until, day.bounds[1])]
@@ -57,7 +60,7 @@ function summarizeDays(workspace: Workspace, calendar: ReturnType<typeof calenda
     date: day.date, exists: Boolean(day.bounds), minutes: unionMinutes(day.intervals),
     reference: unionMinutes(day.reference), logs: day.logs, todos: day.todos,
   }))
-  return { days: daily, events, byCategory }
+  return { days: daily, events }
 }
 
 export function dailyReview(workspace: Workspace, date: string) {
@@ -67,9 +70,15 @@ export function dailyReview(workspace: Workspace, date: string) {
 }
 
 function periodReview(workspace: Workspace, calendar: ReturnType<typeof calendarDays>) {
-  const { days, events, byCategory } = summarizeDays(workspace, calendar)
-  const categories = workspace.categories.map(category => ({ category, minutes: unionMinutes(byCategory.get(category.id) || []) }))
-    .filter(item => item.minutes > 0).sort((a, b) => b.minutes - a.minutes)
+  const byCategory = new Map<string, CategorySource[]>()
+  const { days, events } = summarizeDays(workspace, calendar, byCategory)
+  const categories = workspace.categories.flatMap(category => {
+    const sources = byCategory.get(category.id)
+    if (!sources) return []
+    const intervals = sources.map(source => source.interval)
+    const references = sources.filter(source => source.record.timing === 'confirmed-reference').map(source => source.interval)
+    return [{ category, sources, ...intervalTimeTotals(intervals, references) }]
+  }).sort((a, b) => b.minutes - a.minutes)
   return {
     first: days[0]!.date, last: days.at(-1)!.date, days, categories, events,
     minutes: days.reduce((sum, day) => sum + day.minutes, 0),

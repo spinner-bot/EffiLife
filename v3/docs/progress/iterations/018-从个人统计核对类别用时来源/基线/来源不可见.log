@@ -1,0 +1,53 @@
+
+> effilife@3.15.0 test:browser
+> playwright test category-report.spec.ts --output .cache/iteration-018-red
+
+[WebServer] (node:2038253) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2038434) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/category-report.spec.ts:5:1 › opens both April study sources including the clipped cross-month session and recovers the exact report row (11.4s)
+
+
+  1) tests/browser/category-report.spec.ts:5:1 › opens both April study sources including the clipped cross-month session and recovers the exact report row
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.panel').filter({ has: getByRole('heading', { name: '本月时间分配' }) }).getByRole('button', { name: /学习.*20 分钟/ })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.panel').filter({ has: getByRole('heading', { name: '本月时间分配' }) }).getByRole('button', { name: /学习.*20 分钟/ }) with timeout 10000ms
+      - waiting for locator('.panel').filter({ has: getByRole('heading', { name: '本月时间分配' }) }).getByRole('button', { name: /学习.*20 分钟/ })
+
+
+      17 |   const panel = page.locator('.panel').filter({ has: page.getByRole('heading', { name: '本月时间分配' }) })
+      18 |   const study = panel.getByRole('button', { name: /学习.*20 分钟/ })
+    > 19 |   await expect(study).toBeVisible()
+         |                       ^
+      20 |   await study.focus()
+      21 |   await study.press('Enter')
+      22 |   await expect(study).toHaveAttribute('aria-expanded', 'true')
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/category-report.spec.ts:19:23
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-018-red/category-report-opens-both-8fad8-covers-the-exact-report-row/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-018-red/category-report-opens-both-8fad8-covers-the-exact-report-row/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-018-red/category-report-opens-both-8fad8-covers-the-exact-report-row/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-018-red/category-report-opens-both-8fad8-covers-the-exact-report-row/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/category-report.spec.ts:5:1 › opens both April study sources including the clipped cross-month session and recovers the exact report row

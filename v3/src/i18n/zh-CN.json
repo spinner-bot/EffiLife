@@ -140,6 +140,8 @@
   "weekly.timeHelp": "重叠时间只计算一次。仅有进展的日志不增加用时。",
   "weekly.reference": "其中 {value} 来自已确认的参考区间。",
   "weekly.categories": "本周时间分配",
+  "reports.categoryOverlap": "重叠区间已合并，共扣除 {duration}。",
+  "reports.clipped": "仅计入本期区间",
   "weekly.categoryHelp": "各类别分别合并重叠区间。并行进行的不同类别都计入各自用时。",
   "weekly.empty": "这一周还没有时间记录。",
   "weekly.startsOn": "每周的第一天",

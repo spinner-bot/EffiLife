@@ -11,7 +11,7 @@ import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
 import Panel from '../../ui/Panel.vue'
 import Icon from '../../ui/Icon.vue'
-import CategoryBadge from '../categories/CategoryBadge.vue'
+import ReportCategories from './ReportCategories.vue'
 import { useActivityReturn } from '../history/history-route'
 
 const route = useRoute(), router = useRouter(), now = useNow()
@@ -32,7 +32,7 @@ const weekdays = computed(() => {
   return Array.from({ length: 7 }, (_, offset) => format.format(Date.UTC(2024, 0, 7 + current.value.preferences.weekStartsOn + offset)))
 })
 function selectMonth(value?: string) {
-  return router.push({ name: 'monthly', query: { ...route.query, month: value } })
+  return router.push({ name: 'monthly', query: { ...route.query, month: value, category: undefined, sources: undefined } })
 }
 function changeMonth(event: Event) {
   const input = event.target as HTMLInputElement
@@ -85,10 +85,7 @@ useActivityReturn('month-day')
         <p class="small muted">{{ t('weekly.timeHelp') }} <span v-if="report.reference">{{ t('weekly.reference', { value: exactDuration(report.reference) }) }}</span></p>
       </div>
     </Panel>
-    <Panel :title="t('monthly.categories')"><div class="panel-body stack">
-      <div v-for="entry in report.categories" :key="entry.category.id" class="category-row"><CategoryBadge :category-id="entry.category.id" /><strong>{{ exactDuration(entry.minutes) }}</strong></div>
-      <p class="small muted">{{ t(report.categories.length ? 'weekly.categoryHelp' : 'monthly.empty') }}</p>
-    </div></Panel>
+    <ReportCategories :categories="report.categories" :period="{ month }" />
   </div>
 </template>
 <style scoped>
@@ -106,7 +103,6 @@ useActivityReturn('month-day')
 .day-bar { display: block; margin-top: auto; min-width: 2px; height: 3px; background: var(--accent); border-radius: 3px; }
 .skipped { color: var(--muted); text-decoration: line-through; border-style: dashed; }
 .month-legend { margin: .9rem 0 .5rem; }
-.category-row > :first-child { justify-self: start; }
 @media(max-width:600px) {
   .month-body { padding-inline: .5rem; }
   .month-calendar { gap: .18rem; }

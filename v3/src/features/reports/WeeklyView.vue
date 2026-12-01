@@ -12,7 +12,7 @@ import PageHeader from '../../ui/PageHeader.vue'
 import Panel from '../../ui/Panel.vue'
 import Icon from '../../ui/Icon.vue'
 import ActivityRow from '../history/ActivityRow.vue'
-import CategoryBadge from '../categories/CategoryBadge.vue'
+import ReportCategories from './ReportCategories.vue'
 
 const route = useRoute(), router = useRouter(), now = useNow()
 const zone = computed(() => current.value.preferences.timeZone)
@@ -75,10 +75,7 @@ function changeDate(event: Event) {
         <UiButton v-if="eventPage * 20 < review.events.length" @click="eventPages(eventPage + 1)">{{ t('history.more') }}</UiButton>
       </template>
     </Panel>
-    <Panel :title="t('weekly.categories')"><div class="panel-body stack">
-      <div v-for="item in review.categories" :key="item.category.id" class="category-row"><CategoryBadge :category-id="item.category.id" /><strong>{{ duration(item.minutes) }}</strong></div>
-      <p class="small muted">{{ t(review.categories.length ? 'weekly.categoryHelp' : 'weekly.empty') }}</p>
-    </div></Panel>
+    <ReportCategories :categories="review.categories" :period="{ date: anchor }" />
   </div>
 </template>
 <style scoped>
@@ -86,7 +83,6 @@ function changeDate(event: Event) {
 .week-days { display: grid; grid-template-columns: minmax(4.5rem, auto) minmax(1rem, 1fr) auto 1rem; column-gap: .65rem; row-gap: .6rem; }
 .week-day, .skipped-day { grid-column: 1 / -1; }
 .week-day { display: grid; grid-template-columns: subgrid; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; min-height: 2.6rem; }
-.category-row > :first-child { justify-self: start; }
 .week-day:hover, .week-day:focus-visible { color: var(--accent); }
 .day-events { display: block; color: var(--muted); font-size: .75rem; }
 .week-day strong { text-align: end; font-variant-numeric: tabular-nums; }
