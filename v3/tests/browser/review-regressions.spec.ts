@@ -83,6 +83,20 @@ test('editing a template leaves an automatic date free to follow later calendar 
 
 test('previews invalid legacy wall times and deletes a migrated task without losing its todo', async ({ page }) => {
   await page.goto('/#/settings')
+  // Hold a real write transaction so the following settings edit cannot commit
+  // before the import starts, even on an otherwise idle machine.
+  const release = await page.evaluateHandle(() => new Promise<() => void>(resolve => {
+    const open = indexedDB.open('effilife-v3')
+    open.onsuccess = () => {
+      const db = open.result
+      const tx = db.transaction('snapshots', 'readwrite')
+      let held = true
+      const keepOpen = () => { if (held) tx.objectStore('snapshots').count().onsuccess = keepOpen }
+      keepOpen()
+      tx.oncomplete = () => db.close()
+      resolve(() => { held = false })
+    }
+  }))
   await page.getByLabel('时区', { exact: true }).fill('America/Santiago')
   await page.getByLabel('时区', { exact: true }).press('Tab')
   const source = {
@@ -91,6 +105,7 @@ test('previews invalid legacy wall times and deletes a migrated task without los
     todos: [{ id: 'related', title: '保留的待办', created_at: '2026-09-06T04:00:00Z', related_plan_id: 7, related_plan_task_id: 'A1' }],
   }
   await page.getByLabel('导入存档', { exact: true }).setInputFiles({ name: 'legacy-review.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(source)) })
+  await release.evaluate(unlock => unlock())
   let dialog = page.getByRole('dialog', { name: '检查即将导入的内容' })
   await expect(dialog.getByText(/部分旧时间在所选时区不存在或无效/)).toBeVisible()
   await dialog.getByRole('button', { name: '确认替换并导入', exact: true }).click()

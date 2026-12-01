@@ -8,6 +8,7 @@ import { planMinutes } from '../../domain/selectors'
 import { dateKey } from '../../domain/time'
 import { t, duration, calendarDate, clock, errorMessage } from '../../i18n'
 import { openRecord, notify, confirmAction } from '../../ui/state'
+import { returnToHistory } from '../history/history-route'
 import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
 import UiDialog from '../../ui/UiDialog.vue'
@@ -22,6 +23,7 @@ import ActionMenu from '../../ui/ActionMenu.vue'
 import LogEditor from './LogEditor.vue'
 
 const route = useRoute()
+const historyBack = computed(() => returnToHistory(route.query))
 const plan = computed(() => current.value.plans.find(item => item.id === route.params.id))
 const progress = computed(() => plan.value ? planProgress(plan.value) : { total: 0, completed: 0, percent: 0, logs: 0 })
 const editor = reactive({ open: false, parentId: null as string | null, kind: 'task' as NodeKind, node: undefined as PlanNode | undefined })
@@ -81,7 +83,7 @@ function logTime(log: { occurredAt: string; timePrecision?: string }) {
 </script>
 <template>
   <template v-if="plan">
-    <RouterLink to="/plans" class="text-link" style="margin-bottom: var(--space-5)">{{ t('common.back') }} · {{ t('nav.plans') }}</RouterLink>
+    <RouterLink :to="historyBack || '/plans'" class="text-link" style="margin-bottom: var(--space-5)">{{ t('common.back') }} · {{ t(historyBack ? 'history.title' : 'nav.plans') }}</RouterLink>
     <PageHeader :title="plan.title" :subtitle="plan.description">
       <UiButton variant="ghost" :aria-label="t('plans.assignPlanCategory')" @click="assignCategory()"><Icon name="tag" :size="18" /></UiButton>
       <UiButton variant="ghost" :aria-label="t('plans.rename')" @click="renaming = true"><Icon name="edit" :size="18" /></UiButton>

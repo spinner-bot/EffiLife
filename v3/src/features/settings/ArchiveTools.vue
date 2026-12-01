@@ -2,7 +2,7 @@
 import { ref, shallowRef } from 'vue'
 import type { ArchivePreview } from '../../adapters/archive'
 import { inspectArchive, exportArchive } from '../../adapters/archive'
-import { current, workspace, replaceWorkspace, restoreWorkspace } from '../../application/runtime'
+import { current, workspace, service, replaceWorkspace, restoreWorkspace } from '../../application/runtime'
 import { acceptedExtensions } from '../../extensions/formats'
 import { saveDataFile } from '../../platform/files'
 import { checkImportInput } from '../../extensions/import-budget'
@@ -11,7 +11,7 @@ import { notify, confirmAction } from '../../ui/state'
 import UiButton from '../../ui/UiButton.vue'
 import UiDialog from '../../ui/UiDialog.vue'
 import Icon from '../../ui/Icon.vue'
-defineProps<{ recovery?: boolean }>()
+const props = defineProps<{ recovery?: boolean }>()
 const input = ref<HTMLInputElement>()
 const preview = shallowRef<ArchivePreview>()
 const error = ref('')
@@ -29,7 +29,13 @@ async function readFile(event: Event) {
   const file = target.files?.[0]
   if (!file) return
   busy.value = true; error.value = ''
-  try { checkImportInput(file.size); preview.value = await inspectArchive(new Uint8Array(await file.arrayBuffer()), __APP_VERSION__, current.value.preferences.timeZone) } catch (failure) { notify(errorMessage(failure), 'error') } finally { busy.value = false; target.value = '' }
+  try {
+    checkImportInput(file.size)
+    // IndexedDB orders this read after already requested settings writes.
+    // Recovery can still preview a replacement when the primary is unreadable.
+    const state = props.recovery ? current.value : await service.read()
+    preview.value = await inspectArchive(new Uint8Array(await file.arrayBuffer()), __APP_VERSION__, state.preferences.timeZone)
+  } catch (failure) { notify(errorMessage(failure), 'error') } finally { busy.value = false; target.value = '' }
 }
 async function importData() {
   if (!preview.value) return
