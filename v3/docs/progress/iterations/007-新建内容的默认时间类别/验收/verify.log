@@ -1,0 +1,167 @@
+
+> effilife@3.7.0 verify
+> npm run test && npm run build && npm run test:browser
+
+
+> effilife@3.7.0 test
+> vitest run
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  27 passed (27)
+      Tests  135 passed (135)
+   Start at  02:09:00
+   Duration  3.89s (tests 62%, import 28%, transform 7%, worker 3%)
+
+    Isolate  27 workers spawned · ~121ms startup each (spawn + environment, per file)
+             at least ~1.52s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> effilife@3.7.0 build
+> npm run check:version && node scripts/sync-frame.mjs --check && vue-tsc --noEmit && vite build
+
+
+> effilife@3.7.0 check:version
+> node scripts/version.mjs
+
+EffiLife v3.7.0: version and changelog are consistent
+Trusted frame CSP: sha256-mcgiMGAo3TxNACEY13ZqhkOO/7wxs1ikIXRA4sBZMsk=
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2924 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                            1.25 kB │ gzip:  0.55 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2                   10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2                    11.23 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2                     18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2                        18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2                 25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                        48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2                    85.06 kB
+dist/assets/noto-sans-sc-chinese-simplified-400-normal-Ba7eOkfT.woff2  1,142.55 kB
+dist/assets/noto-sans-sc-chinese-simplified-600-normal-CI4uXaOp.woff2  1,162.35 kB
+dist/assets/noto-sans-sc-chinese-simplified-400-normal-CN8EQoOj.woff   1,564.08 kB
+dist/assets/noto-sans-sc-chinese-simplified-600-normal-BZjJ-uhR.woff   1,578.28 kB
+dist/assets/TodosView-Dp-mT5CE.css                                         0.16 kB │ gzip:  0.14 kB
+dist/assets/MoreView-CQp8Ui1B.css                                          0.19 kB │ gzip:  0.15 kB
+dist/assets/HistoryView-Bn1JW0fM.css                                       0.20 kB │ gzip:  0.14 kB
+dist/assets/CategoryIdentity-QkjQvylC.css                                  0.36 kB │ gzip:  0.24 kB
+dist/assets/InboxView-CIvhVyUj.css                                         0.41 kB │ gzip:  0.24 kB
+dist/assets/CategoriesView-BP84pcjD.css                                    0.42 kB │ gzip:  0.21 kB
+dist/assets/PageHeader-DPfSnLTv.css                                        0.42 kB │ gzip:  0.25 kB
+dist/assets/RecordDetailView-CN7gP8Kq.css                                  0.49 kB │ gzip:  0.25 kB
+dist/assets/CheckInsView-BURTlYV3.css                                      0.60 kB │ gzip:  0.32 kB
+dist/assets/TimeRulesView-BdEJ152o.css                                     0.81 kB │ gzip:  0.42 kB
+dist/assets/WeeklyView-Drur1qB5.css                                        0.94 kB │ gzip:  0.42 kB
+dist/assets/PlanDetailView-DfB5xqfz.css                                    1.55 kB │ gzip:  0.60 kB
+dist/assets/vendor-B4hAft7f.css                                            2.47 kB │ gzip:  0.69 kB
+dist/assets/AppearanceView-2cPkiCg-.css                                    2.70 kB │ gzip:  0.89 kB
+dist/assets/TimeView-FUYCdr_O.css                                          3.01 kB │ gzip:  0.83 kB
+dist/assets/index-CTXrUo-u.css                                            22.08 kB │ gzip:  5.17 kB
+dist/assets/CategoryIdentity-RxhjM-u8.js                                   0.59 kB │ gzip:  0.40 kB
+dist/assets/ActionMenu-Dsmwtje7.js                                         0.94 kB │ gzip:  0.54 kB
+dist/assets/rolldown-runtime-COiEfhsA.js                                   1.11 kB │ gzip:  0.62 kB
+dist/assets/MoreView-BRILPb71.js                                           1.26 kB │ gzip:  0.66 kB
+dist/assets/TextEditorDialog-RJjjOmcS.js                                   2.12 kB │ gzip:  1.01 kB
+dist/assets/CategoriesView-C63wGMSW.js                                     2.36 kB │ gzip:  1.15 kB
+dist/assets/InboxView-sewFVybQ.js                                          2.56 kB │ gzip:  1.25 kB
+dist/assets/HistoryView-Bpf6sKsJ.js                                        2.66 kB │ gzip:  1.28 kB
+dist/assets/EditRecordDialog-BGrSjBXs.js                                   3.14 kB │ gzip:  1.38 kB
+dist/assets/TimePlansView-BCBEnLHA.js                                      3.60 kB │ gzip:  1.58 kB
+dist/assets/PlansView-euH0EECF.js                                          3.68 kB │ gzip:  1.57 kB
+dist/assets/RecordDetailView-BUGrSdmK.js                                   4.46 kB │ gzip:  1.72 kB
+dist/assets/TimePlanEditor-CSoSwLfe.js                                     6.07 kB │ gzip:  2.20 kB
+dist/assets/CheckInsView-D6370v92.js                                       6.23 kB │ gzip:  2.58 kB
+dist/assets/WeeklyView-DpfbD68a.js                                         6.58 kB │ gzip:  2.68 kB
+dist/assets/AppearanceView-9psMVlGv.js                                     8.37 kB │ gzip:  2.83 kB
+dist/assets/TimeRulesView-DC0HuQun.js                                      9.66 kB │ gzip:  3.68 kB
+dist/assets/SettingsView-DqcWfJA9.js                                      10.76 kB │ gzip:  3.82 kB
+dist/assets/TimeView-BkPuLewC.js                                          13.03 kB │ gzip:  4.83 kB
+dist/assets/TodosView-h6swnrYL.js                                         16.71 kB │ gzip:  5.24 kB
+dist/assets/PlanDetailView-C934Ru3F.js                                    20.61 kB │ gzip:  6.69 kB
+dist/assets/vendor-L0Reu1U_.js                                            47.45 kB │ gzip: 16.92 kB
+dist/assets/UiButton-DRj7hSfG.js                                          56.49 kB │ gzip: 16.51 kB
+dist/assets/PageHeader-B0KamV6G.js                                        61.54 kB │ gzip: 21.11 kB
+dist/assets/archive-CpWa2PVO.js                                           95.93 kB │ gzip: 28.48 kB
+dist/assets/accessible-controls-CEgNhe5V.js                              162.64 kB │ gzip: 55.91 kB
+dist/assets/index-BHrzVO2h.js                                            237.70 kB │ gzip: 52.19 kB
+
+✓ built in 1.54s
+
+> effilife@3.7.0 test:browser
+> playwright test
+
+[WebServer] (node:1757728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 60 tests using 2 workers
+
+(node:1757912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1757914) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/browser/activity-history.spec.ts:63:1 › empty history is reachable in English from a fresh workspace (938ms)
+  ✓   1 tests/browser/activity-history.spec.ts:25:1 › older actions remain searchable and paginated after opening their original records (2.6s)
+  ✓   4 tests/browser/appearance.spec.ts:54:1 › renders an enriched quiet background and respects reduced motion (1.8s)
+  ✓   3 tests/browser/appearance.spec.ts:2:1 › changes material algorithms and advanced parameters per theme and restores defaults (7.4s)
+  ✓   5 tests/browser/check-ins.spec.ts:4:1 › credits existing actions, backfills a category and counts log-only progress toward a plan goal (4.3s)
+  ✓   7 tests/browser/default-category.spec.ts:47:1 › quick capture keeps the typed title while creating the first category (1.8s)
+  ✓   8 tests/browser/edit-precision.spec.ts:31:1 › editing just the note on a repeated wall time preserves both exact archive instants (2.2s)
+  ✓   9 tests/browser/edit-precision.spec.ts:46:1 › an unchanged sub-minute interval remains editable from the day list (1.9s)
+  ✓   6 tests/browser/default-category.spec.ts:4:1 › a custom-only workspace supports quick capture and a shared default for new content (6.8s)
+  ✓  10 tests/browser/edit-precision.spec.ts:59:1 › adjusting one endpoint in the second 01:00 keeps its occurrence and the other endpoint (1.7s)
+  ✓  11 tests/browser/edit-precision.spec.ts:70:1 › renaming a to-do preserves its precise deadline and its read receipt (3.2s)
+  ✓  12 tests/browser/extensions.spec.ts:25:1 › installs a local theme, grants visual CSS, revokes it and recovers on uninstall (3.0s)
+  ✓  13 tests/browser/extensions.spec.ts:60:1 › loads packaged locale and font bytes and restores defaults when disabled (1.4s)
+  ✓  14 tests/browser/frame-line-endings.spec.ts:6:3 › runs the opaque frame with browser-normalized CSP bytes after a LF checkout (1.1s)
+  ✓  15 tests/browser/frame-line-endings.spec.ts:6:3 › runs the opaque frame with browser-normalized CSP bytes after a CRLF checkout (1.3s)
+  ✓  16 tests/browser/frame-line-endings.spec.ts:6:3 › runs the opaque frame with browser-normalized CSP bytes after a CR checkout (1.2s)
+  ✓  18 tests/browser/product-naming.spec.ts:3:1 › the shell and tab title follow the product name of the active locale (748ms)
+  ✓  19 tests/browser/review-regressions.spec.ts:14:5 › America/Santiago › opens the DST midnight day and saves its time plan (1.1s)
+  ✓  20 tests/browser/review-regressions.spec.ts:14:5 › America/Havana › opens the DST midnight day and saves its time plan (1.4s)
+  ✓  21 tests/browser/review-regressions.spec.ts:31:1 › keeps a metadata-edited built-in category localized but preserves a custom rename (1.7s)
+  ✓  22 tests/browser/review-regressions.spec.ts:54:1 › editing a template leaves an automatic date free to follow later calendar rules (3.2s)
+  ✓  23 tests/browser/review-regressions.spec.ts:84:1 › previews invalid legacy wall times and deletes a migrated task without losing its todo (2.0s)
+  ✓  24 tests/browser/round-one.spec.ts:3:1 › creates categories in place and inherits plan and group defaults after reload (2.2s)
+  ✓  25 tests/browser/round-one.spec.ts:31:1 › manages allocation templates and reorders rules while the fallback stays fixed (5.7s)
+  ✓  26 tests/browser/round-one.spec.ts:79:1 › keeps edited record duration consistent and shows named category rings with two visual levels (2.1s)
+  ✓  27 tests/browser/round-one.spec.ts:113:1 › persists header time date period and alignment preferences at narrow widths (1.0s)
+  ✓  28 tests/browser/round-one.spec.ts:132:1 › maps multiple named records to distinct colored segments within category rings (2.6s)
+  ✓  29 tests/browser/sandbox.spec.ts:40:1 › runs all retained built-in decorative renderers in opaque worker frames (5.5s)
+  ✓  17 tests/browser/inbox.spec.ts:4:1 › a local deadline becomes unread once per stage and opens the correct task (31.8s)
+  ✓  30 tests/browser/sandbox.spec.ts:53:1 › lets an authorized replacement layout write through the audited host API and recover (2.9s)
+  ✓  31 tests/browser/sandbox.spec.ts:77:1 › rejects ungranted writes while preserving the recoverable layout (2.5s)
+  ✓  33 tests/browser/sandbox.spec.ts:102:1 › enforces opaque origins and CSP even against native network API recovery (3.0s)
+  ✓  34 tests/browser/time-history.spec.ts:3:1 › date navigation survives refresh and the mobile picker handles leap day (1.0s)
+  ✓  35 tests/browser/time-history.spec.ts:24:1 › both recording entries use the viewed day with no invented start time (1.3s)
+  ✓  36 tests/browser/time-history.spec.ts:35:1 › an overnight record keeps its source day across every entry, reload and deletion (2.9s)
+  ✓  32 tests/browser/sandbox.spec.ts:91:1 › terminates a stuck worker without freezing the host and keeps it stopped after reload (16.4s)
+  ✓  37 tests/browser/todos.spec.ts:12:1 › manages pinned recurring checklists with search archive and retained history (8.1s)
+  ✓  38 tests/browser/todos.spec.ts:68:1 › previews standalone legacy todo exports and keeps checklist and scheduling fields editable (1.6s)
+  ✓  39 tests/browser/todos.spec.ts:88:1 › records an independent todo once through the shared entry and keeps both views linked (4.4s)
+  ✓  41 tests/browser/tree-drag.spec.ts:60:3 › touch dragging › uses real touch events to indent a task and saves immediately (1.8s)
+  ✓  40 tests/browser/tree-drag.spec.ts:27:1 › moves whole groups and selects ambiguous gap depth horizontally without extra save steps (6.3s)
+  ✓  42 tests/browser/v3-2-experience.spec.ts:3:1 › category management reads as identity, difficulty and description, and returns to More (1.5s)
+  ✓  43 tests/browser/v3-2-experience.spec.ts:24:1 › every secondary management page offers a back link to More (1.4s)
+  ✓  44 tests/browser/v3-2-experience.spec.ts:34:1 › record rows and ring legends open a real detail page (1.9s)
+  ✓  45 tests/browser/v3-2-experience.spec.ts:62:1 › planned categories keep a white unstarted ring and fill against the target (2.1s)
+  ✓  47 tests/browser/weekly-review.spec.ts:58:1 › first weekday persists and empty weeks have seven readable days (918ms)
+  ✓  46 tests/browser/weekly-review.spec.ts:4:1 › weekly time and event counts explain themselves through their original sources (6.1s)
+  ✓  49 tests/browser/workflows.spec.ts:82:1 › starts with honest empty data and bundled readable fonts (896ms)
+  ✓  48 tests/browser/workflows.spec.ts:46:1 › assigns categories from the whole plan while preserving explicit branches (6.0s)
+  ✓  50 tests/browser/workflows.spec.ts:91:1 › records partial progress and actual time once, persists, and links both views (4.2s)
+  ✓  51 tests/browser/workflows.spec.ts:114:1 › keeps progress-only logs distinct from completed tasks and recorded durations (3.7s)
+  ✓  52 tests/browser/workflows.spec.ts:129:1 › captures, completes and reopens independent small tasks (1.2s)
+  ✓  53 tests/browser/workflows.spec.ts:143:1 › persists locale and theme through the shared registry (1.3s)
+  ✓  54 tests/browser/workflows.spec.ts:158:1 › exports, previews replacement, imports and restores the prior workspace (2.9s)
+  ✓  55 tests/browser/workflows.spec.ts:183:1 › keeps major screens within seven viewport widths (3.3s)
+  ✓  56 tests/browser/workflows.spec.ts:199:1 › maintains daily allocation and partition semantics without creating actual records (2.1s)
+  ✓  57 tests/browser/workflows.spec.ts:224:1 › refreshes an already-open window after another window changes plans (1.7s)
+  ✓  58 tests/browser/workflows.spec.ts:233:1 › focuses the main input and protects unsaved recording content (2.4s)
+  ✓  60 tests/browser/workflows.spec.ts:282:1 › skips navigation by keyboard without changing the current hash route (660ms)
+  ✓  59 tests/browser/workflows.spec.ts:250:1 › edits and removes a cross-midnight logged action consistently across both views (4.9s)
+
+  60 passed (1.8m)
