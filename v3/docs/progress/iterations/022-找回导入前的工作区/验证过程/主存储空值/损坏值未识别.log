@@ -1,0 +1,102 @@
+
+> effilife@3.20.0 test
+> vitest run tests/unit/import-checkpoint.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+ ❯ tests/unit/import-checkpoint.test.ts (8 tests | 1 failed) 113ms
+   × recovers a corrupt primary without overwriting a valid pre-import copy 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/import-checkpoint.test.ts > recovers a corrupt primary without overwriting a valid pre-import copy
+AssertionError: promise resolved "{ schemaVersion: 1, …(12) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "categories": [
++     {
++       "color": "#526ac9",
++       "difficulty": 5,
++       "icon": "briefcase",
++       "id": "work",
++       "labelKey": "category.work",
++       "name": "",
++     },
++     {
++       "color": "#3e8b78",
++       "difficulty": 5,
++       "icon": "book",
++       "id": "study",
++       "labelKey": "category.study",
++       "name": "",
++     },
++     {
++       "color": "#ca9653",
++       "difficulty": 3,
++       "icon": "sun",
++       "id": "life",
++       "labelKey": "category.life",
++       "name": "",
++     },
++     {
++       "color": "#9277ba",
++       "difficulty": 2,
++       "icon": "moon",
++       "id": "rest",
++       "labelKey": "category.rest",
++       "name": "",
++     },
++     {
++       "color": "#b76d7c",
++       "difficulty": 4,
++       "icon": "heart",
++       "id": "exercise",
++       "labelKey": "category.exercise",
++       "name": "",
++     },
++   ],
++   "packageTombstones": [],
++   "packages": [],
++   "plans": [],
++   "preferences": {
++     "fontId": "default",
++     "locale": "zh-CN",
++     "themeId": 1,
++     "timeZone": "Asia/Shanghai",
++     "weekStartsOn": 1,
++   },
++   "productVersion": "3.2.6",
++   "receipts": {},
++   "records": [],
++   "revision": 0,
++   "schemaVersion": 1,
++   "timePlanning": {
++     "overrides": {},
++     "plans": [],
++     "rules": [],
++   },
++   "todos": [],
++   "updatedAt": "2026-12-02T03:00:00.000Z",
+  }
+
+ ❯ tests/unit/import-checkpoint.test.ts:127:31
+    125|   expect(await repository.readImportCheckpoint()).toEqual(saved)
+    126|   await corrupt(null)
+    127|   await expect(service.read()).rejects.toThrow('storage.unsupportedSch…
+       |                               ^
+    128|   await expect(add('Cannot write over damaged data')).rejects.toThrow(…
+    129|   expect(await repository.readImportCheckpoint()).toEqual(saved)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  04:46:02
+   Duration  491ms (transform 37%, tests 35%, import 27%, worker 1%)
