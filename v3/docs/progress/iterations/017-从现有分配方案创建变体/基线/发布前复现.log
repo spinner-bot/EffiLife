@@ -1,0 +1,96 @@
+
+> effilife@3.14.0 test:browser
+> playwright test allocation-copy.spec.ts --output .cache/iteration-017-red
+
+[WebServer] (node:2016926) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 2 workers
+
+(node:2017112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2017113) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/allocation-copy.spec.ts:16:1 › derives a working-at-home allocation without reassigning the office schedule (11.4s)
+  ✘  2 tests/browser/allocation-copy.spec.ts:51:1 › renames an archived plan with precise minute targets without changing its stored amounts (12.4s)
+
+
+  1) tests/browser/allocation-copy.spec.ts:16:1 › derives a working-at-home allocation without reassigning the office schedule
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: '复制分配方案: 办公室日', exact: true })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: '复制分配方案: 办公室日', exact: true }) with timeout 10000ms
+      - waiting for getByRole('button', { name: '复制分配方案: 办公室日', exact: true })
+
+
+      21 |   await page.getByRole('link', { name: /分配方案管理/ }).click()
+      22 |   const copy = page.getByRole('button', { name: '复制分配方案: 办公室日', exact: true })
+    > 23 |   await expect(copy).toBeVisible()
+         |                      ^
+      24 |   await copy.focus()
+      25 |   await copy.press('Enter')
+      26 |   const dialog = page.getByRole('dialog')
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/allocation-copy.spec.ts:23:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-017-red/allocation-copy-derives-a--d5e9e-signing-the-office-schedule/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-017-red/allocation-copy-derives-a--d5e9e-signing-the-office-schedule/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-017-red/allocation-copy-derives-a--d5e9e-signing-the-office-schedule/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-017-red/allocation-copy-derives-a--d5e9e-signing-the-office-schedule/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/allocation-copy.spec.ts:51:1 › renames an archived plan with precise minute targets without changing its stored amounts
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  getByRole('dialog')
+    Expected: hidden
+    Received: visible
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeHidden" getByRole('dialog') with timeout 10000ms
+      - waiting for getByRole('dialog')
+        23 × locator resolved to <div id="" tabindex="-1" role="dialog" data-state="open" class="dialog-content" data-dismissable-layer="" aria-labelledby="reka-dialog-title-v-2" aria-describedby="reka-dialog-description-v-3">…</div>
+           - unexpected value "visible"
+
+
+      57 |   await dialog.getByLabel('名称', { exact: true }).fill('办公室常规日')
+      58 |   await dialog.getByRole('button', { name: '保存', exact: true }).click()
+    > 59 |   await expect(dialog).toBeHidden()
+         |                        ^
+      60 |   const saved = await exportForTest(page)
+      61 |   expect(saved.timePlanning).toEqual({ ...state.timePlanning, plans: [{ ...state.timePlanning!.plans[0], name: '办公室常规日' }] })
+      62 | })
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/allocation-copy.spec.ts:59:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-017-red/allocation-copy-renames-an-b2971-changing-its-stored-amounts/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-017-red/allocation-copy-renames-an-b2971-changing-its-stored-amounts/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-017-red/allocation-copy-renames-an-b2971-changing-its-stored-amounts/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-017-red/allocation-copy-renames-an-b2971-changing-its-stored-amounts/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/allocation-copy.spec.ts:16:1 › derives a working-at-home allocation without reassigning the office schedule
+    tests/browser/allocation-copy.spec.ts:51:1 › renames an archived plan with precise minute targets without changing its stored amounts
