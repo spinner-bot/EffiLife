@@ -62,6 +62,36 @@ test('finds a folded same-name item, records untimed progress and reveals only i
   expect(saved.records).toEqual([])
 })
 
+test('waits for composed search text and keeps long paths readable at phone width', async ({ page }, info) => {
+  const { ws, add } = fixture()
+  add('long', '附录校样'.repeat(18), null, { kind: 'group', categoryId: 'exercise' })
+  add('long-task', '确认作者', 'long', { description: '确认第二次修订' })
+  await restoreForTest(page, ws)
+  await page.setViewportSize({ width: 320, height: 710 })
+  await page.goto('/#/plans/issue')
+  const search = page.getByRole('searchbox', { name: '查找计划子项' })
+  await search.focus()
+  await search.evaluate((el: HTMLInputElement) => {
+    el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+    el.value = 'f'
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }))
+  })
+  await expect(page.locator('.plan-tree')).toBeVisible()
+  await expect(page).not.toHaveURL(/find=/)
+  await search.evaluate((el: HTMLInputElement) => {
+    el.value = '附录 确认'
+    el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '确认' }))
+  })
+  const rows = page.locator('.task-search-result')
+  await expect(rows).toHaveCount(2)
+  const long = rows.filter({ has: page.getByRole('link', { name: '确认作者', exact: true }) })
+  await expect(long).toContainText('运动')
+  await expect(long.locator('.locate-task')).toContainText('附录校样'.repeat(18))
+  const fits = await long.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1)
+  expect(fits).toBe(true)
+  await page.locator('.panel').filter({ has: search }).screenshot({ path: info.outputPath('phone-search.png') })
+})
+
 test('locates an imported task whose ID matches the former drag placeholder', async ({ page }) => {
   const { ws, add } = fixture()
   add('__gap__','审核旧存档编号','appendix-notes')
