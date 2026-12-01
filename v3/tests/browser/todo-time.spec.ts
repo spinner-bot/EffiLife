@@ -30,3 +30,67 @@ test('a to-do total opens its sessions across dates, including legacy one-way li
   await expect(original).toHaveAttribute('data-selected', 'true')
   await expect(page.getByRole('button', { name: '已完成', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('archived task shows time across midnight and the repeated hour and can revisit either source day', async ({ page }, info) => {
+  const at = '2026-11-01T03:50:00Z'
+  const state = emptyWorkspace('3.2.6', at, 'America/New_York')
+  state.preferences.locale = 'en-US'
+  const record = { note: '', categoryId: 'work', source: 'manual' as const, todoId: 'proof' }
+  state.records.push({ ...record, id: 'overnight', title: 'Review overnight', startAt: at, endAt: '2026-11-01T06:10:00Z', timing: 'actual' },
+    { ...record, id: 'reference', title: 'Check citations', startAt: '2026-11-01T05:45:00Z', endAt: '2026-11-01T06:15:00Z', timing: 'confirmed-reference' })
+  state.todos.push({ id: 'proof', title: 'Proof the manuscript', description: '', categoryId: 'work', status: 'archived', createdAt: at, updatedAt: at, startAt: at,
+    priorityRank: 1, urgent: false, important: false, estimatedMinutes: 180, tags: [], recordIds: ['overnight', 'reference'] })
+  await restoreForTest(page, state)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/todos?todo=proof')
+  await page.locator('.todo-time-link').click()
+  const summary = page.locator('.task-time-summary')
+  await expect(summary.locator('.stat-value')).toHaveText('2 h 25 min')
+  await expect(summary).toContainText('25 min of overlap')
+  await expect(summary).toContainText('30 min from confirmed reference intervals')
+  const overnight = page.getByRole('link', { name: /Review overnight/ })
+  await expect(overnight.locator('time').first()).toContainText('23:50 GMT-4')
+  await expect(overnight.locator('time').last()).toContainText('Nov 1, 2026 · 01:10 GMT-5')
+  await expect(page.locator('.task-session')).toHaveCount(2)
+  await expect(page.locator('.toast')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.screenshot({ path: info.outputPath('task-time-mobile.png') })
+  await page.getByRole('link', { name: 'View day' }).last().click()
+  await expect(page.locator('.day-navigation input')).toHaveValue('2026-10-31')
+  await page.locator('.record-legend-link').filter({ hasText: 'Review overnight' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Review overnight')
+  await page.getByRole('link', { name: 'Back', exact: true }).click()
+  await expect(page.locator('.day-navigation input')).toHaveValue('2026-10-31')
+  await page.getByRole('link', { name: 'Back', exact: true }).click()
+  await expect(overnight).toBeFocused()
+  await page.getByRole('link', { name: 'Back', exact: true }).click()
+  await expect(page.locator('[data-todo-id="proof"] .todo-time-link')).toBeFocused()
+})
+
+test('an expanded report keeps the older session in view after reload and updates after its deletion', async ({ page }) => {
+  const at = '2026-06-01T00:00:00Z'
+  const state = emptyWorkspace('3.2.6', at, 'Asia/Shanghai')
+  for (let i = 0; i < 32; i++) {
+    const start = Date.parse(at) + i * 120_000
+    state.records.push({ id: 'r' + i, title: '批次 ' + i, note: '', startAt: new Date(start).toISOString(),
+      endAt: new Date(start + 60_000).toISOString(), source: 'manual', timing: 'actual', categoryId: 'work', todoId: 'batch' })
+  }
+  state.todos.push({ id: 'batch', title: '交接资料', description: '', categoryId: 'work', status: 'in-progress', createdAt: at, updatedAt: at, startAt: at,
+    priorityRank: 1, urgent: false, important: false, estimatedMinutes: 0, tags: [], recordIds: state.records.map(record => record.id) })
+  await restoreForTest(page, state)
+  await page.goto('/#/todos?todo=batch')
+  await page.locator('.todo-time-link').click()
+  await expect(page.locator('.task-session')).toHaveCount(30)
+  await page.getByRole('button', { name: '显示更早的行动' }).click()
+  const oldest = page.locator('#todo-time-r0')
+  await oldest.click()
+  await page.getByRole('link', { name: '返回', exact: true }).click()
+  await page.reload()
+  await expect(oldest).toBeFocused()
+  await oldest.click()
+  await page.getByRole('button', { name: '删除', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '确认', exact: true }).click()
+  await expect(page.locator('.task-session')).toHaveCount(31)
+  await expect(page.locator('.stat-value')).toHaveText('31 分钟')
+  await expect(oldest).toHaveCount(0)
+})

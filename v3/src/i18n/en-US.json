@@ -449,7 +449,7 @@
   "todos.sort.created": "Newest first",
   "todos.sort.manual": "Custom order",
   "todos.timeTitle": "Time on this to-do",
-  "todos.timeCount": "{count} time records",
+  "todos.timeCount": "Time records · {count}",
   "todos.timeOverlap": "Adding the individual records includes {value} of overlap. The total counts that time once.",
   "todos.timeReference": "Includes {value} from confirmed reference intervals.",
   "todos.timeDay": "View day",
