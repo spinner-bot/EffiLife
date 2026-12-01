@@ -1,0 +1,6 @@
+dbus-daemon[2076521]: [session uid=0 pid=2076521] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=0 pid=2076526 comm="/data/Users/zrh/repo/EffiLife/v3/.tools/native-sdk" label="unconfined")
+dbus-daemon[2076521]: [session uid=0 pid=2076521] Successfully activated service 'org.a11y.Bus'
+proot info: pid 2076529: terminated with signal 9
+dbus-daemon[2076535]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=0 pid=2076526 comm="/data/Users/zrh/repo/EffiLife/v3/.tools/native-sdk" label="unconfined")
+dbus-daemon[2076535]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
