@@ -58,7 +58,7 @@ async function remove() {
             <dt>{{ t('form.date') }}</dt><dd>{{ calendarDate(day, { weekday: 'long' }) }}</dd>
             <dt>{{ t('form.start') }}</dt><dd>{{ recordClock(record.startAt, current.preferences.timeZone) }}</dd>
             <dt>{{ t('form.end') }}</dt><dd><span v-if="endDay !== day">{{ calendarDate(endDay, { year: 'numeric' }) }} · </span>{{ recordClock(record.endAt, current.preferences.timeZone) }}</dd>
-            <dt>{{ t('form.duration') }}</dt><dd><strong>{{ exactDuration(minutesBetween(record.startAt, record.endAt)) }}</strong></dd>
+            <dt>{{ t(record.timing === 'confirmed-reference' ? 'record.referenceDurationLabel' : 'form.duration') }}</dt><dd><strong>{{ exactDuration(minutesBetween(record.startAt, record.endAt)) }}</strong></dd>
             <dt>{{ t('record.timingLabel') }}</dt><dd>{{ t(record.timing === 'actual' ? 'record.actual' : 'record.estimated') }}</dd>
           </dl>
         </div>

@@ -56,6 +56,7 @@ test('confirming an exact observation preserves the 22.375 seconds and records i
   expect(saved.records).toHaveLength(2)
   expect(saved.records[1]).toMatchObject({ startAt: observed, endAt: now, timing: 'confirmed-reference' })
   await page.goto('/#/time/records/' + saved.records[1]!.id)
+  await expect(page.locator('.detail-grid')).toContainText('本次参考用时')
   await expect(page.locator('.detail-grid')).toContainText('22.375 秒')
   await page.screenshot({ path: info.outputPath('confirmed-exact-reference.png') })
   await page.goto('/#/history')

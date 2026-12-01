@@ -56,7 +56,7 @@ async function save() {
       <label class="field"><span>{{ t('form.content') }}</span><textarea v-model="form.note" class="textarea" /></label>
       <label class="field"><span>{{ t('form.category') }}</span><CategorySelect v-model="form.categoryId" required /></label>
       <div class="form-grid"><label class="field"><span>{{ t('form.start') }}</span><input v-model="form.startAt" type="datetime-local" class="input" required /></label><label class="field"><span>{{ t('form.end') }}</span><input v-model="form.endAt" type="datetime-local" class="input" required /></label></div>
-      <p class="small muted" aria-live="polite">{{ t('form.duration') }} · {{ interval ? exactDuration(interval.expectedMinutes) : '—' }}<br v-if="interval"><span v-if="interval">{{ recordClock(interval.startAt, editZone) }} – {{ recordClock(interval.endAt, editZone) }}</span></p>
+      <p class="small muted" aria-live="polite">{{ t(record?.timing === 'confirmed-reference' ? 'record.referenceDurationLabel' : 'form.duration') }} · {{ interval ? exactDuration(interval.expectedMinutes) : '—' }}<br v-if="interval"><span v-if="interval">{{ recordClock(interval.startAt, editZone) }} – {{ recordClock(interval.endAt, editZone) }}</span></p>
       <p v-if="error" role="alert" class="form-error">{{ error }}</p><div class="dialog-footer"><UiButton :disabled="busy" @click="close">{{ t('common.cancel') }}</UiButton><UiButton type="submit" variant="primary" :disabled="busy">{{ t('common.save') }}</UiButton></div>
     </form>
   </UiDialog>
