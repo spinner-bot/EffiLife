@@ -12,6 +12,9 @@ import Panel from '../../ui/Panel.vue'
 import { notify } from '../../ui/state'
 import { useTimedWorkspace } from '../../ui/useTimedWorkspace'
 import CategoryBadge from '../categories/CategoryBadge.vue'
+import TodoDeadlineDialog from './TodoDeadlineDialog.vue'
+import { useTodoDeadline } from './useTodoDeadline'
+import UiButton from '../../ui/UiButton.vue'
 import { useActivityReturn } from '../history/history-route'
 
 const route = useRoute()
@@ -24,6 +27,7 @@ const groups = computed(() => [
 ].filter(group => group.todos.length))
 const list = ref<HTMLElement | null>(null)
 const saving = ref(new Set<string>())
+const { draft, openDeadline, deadlineFocus } = useTodoDeadline(() => list.value)
 useActivityReturn('due-todo', () => list.value)
 
 function dueDate(value: string) {
@@ -79,11 +83,14 @@ async function complete(todo: DueTodo) {
           <p class="row-title"><CategoryBadge :category-id="todo.categoryId" /> {{ todo.title }}</p>
           <div class="row-detail"><time :datetime="todo.deadline" :title="recordClock(todo.deadline, zone)">{{ dueDate(todo.deadline) }} · {{ clock(todo.deadline, zone, 'shortOffset') }}</time>
             <span v-if="todo.status === 'in-progress'" class="badge">{{ t('todos.inProgress') }}</span></div>
-        </RouterLink><Icon name="next" :size="16" />
+        </RouterLink>
+        <UiButton :id="'change-deadline-' + todo.id" icon variant="ghost" :aria-label="t('todos.reschedule') + ' · ' + todo.title"
+          :title="t('todos.reschedule')" @click="openDeadline(todo.id, todo.deadline)"><Icon name="calendar" :size="17" /></UiButton>
       </div>
     </Panel>
     <Panel v-if="!groups.length"><EmptyState icon="done" :title="t('todos.dueEmpty')" :description="t('todos.dueEmptyBody')" /></Panel>
   </div>
+  <TodoDeadlineDialog :draft="draft" :return-focus="deadlineFocus" @close="draft = undefined" />
 </template>
 <style scoped>
 .due-link { min-width: 0; color: var(--ink); text-decoration: none; border-radius: .35rem; }

@@ -9,6 +9,8 @@ import { t, calendarDate, clock, duration, errorMessage } from '../../i18n'
 import { notify } from '../../ui/state'
 import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
+import TodoDeadlineDialog from '../todos/TodoDeadlineDialog.vue'
+import { useTodoDeadline } from '../todos/useTodoDeadline'
 import ReminderTimeDialog from './ReminderTimeDialog.vue'
 import ActionMenu from '../../ui/ActionMenu.vue'
 import Icon from '../../ui/Icon.vue'
@@ -20,6 +22,7 @@ const unreadOnly = ref(false)
 const scheduling = ref<InboxMessage>()
 const openerId = ref('')
 const unreadFilter = ref<HTMLButtonElement>()
+const { draft, openDeadline, deadlineFocus } = useTodoDeadline(() => unreadFilter.value || null)
 function openSchedule(message: InboxMessage) {
   openerId.value = 'reminder-later-' + message.todoId
   scheduling.value = message
@@ -104,18 +107,22 @@ async function open(message: InboxMessage) {
         <span v-if="!message.read" class="unread-dot"><span class="sr-only">{{ t('inbox.new') }}</span></span>
         <Icon name="next" :size="16" />
       </button>
+      <UiButton :id="'change-deadline-' + message.todoId" variant="ghost" icon class="deadline-button"
+        :aria-label="t('todos.reschedule') + ' · ' + message.title" :title="t('todos.reschedule')" @click="openDeadline(message.todoId, message.deadline)"><Icon name="calendar" :size="17" /></UiButton>
       <ActionMenu :items="reminderMenu(message)"><template #trigger>
         <UiButton :id="'reminder-later-' + message.todoId" variant="ghost" class="snooze-button" :aria-label="t('inbox.snooze') + ' · ' + message.title"><Icon name="timer" :size="16" /><span class="full-label">{{ t('inbox.snooze') }}</span><span class="short-label">{{ t('inbox.later') }}</span></UiButton>
       </template></ActionMenu>
     </div>
     <EmptyState v-if="!rows.length" icon="bell" :title="t(unreadOnly ? 'inbox.caughtUp' : 'inbox.empty')" :description="unreadOnly ? undefined : t('inbox.emptyHelp')" />
   </section>
+  <TodoDeadlineDialog :draft="draft" :return-focus="deadlineFocus" @close="draft = undefined" />
   <ReminderTimeDialog :message="scheduling" :return-focus="returnToInbox" @close="finishSchedule()" @saved="finishSchedule" />
 </template>
 <style scoped>
 .inbox-item { display: flex; align-items: center; gap: .25rem; padding-inline-end: var(--space-4); border-bottom: 1px solid var(--line); }
 .inbox-item:last-child { border-bottom: 0; }
-.snooze-button { flex: none; }
+.deadline-button, .snooze-button { flex: none; }
+.inbox-row .row-title { overflow-wrap: anywhere; }
 .short-label { display: none; }
 .inbox-row .row-detail { display: block; }
 .wake-time svg { vertical-align: -.15em; margin-inline-end: .2rem; }
@@ -129,6 +136,7 @@ async function open(message: InboxMessage) {
   .inbox-row { padding-inline: var(--space-4) 0; gap: .45rem; }
   .inbox-row .row-mark, .snooze-button .full-label { display: none; }
   .snooze-button .short-label { display: inline; }
+  .deadline-button { margin-block: .65rem; }
   .snooze-button { margin-block: .65rem; font-size: .8rem; padding: .4rem; }
 }
 </style>
