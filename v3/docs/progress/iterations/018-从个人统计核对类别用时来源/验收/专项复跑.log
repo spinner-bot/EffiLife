@@ -1,0 +1,25 @@
+
+> effilife@3.16.0 test:browser
+> playwright test --config .cache/iteration-018-playwright.config.ts category-report.spec.ts --repeat-each=2
+
+[WebServer] (node:2050249) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 2 workers
+
+(node:2050807) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2050808) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/category-report.spec.ts:49:1 › retains the expanded source list across reload, editing and deletion on a week boundary (3.4s)
+  ✓  3 tests/browser/category-report.spec.ts:86:1 › English week shows both repeated local hours and removing the last source restores a readable empty panel (1.2s)
+(node:2051371) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/category-report.spec.ts:5:1 › opens both April study sources including the clipped cross-month session and recovers the exact report row (6.4s)
+(node:2051507) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 tests/browser/category-report.spec.ts:49:1 › retains the expanded source list across reload, editing and deletion on a week boundary (3.3s)
+  ✓  4 tests/browser/category-report.spec.ts:5:1 › opens both April study sources including the clipped cross-month session and recovers the exact report row (6.2s)
+  ✓  6 tests/browser/category-report.spec.ts:86:1 › English week shows both repeated local hours and removing the last source restores a readable empty panel (1.2s)
+
+  6 passed (13.5s)
