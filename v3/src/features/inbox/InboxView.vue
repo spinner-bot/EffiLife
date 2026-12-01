@@ -9,6 +9,7 @@ import { t, calendarDate, clock, duration, errorMessage } from '../../i18n'
 import { notify } from '../../ui/state'
 import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
+import ReminderTimeDialog from './ReminderTimeDialog.vue'
 import ActionMenu from '../../ui/ActionMenu.vue'
 import Icon from '../../ui/Icon.vue'
 import EmptyState from '../../ui/EmptyState.vue'
@@ -16,6 +17,7 @@ import CategoryBadge from '../categories/CategoryBadge.vue'
 
 const router = useRouter()
 const unreadOnly = ref(false)
+const scheduling = ref<InboxMessage>()
 const messages = inject(inboxKey)!
 const unread = computed(() => messages.value.filter(message => !message.read))
 const rows = computed(() => unreadOnly.value ? unread.value : messages.value)
@@ -49,8 +51,13 @@ function reminderMenu(message: InboxMessage) {
       action: () => setReminder(message, minutes) })
     if (atDeadline) break
   }
+  items.push({ label: t('inbox.chooseTime'), action: () => { scheduling.value = message } })
   if (message.snoozedUntil) items.push({ label: t('inbox.resume'), action: () => setReminder(message) })
   return items
+}
+function finishSchedule(at?: string) {
+  scheduling.value = undefined
+  if (at && unreadOnly.value) notify(t('inbox.snoozedUntil', { when: localTime(at) }))
 }
 async function markRead(items: InboxMessage[]) {
   if (items.length) await dispatch({ type: 'readReminders', reminders: items.map(reminderKey) })
@@ -94,6 +101,7 @@ async function open(message: InboxMessage) {
     </div>
     <EmptyState v-if="!rows.length" icon="bell" :title="t(unreadOnly ? 'inbox.caughtUp' : 'inbox.empty')" :description="unreadOnly ? undefined : t('inbox.emptyHelp')" />
   </section>
+  <ReminderTimeDialog :message="scheduling" @close="finishSchedule()" @saved="finishSchedule" />
 </template>
 <style scoped>
 .inbox-item { display: flex; align-items: center; gap: .25rem; padding-inline-end: var(--space-4); border-bottom: 1px solid var(--line); }
