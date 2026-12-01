@@ -92,6 +92,20 @@ test('waits for composed search text and keeps long paths readable at phone widt
   await page.locator('.panel').filter({ has: search }).screenshot({ path: info.outputPath('phone-search.png') })
 })
 
+test('clears a saved search into a usable empty plan and ignores malformed search parameters', async ({ page }) => {
+  const { ws } = fixture()
+  ws.plans[0]!.nodes.forEach(node => { node.deletedAt = at })
+  await restoreForTest(page, ws)
+  await page.goto('/#/plans/issue?find=old')
+  await expect(page.locator('.plan-search-summary')).toContainText('没有符合条件的子项')
+  await page.getByRole('button', { name: '清除筛选' }).click()
+  await expect(page.getByRole('heading', { name: '先为计划添加一个分组或子项' })).toBeVisible()
+  await expect(page.locator('#plan-first-group')).toBeFocused()
+  await page.goto('/#/plans/issue?find=one&find=two&treePage=invalid')
+  await expect(page.getByRole('heading', { name: '先为计划添加一个分组或子项' })).toBeVisible()
+  await expect(page.locator('.plan-search-results')).toHaveCount(0)
+})
+
 test('locates an imported task whose ID matches the former drag placeholder', async ({ page }) => {
   const { ws, add } = fixture()
   add('__gap__','审核旧存档编号','appendix-notes')
