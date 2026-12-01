@@ -1,8 +1,10 @@
-import type { Instant, NodeKind, Preferences, Todo, TodoStatus, TodoRecurrence, TimePlan, TimeRule } from './models'
+import type { CheckInGoal, Instant, NodeKind, Preferences, Todo, TodoStatus, TodoRecurrence, TimePlan, TimeRule } from './models'
 import type { PackageCandidate } from '../extensions/manifest'
 import type { Capability } from '../extensions/capabilities'
 
 export type CoreCommand =
+  | ({ type: 'setCheckInGoal' } & CheckInGoal)
+  | { type: 'removeCheckInGoal'; kind: CheckInGoal['kind']; targetId: string }
   | { type: 'createPlan'; title: string; description?: string; categoryId?: string }
   | { type: 'updatePlan'; planId: string; title: string; description: string }
   | { type: 'archivePlan'; planId: string; archived: boolean }

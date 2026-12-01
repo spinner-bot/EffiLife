@@ -182,7 +182,10 @@ export interface ExtensionAudit {
   detail?: string
 }
 
+export interface CheckInGoal { kind: 'plan' | 'category'; targetId: EntityId; daysPerWeek: number }
+
 export interface Workspace {
+  checkIns?: CheckInGoal[]
   schemaVersion: 1
   productVersion: string
   revision: number
