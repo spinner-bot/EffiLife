@@ -1,0 +1,138 @@
+
+> effilife@3.6.0 test:browser
+> playwright test edit-precision.spec.ts --output .cache/iteration-006-baseline
+
+[WebServer] (node:1726944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 2 workers
+
+(node:1727126) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1727127) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/edit-precision.spec.ts:28:1 › editing just the note on a repeated wall time preserves both exact archive instants (2.2s)
+(node:1727411) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/browser/edit-precision.spec.ts:51:1 › adjusting one endpoint in the second 01:00 keeps its occurrence and the other endpoint (2.3s)
+  ✘  2 tests/browser/edit-precision.spec.ts:39:1 › an unchanged sub-minute interval remains editable from the day list (12.2s)
+
+
+  1) tests/browser/edit-precision.spec.ts:28:1 › editing just the note on a repeated wall time preserves both exact archive instants
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endAt": "2026-11-01T06:45:47.625Z",
+    +   "endAt": "2026-11-01T05:45:00.000Z",
+        "note": "仅修改备注",
+    -   "startAt": "2026-11-01T06:15:18.400Z",
+    +   "startAt": "2026-11-01T05:15:00.000Z",
+      }
+
+      34 |   await dialog.getByRole('button', { name: '保存', exact: true }).click()
+      35 |   await expect(dialog).not.toBeVisible()
+    > 36 |   expect(await exported(page, 'fold')).toMatchObject({ startAt: start, endAt: end, note: '仅修改备注' })
+         |                                        ^
+      37 | })
+      38 |
+      39 | test('an unchanged sub-minute interval remains editable from the day list', async ({ page }) => {
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/edit-precision.spec.ts:36:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-006-baseline/edit-precision-editing-jus-7e3e8-both-exact-archive-instants/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-006-baseline/edit-precision-editing-jus-7e3e8-both-exact-archive-instants/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-006-baseline/edit-precision-editing-jus-7e3e8-both-exact-archive-instants/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-006-baseline/edit-precision-editing-jus-7e3e8-both-exact-archive-instants/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/edit-precision.spec.ts:39:1 › an unchanged sub-minute interval remains editable from the day list
+
+    Error: expect(locator).not.toBeVisible() failed
+
+    Locator:  getByRole('dialog')
+    Expected: not visible
+    Received: visible
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "not toBeVisible" getByRole('dialog') with timeout 10000ms
+      - waiting for getByRole('dialog')
+        24 × locator resolved to <div id="" tabindex="-1" role="dialog" data-state="open" class="dialog-content" data-dismissable-layer="" aria-labelledby="reka-dialog-title-v-6" aria-describedby="reka-dialog-description-v-7">…</div>
+           - unexpected value "visible"
+
+
+      45 |   await dialog.getByLabel('名称', { exact: true }).fill('更正标题')
+      46 |   await dialog.getByRole('button', { name: '保存', exact: true }).click()
+    > 47 |   await expect(dialog).not.toBeVisible()
+         |                            ^
+      48 |   expect(await exported(page, 'short')).toMatchObject({ title: '更正标题', startAt: '2026-11-02T14:00:05.123Z', endAt: '2026-11-02T14:00:35.456Z' })
+      49 | })
+      50 |
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/edit-precision.spec.ts:47:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-006-baseline/edit-precision-an-unchange-f61cc--editable-from-the-day-list/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-006-baseline/edit-precision-an-unchange-f61cc--editable-from-the-day-list/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-006-baseline/edit-precision-an-unchange-f61cc--editable-from-the-day-list/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-006-baseline/edit-precision-an-unchange-f61cc--editable-from-the-day-list/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/browser/edit-precision.spec.ts:51:1 › adjusting one endpoint in the second 01:00 keeps its occurrence and the other endpoint
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "endAt": "2026-11-01T06:50:00.000Z",
+    -   "startAt": "2026-11-01T06:15:18.400Z",
+    +   "endAt": "2026-11-01T05:50:00.000Z",
+    +   "startAt": "2026-11-01T05:15:00.000Z",
+      }
+
+      57 |   await dialog.getByRole('button', { name: '保存', exact: true }).click()
+      58 |   await expect(dialog).not.toBeVisible()
+    > 59 |   expect(await exported(page, 'fold')).toMatchObject({ startAt: start, endAt: '2026-11-01T06:50:00.000Z' })
+         |                                        ^
+      60 | })
+      61 |
+      62 |
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/edit-precision.spec.ts:59:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-006-baseline/edit-precision-adjusting-o-c6bf8-ence-and-the-other-endpoint/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-006-baseline/edit-precision-adjusting-o-c6bf8-ence-and-the-other-endpoint/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-006-baseline/edit-precision-adjusting-o-c6bf8-ence-and-the-other-endpoint/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-006-baseline/edit-precision-adjusting-o-c6bf8-ence-and-the-other-endpoint/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/browser/edit-precision.spec.ts:28:1 › editing just the note on a repeated wall time preserves both exact archive instants
+    tests/browser/edit-precision.spec.ts:39:1 › an unchanged sub-minute interval remains editable from the day list
+    tests/browser/edit-precision.spec.ts:51:1 › adjusting one endpoint in the second 01:00 keeps its occurrence and the other endpoint

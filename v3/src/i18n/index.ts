@@ -28,6 +28,23 @@ export function duration(minutes: number): string {
   const remainder = rounded % 60
   return t('common.hours', { value: hours }) + (remainder ? ' ' + t('common.minutes', { value: remainder }) : '')
 }
+export function exactDuration(minutes: number): string {
+  const milliseconds = Math.round(minutes * 60_000)
+  const wholeMinutes = Math.floor(milliseconds / 60_000)
+  const remainder = milliseconds % 60_000
+  if (!remainder) return duration(wholeMinutes)
+  const seconds = t('common.seconds', { value: new Intl.NumberFormat(currentLocale.value, { maximumFractionDigits: 3 }).format(remainder / 1000) })
+  return wholeMinutes ? duration(wholeMinutes) + ' ' + seconds : seconds
+}
+
+export function recordClock(value: string, timeZone: string): string {
+  const date = new Date(value)
+  return new Intl.DateTimeFormat(currentLocale.value, {
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone, timeZoneName: 'shortOffset',
+    fractionalSecondDigits: date.getUTCMilliseconds() ? 3 : undefined,
+  }).format(date)
+}
+
 export function calendarDate(date: string, options: Intl.DateTimeFormatOptions = {}): string {
   return new Intl.DateTimeFormat(currentLocale.value, { month: 'long', day: 'numeric', timeZone: 'UTC', ...options }).format(new Date(date + 'T12:00:00Z'))
 }

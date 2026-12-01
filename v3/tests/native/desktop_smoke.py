@@ -198,7 +198,30 @@ def main():
         driver.wait(lambda: driver.script("return Boolean(document.querySelector('.quick-capture')) && document.querySelectorAll('.list-row').length===2"), "durable backup restore after process restart")
         rect = driver.call("GET", "/window/rect")
         subprocess.run([sys.executable, str(ROOT / "scripts/capture-display.py"), str(output / "desktop.png"), *[str(rect[key]) for key in ["x", "y", "width", "height"]]], env=env, check=True)
-        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native deadline reminder and read state", "check-in credited from unified recording", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
+        exported["preferences"]["timeZone"] = "America/New_York"
+        exported["records"].append({
+            "id": "precision-test", "title": "重复小时的原始记录", "note": "", "categoryId": exported["categories"][0]["id"],
+            "startAt": "2026-11-01T06:15:05.123Z", "endAt": "2026-11-01T06:15:35.456Z", "timing": "actual", "source": "archive",
+        })
+        precision_archive = output / "edit-precision.json"
+        precision_archive.write_text(json.dumps(exported, ensure_ascii=False))
+        driver.script("location.hash='/more/settings'")
+        driver.wait(lambda: driver.script("return Boolean(document.querySelector('input[aria-label=\"导入存档\"]'))"))
+        driver.file(driver.element('input[aria-label="导入存档"]'), precision_archive)
+        driver.button("确认替换并导入", dialog)
+        driver.wait(lambda: driver.script("return !document.querySelector('[role=dialog]')"))
+        driver.script("location.hash='/time/records/precision-test'")
+        driver.button("编辑")
+        driver.fill(driver.field("名称", dialog), "更正后的夜间记录")
+        driver.button("保存", dialog)
+        driver.wait(lambda: driver.script("return document.querySelector('h1')?.textContent === '更正后的夜间记录'"))
+        driver.script("window.precisionReloadPending=true; location.reload()")
+        detail = driver.wait(lambda: driver.script(
+            "return !window.precisionReloadPending && document.querySelector('h1')?.textContent === '更正后的夜间记录' && document.querySelector('.detail-grid')?.textContent"
+        ), "precise record in the new document")
+        assert all(part in detail for part in ["01:15:05.123", "01:15:35.456", "30.333", "GMT-5"]), detail
+        snapshot("exact-record.png")
+        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native deadline reminder and read state", "check-in credited from unified recording", "precise record edit survives a native reload", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print("Tauri desktop smoke passed:", ", ".join(report["checks"]), flush=True)
 

@@ -19,7 +19,8 @@ export function defaultRecordEnd(now: string, timeZone: string, date?: string): 
     return dateTimeInput(new Date(dayBounds(date, timeZone)[0]).toISOString(), timeZone)
   }
 }
-export function parseDateTimeInput(value: string, timeZone: string): string {
-  return zonedInstant(value, timeZone)
+export function parseDateTimeInput(value: string, timeZone: string, original?: string): string {
+  if (original && value === dateTimeInput(original, timeZone)) return original
+  return zonedInstant(value, timeZone, original)
 }
 

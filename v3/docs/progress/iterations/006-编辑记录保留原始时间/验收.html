@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>006 · 精确时刻验收</title><main><h1>更正记录保留原始时刻 · v3.6.1</h1>
+<p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">设计与范围</a></p>
+<p>分别从时间页和详情页更正旧存档内的记录，下载新存档核对原始字段。回拨后的纽约 01:15:18.400 保留为 06:15:18.400Z。只改结束时间为 01:50 时得到 06:50Z，起点仍精确到毫秒。30.333 秒的记录可改名，编辑器和详情展示一致。</p>
+<p>在已读的临期待办上改标题，保留截止时间和已读标记。主动改期则更新截止时刻，并在收件箱产生新的未读提醒。测试使用合成存档和固定时钟，未访问真实生活记录。</p>
+<p><a href="首次复现/时刻探针.jsonl">变更前时区探针</a> · <a href="首次复现/browser.log">三条记录编辑失败复现</a> · <a href="首次复现/待办截止时间.log">改标题导致提醒改变的导出差异</a> · <a href="验收/精确时刻.png">精确用时预览</a>。各失败目录另存截图、操作轨迹及页面快照。</p>
+<p>首次原生回归在触发刷新后仍读到了旧页面标题，随后取详情时新页面尚未就绪。测试改为等待新页面加载同一记录后一次读取详情，再用同一份安装包重跑。<a href="首次桌面回归/desktop.log">初次原生输出</a>。</p>
+<p>版本一致性、严格类型、生产构建、134 项单元及 58 项 Chromium 全部通过。<a href="验收/verify.log">完整输出</a>。从 Linux amd64 的 .deb 解包后验证 19 项 Tauri 检查，含重复小时内 30.333 秒记录改名、重载和毫秒核对；独立生产 WebKitGTK 检查 9 项。<a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-desktop/exact-record.png">桌面精确记录</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a>。</p></main></html>

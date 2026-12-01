@@ -17,10 +17,14 @@ const error = ref('')
 const busy = ref(false)
 let initial = ''
 let operationId = ''
+let editZone = ''
+let originalDeadline: string | undefined
 watch(() => props.open, value => {
   if (!value) return
   const todo = props.todo
-  Object.assign(form, { title: todo?.title || '', description: todo?.description || '', categoryId: todo?.categoryId || 'life', deadline: todo?.deadline ? dateTimeInput(todo.deadline, current.value.preferences.timeZone) : '', priorityRank: todo?.priorityRank ?? 5, urgent: todo?.urgent || false, important: todo?.important || false, estimatedMinutes: todo?.estimatedMinutes || 0, tags: todo?.tags.join(', ') || '' })
+  editZone = current.value.preferences.timeZone
+  originalDeadline = todo?.deadline
+  Object.assign(form, { title: todo?.title || '', description: todo?.description || '', categoryId: todo?.categoryId || 'life', deadline: todo?.deadline ? dateTimeInput(todo.deadline, editZone) : '', priorityRank: todo?.priorityRank ?? 5, urgent: todo?.urgent || false, important: todo?.important || false, estimatedMinutes: todo?.estimatedMinutes || 0, tags: todo?.tags.join(', ') || '' })
   Object.assign(form, { pinned: todo?.pinned || false, sortOrder: todo?.sortOrder || 0, deadlineWarningDays: todo?.deadlineWarningDays ?? 3, repeat: todo?.recurrence?.frequency || 'none', interval: todo?.recurrence?.interval || 1, subtasks: (todo?.subtasks || []).map(item => ({ id: item.id, title: item.title, completed: item.completed })) })
   checklistTitle.value = ''; operationId = crypto.randomUUID()
   initial = JSON.stringify(form); error.value = ''
@@ -35,7 +39,8 @@ async function save() {
   try {
     if (checklistTitle.value.trim()) addChecklist()
     const recurrence = form.repeat === 'none' ? null : { frequency: form.repeat, interval: form.interval, anchorDay: props.todo?.recurrence?.frequency === form.repeat ? props.todo.recurrence.anchorDay : undefined }
-    await dispatch({ ...form, type: 'saveTodo', todoId: props.todo?.id, deadline: form.deadline ? parseDateTimeInput(form.deadline, current.value.preferences.timeZone) : null, tags: form.tags.split(/[,，]/).map(item => item.trim()).filter(Boolean), recurrence }, operationId)
+    const deadline = form.deadline ? parseDateTimeInput(form.deadline, editZone, originalDeadline) : undefined
+    await dispatch({ ...form, type: 'saveTodo', todoId: props.todo?.id, deadline: deadline === originalDeadline ? undefined : deadline ?? null, tags: form.tags.split(/[,，]/).map(item => item.trim()).filter(Boolean), recurrence }, operationId)
     emit('close')
   } catch (failure) { error.value = errorMessage(failure) } finally { busy.value = false }
 }

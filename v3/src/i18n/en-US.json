@@ -83,6 +83,7 @@
   "common.all": "All",
   "common.search": "Search",
   "common.minutes": "{value} min",
+  "common.seconds": "{value} sec",
   "common.hours": "{value} h",
   "common.today": "Today",
   "common.saved": "Saved",

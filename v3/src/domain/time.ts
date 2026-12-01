@@ -120,7 +120,7 @@ export function overlapMinutes(records: TimeRecord[], date: string, timeZone: st
   return intervals.reduce((sum, [from, until]) => sum + (until - from) / 60000, 0) - unionMinutes(intervals)
 }
 
-export function zonedInstant(value: string, timeZone: string): string {
+export function zonedInstant(value: string, timeZone: string, preferredInstant?: string): string {
   requireCondition(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value), 'validation.invalidTime')
   const desired = Date.parse(value + 'Z')
   requireCondition(Number.isFinite(desired), 'validation.invalidTime')
@@ -133,6 +133,11 @@ export function zonedInstant(value: string, timeZone: string): string {
     return Date.UTC(field('year'), field('month') - 1, field('day'), field('hour'), field('minute'), field('second'))
   }
   let candidate = desired
+  if (preferredInstant) {
+    // A repeated local time can have two offsets. Start with the edited endpoint's own offset.
+    const probe = Math.floor(Date.parse(instant(preferredInstant)) / 1000) * 1000
+    candidate -= localAsUTC(probe) - probe
+  }
   for (let iteration = 0; iteration < 4; iteration++) {
     const adjusted = desired - (localAsUTC(candidate) - candidate)
     if (candidate === adjusted) break
