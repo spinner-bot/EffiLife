@@ -9,7 +9,7 @@ import { openRecord } from '../../ui/state'
 import Icon from '../../ui/Icon.vue'
 import UiButton from '../../ui/UiButton.vue'
 import CategoryBadge from '../categories/CategoryBadge.vue'
-import { planTaskTarget } from './task-route'
+import { planTaskFilters, planTaskTarget } from './task-route'
 import { findPlanTasks } from './task-search'
 import { flattenTree } from './tree-projection'
 
@@ -17,13 +17,13 @@ const props = defineProps<{ plan: Plan }>()
 const emit = defineEmits<{ reveal: [taskId: string] }>()
 const route = useRoute(), router = useRouter()
 const input = ref<HTMLInputElement | null>(null)
-const unfinished = computed(() => route.query.unfinished === '1')
+const filters = computed(() => planTaskFilters(route.query))
+const unfinished = computed(() => filters.value.unfinished)
 const query = computed({
-  get: () => typeof route.query.find === 'string' ? route.query.find : '',
+  get: () => filters.value.find,
   set: (value: string) => { void filter(value, unfinished.value) },
 })
-const filtered = computed(() => Boolean(query.value.trim() || unfinished.value))
-const page = computed(() => typeof route.query.treePage === 'string' && /^[1-9]\d{0,5}$/.test(route.query.treePage) ? Number(route.query.treePage) : 1)
+const page = computed(() => filters.value.page)
 const all = computed(() => flattenTree(props.plan, new Set()))
 const result = computed(() => findPlanTasks(all.value, query.value, unfinished.value, page.value * 30))
 const defaultCategory = computed(() => effectivePlanCategory(current.value, props.plan))
@@ -33,7 +33,9 @@ function filter(find: string, open: boolean, count = 1, hash = '') {
 }
 async function clear() {
   await filter('', false)
-  input.value?.focus()
+  await nextTick()
+  const target = input.value || document.getElementById('plan-first-group') || document.getElementById('plan-back')
+  target?.focus()
 }
 async function more() {
   const first = result.value.items.length
@@ -55,7 +57,7 @@ function record(id: string) {
     <label class="field"><span class="sr-only">{{ t('plans.taskSearch') }}</span><input id="plan-task-search" ref="input" v-model="query" type="search" class="input" :placeholder="t('plans.taskSearchHint')" /></label>
     <label class="check-field small"><input type="checkbox" :checked="unfinished" @change="filter(query, ($event.target as HTMLInputElement).checked)" />{{ t('plans.unfinishedOnly') }}</label>
   </div>
-  <template v-if="filtered">
+  <template v-if="filters.active">
     <div class="plan-search-summary"><p class="small muted" role="status">{{ result.total ? t('plans.searchCount', { count: result.total }) : t('plans.searchEmpty') }}</p>
       <UiButton variant="ghost" @click="clear">{{ t('plans.clearSearch') }}</UiButton></div>
     <ul v-if="result.items.length" class="plan-search-results">

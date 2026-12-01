@@ -1,4 +1,11 @@
-import type { RouteLocationNormalizedLoaded, Router } from 'vue-router'
+import type { LocationQuery, RouteLocationNormalizedLoaded, Router } from 'vue-router'
+
+export function planTaskFilters(query: LocationQuery) {
+  const find = typeof query.find === 'string' ? query.find : ''
+  const unfinished = query.unfinished === '1'
+  const page = typeof query.treePage === 'string' && /^[1-9]\d{0,5}$/.test(query.treePage) ? Number(query.treePage) : 1
+  return { find, unfinished, page, active: Boolean(find.trim() || unfinished) }
+}
 
 export function planTaskTarget(router: Router, route: RouteLocationNormalizedLoaded, taskId: string, logId?: string) {
   const id = route.params.id
