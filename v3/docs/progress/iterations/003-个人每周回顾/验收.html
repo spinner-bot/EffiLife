@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>003 · 每周回顾验收</title><main><h1>个人每周回顾 · v3.4.0</h1>
+<p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题与设计</a> · <a href="统计口径.html">统计口径与示例</a></p>
+<p>周日 23:30 跨到周一 00:30 的一小时，分别落入相邻两周；与其重叠的 15 分钟已确认参考段保留类别贡献，在总用时中只计一次。独立进展与已完成待办各有一条，通过原始日志与待办核对。空周、闰日所在周、夏令时、整日跳过、自选周首日和刷新均有覆盖。</p>
+<p>原日明细对每条旧记录重复求工作区当天边界。用相同脚本在本机测 1,000 条无当日交集的记录，原实现 479 毫秒，修改后为 1 毫秒。单次测量受运行环境影响。<a href="日明细测量.mjs">复测脚本</a> · <a href="日明细基线.txt">基线输出</a> · <a href="日明细优化后.txt">优化后输出</a>。</p>
+<p>首次回归有一条断言未包含本地化文案空格，实际参考时长正确。<a href="首次浏览器回归/verify.log">初始输出</a>。功能通过后在窄屏复核了条形起点和底部导航遮挡。<a href="验收/weekly-day-bars.png">完整七天的图表</a> · <a href="验收/weekly-review-mobile.png">390 像素宽的页面</a>。</p>
+<p><code>python3 v3/scripts/run.py npm run verify</code> 完成 130 项单元、52 项 Chromium 以及版本、类型、生产构建门禁。仅补充截图取景断言后再次运行了严格类型检查和周回顾两条浏览器动线。<a href="验收/verify.log">全量日志</a> · <a href="验收/iteration-003-mobile.log">取景复测</a>。</p>
+<p>Linux .deb 解包实测 16 项 Tauri 检查，包含从本周完成数找到原始待办。独立 WebKitGTK 生产回归 9 项。<a href="验收/native-desktop/result.json">Tauri 结果与二进制指纹</a> · <a href="验收/native-webkit/result.json">WebKit 结果与前端指纹</a>。窄屏截图来自浏览器视口；其余原生平台待实机验证。</p></main></html>
