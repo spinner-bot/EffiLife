@@ -54,6 +54,38 @@ describe.each([false, true])('pre-import recovery (memory = %s)', memory => {
   })
 })
 
+it('opens a database from before this feature without inventing a pre-import copy', async () => {
+  const { service, repository, factory, add } = fixture()
+  await add('Old database')
+  await add('Last edit')
+  repository.close()
+  const reopened = new IndexedDBRepository(fresh(), 'checkpoint', factory)
+  const app = new WorkspaceService(reopened)
+  expect(await reopened.hasImportCheckpoint()).toBe(false)
+  expect(await reopened.readImportCheckpoint()).toBeNull()
+  expect((await app.restoreBackup()).todos.map(t => t.title)).toEqual(['Old database'])
+  expect(await reopened.hasImportCheckpoint()).toBe(false)
+  await app.replace(fresh())
+  expect((await reopened.readImportCheckpoint())?.workspace.todos.map(t => t.title)).toEqual(['Old database'])
+  reopened.close()
+  service.dispose()
+})
+
+it('captures the actual predecessor of serialised concurrent imports from separate connections', async () => {
+  const { service, repository, factory, add } = fixture()
+  await add('Original')
+  const otherRepo = new IndexedDBRepository(fresh(), 'checkpoint', factory)
+  const other = new WorkspaceService(otherRepo)
+  const one = fresh(), two = fresh()
+  one.preferences.weekStartsOn = 4; two.preferences.weekStartsOn = 6
+  const result = await Promise.all([service.replace(one), other.replace(two)])
+  const [first, last] = result.sort((a,b) => a.revision - b.revision)
+  expect(await other.read()).toEqual(last)
+  expect((await repository.readImportCheckpoint())?.workspace).toEqual(first)
+  other.dispose()
+  service.dispose()
+})
+
 it('aborts all snapshot writes if an import cannot finish committing', async () => {
   const { service, repository, add } = fixture()
   await add('First')
