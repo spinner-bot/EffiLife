@@ -49,8 +49,8 @@ export function recordClock(value: string, timeZone: string): string {
 export function calendarDate(date: string, options: Intl.DateTimeFormatOptions = {}): string {
   return new Intl.DateTimeFormat(currentLocale.value, { month: 'long', day: 'numeric', timeZone: 'UTC', ...options }).format(new Date(date + 'T12:00:00Z'))
 }
-export function clock(value: string, timeZone: string): string {
-  return new Intl.DateTimeFormat(currentLocale.value, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(new Date(value))
+export function clock(value: string, timeZone: string, timeZoneName?: 'shortOffset'): string {
+  return new Intl.DateTimeFormat(currentLocale.value, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone, timeZoneName }).format(new Date(value))
 }
 export function categoryName(category: { name: string; labelKey?: string }): string { return category.name || t(category.labelKey || '') }
 export function errorMessage(error: unknown): string {

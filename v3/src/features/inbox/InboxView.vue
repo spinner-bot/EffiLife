@@ -24,7 +24,7 @@ function reminderKey({ todoId, deadline, stage, version }: InboxMessage) {
 }
 function localTime(value: string) {
   const zone = current.value.preferences.timeZone
-  return calendarDate(dateKey(value, zone), { year: 'numeric' }) + ' · ' + clock(value, zone)
+  return calendarDate(dateKey(value, zone), { year: 'numeric' }) + ' · ' + clock(value, zone, 'shortOffset')
 }
 async function setReminder(message: InboxMessage, minutes?: number) {
   const reminder = reminderKey(message)
@@ -73,15 +73,17 @@ async function open(message: InboxMessage) {
     </header>
     <div v-for="message in rows" :key="message.todoId" class="inbox-item">
       <button type="button" class="list-row inbox-row" @click="open(message)">
-      <span class="row-mark"><Icon :name="message.stage === 'overdue' ? 'flag' : 'calendar'" :size="18" /></span>
-      <span class="grow"><span class="row-title"><CategoryBadge :category-id="message.categoryId" /> <span>{{ message.title }}</span></span>
-        <span class="row-detail"><strong>{{ t('inbox.' + message.stage) }}</strong>
-          <span>{{ localTime(message.deadline) }}</span>
+        <span class="row-mark"><Icon :name="message.stage === 'overdue' ? 'flag' : 'calendar'" :size="18" /></span>
+        <span class="grow"><span class="row-title"><CategoryBadge :category-id="message.categoryId" /> <span>{{ message.title }}</span></span>
+          <span class="row-detail"><strong>{{ t('inbox.' + message.stage) }}</strong>
+            <time :datetime="message.deadline">{{ localTime(message.deadline) }}</time>
+          </span>
+          <span v-if="message.snoozedUntil" class="row-detail wake-time"><Icon name="timer" :size="14" />
+            <time :datetime="message.snoozedUntil">{{ t('inbox.snoozedUntil', { when: localTime(message.snoozedUntil) }) }}</time>
+          </span>
         </span>
-        <span v-if="message.snoozedUntil" class="row-detail wake-time"><Icon name="timer" :size="14" />{{ t('inbox.snoozedUntil', { when: localTime(message.snoozedUntil) }) }}</span>
-      </span>
-      <span v-if="!message.read" class="unread-dot"><span class="sr-only">{{ t('inbox.new') }}</span></span>
-      <Icon name="next" :size="16" />
+        <span v-if="!message.read" class="unread-dot"><span class="sr-only">{{ t('inbox.new') }}</span></span>
+        <Icon name="next" :size="16" />
       </button>
       <ActionMenu :items="reminderMenu(message)"><template #trigger>
         <UiButton variant="ghost" class="snooze-button" :aria-label="t('inbox.snooze') + ' · ' + message.title"><Icon name="timer" :size="16" />{{ t('inbox.snooze') }}</UiButton>
