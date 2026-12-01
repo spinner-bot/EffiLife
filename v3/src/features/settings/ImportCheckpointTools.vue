@@ -99,7 +99,7 @@ async function download() {
       <p v-if="!review.current" class="notice">{{ t('settings.checkpointUnreadable') }}</p>
       <div v-if="examples.length" class="small"><strong>{{ t('settings.checkpointSample') }}</strong><ul class="checkpoint-examples"><li v-for="name in examples" :key="name">{{ name }}</li></ul></div>
       <p v-if="stale || error" role="alert" class="form-error">{{ stale ? t('storage.checkpointChanged') : error }}</p>
-      <div class="dialog-footer"><UiButton :disabled="busy" @click="review = undefined">{{ t('common.cancel') }}</UiButton>
+      <div class="dialog-footer checkpoint-actions"><UiButton :disabled="busy" @click="review = undefined">{{ t('common.cancel') }}</UiButton>
         <UiButton :disabled="busy" @click="download">{{ t('settings.checkpointExport') }}</UiButton>
         <UiButton v-if="stale" variant="primary" :disabled="busy" @click="inspect">{{ t('settings.checkpointRefresh') }}</UiButton>
         <UiButton v-else variant="primary" :disabled="busy" @click="restore">{{ t('settings.checkpointRestore') }}</UiButton></div>
@@ -112,4 +112,12 @@ async function download() {
 .checkpoint-counts th:first-child { text-align: start; }
 .checkpoint-counts tbody th { font-weight: 450; }
 .checkpoint-examples { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; padding-inline-start: 1.2rem; overflow-wrap: anywhere; }
+.checkpoint-actions { flex-wrap: wrap; padding-top: .75rem; }
+@media (max-width: 480px) {
+  .checkpoint-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .checkpoint-actions > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 370px) {
+  .checkpoint-actions { grid-template-columns: 1fr; }
+}
 </style>

@@ -84,6 +84,32 @@ test('requires a fresh comparison when another window edits or replaces the work
   await other.close()
 })
 
+test('keeps the English comparison and actions readable at narrow phone widths', async ({ page }, info) => {
+  await restoreForTest(page, original())
+  const other = emptyWorkspace('3.2.6', at, 'America/New_York')
+  other.preferences.locale = 'en-US'
+  await restoreForTest(page, other)
+  await page.getByRole('button', { name: 'Workspace before import', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 710 })
+    const action = dialog.getByRole('button', { name: 'Export this copy', exact: true })
+    await action.scrollIntoViewIfNeeded()
+    const fits = await dialog.evaluate(el => {
+      const actions = Array.from(el.querySelectorAll('.dialog-footer button'))
+      return el.scrollWidth <= el.clientWidth + 1 && actions.every(node => {
+        const text = document.createRange()
+        text.selectNodeContents(node)
+        return text.getClientRects().length === 1 && node.scrollWidth <= node.clientWidth + 1
+      })
+    })
+    expect(fits).toBe(true)
+  }
+  await dialog.screenshot({ path: info.outputPath('english-phone.png') })
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByRole('button', { name: 'Workspace before import', exact: true })).toBeFocused()
+})
+
 test('can inspect and restore a local pre-import copy from the startup recovery screen', async ({ page }) => {
   await page.goto('/#/more/settings')
   await expect(page.getByRole('button', { name: '导出存档' })).toBeVisible()
