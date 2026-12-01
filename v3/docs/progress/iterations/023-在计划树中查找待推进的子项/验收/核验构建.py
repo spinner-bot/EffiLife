@@ -41,11 +41,12 @@ with subprocess.Popen(["dpkg-deb", "--fsys-tarfile", str(deb)], stdout=subproces
     with tarfile.open(fileobj=proc.stdout, mode="r|") as archive:
         hashes = []
         for member in archive:
-            if member.name == "./usr/bin/effilife-desktop" and member.isfile():
+            if member.name.removeprefix("./") == "usr/bin/effilife-desktop" and member.isfile():
                 with archive.extractfile(member) as stream:
                     hashes.append(stream_digest(stream))
     assert proc.wait() == 0
-assert hashes == [native["applicationSha256"]] == [sha256(ROOT / native["application"])]
+assert len(hashes) == 1, "expected one desktop binary in the Debian package"
+assert hashes[0] == native["applicationSha256"] == sha256(ROOT / native["application"])
 dist = ROOT / "dist"
 assert frontend_fingerprint(dist) == webkit["frontendTreeSha256"]
 full = manifest(dist)
