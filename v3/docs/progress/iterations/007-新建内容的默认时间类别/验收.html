@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>007 · 默认时间类别验收</title><main><h1>新建内容的默认时间类别 · v3.7.0</h1>
+<p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题设计</a></p>
+<p>旧存档只有“家庭”和“练习”两个类别，快速添加“取资料”先沿用“家庭”。在类别管理切换为“练习”并刷新，新待办、完整表单、独立时间记录及新计划均选中“练习”。“取资料”保留“家庭”。用户在没有类别的工作区添加第一条待办，可以先取消类别创建，继续用原来的标题完成录入。</p>
+<p>命令和存档回归覆盖内置“生活”、旧计划继承、已有待办与显式类别优先、偏好导出导入、无效引用拒绝。<a href="首次复现/默认类别探针.jsonl">变更前的命令结果</a> · <a href="首次复现/browser.log">旧版本两条浏览器失败</a> · <a href="验收/专项领域.log">领域回归</a> · <a href="验收/默认类别.png">390 像素类别管理</a>。</p>
+<p>首次全量浏览器运行在空计划列表同时找到标题栏与空状态的两个“新建计划”按钮。将测试定位到标题栏后，两条专项动线和完整回归通过。<a href="首次全量回归/verify.log">首次全量输出</a> · <a href="验收/专项浏览器.log">专项输出</a>。</p>
+<p>135 项单元、60 项 Chromium、版本、类型与生产构建均通过。Linux amd64 .deb 解包后 20 项 Tauri 验证通过，其中实际设置默认类别后通过快捷待办核对标签。独立 WebKitGTK 生产检查 9 项。<a href="验收/verify.log">全量回归</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a>。</p></main></html>
