@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { current, dispatch } from '../../application/runtime'
-import { todoAgenda } from '../../domain/todo-agenda'
+import { todoAgenda, type DueTodo } from '../../domain/todo-agenda'
 import { dateKey } from '../../domain/time'
 import { calendarDate, clock, errorMessage, recordClock, t } from '../../i18n'
 import EmptyState from '../../ui/EmptyState.vue'
@@ -42,7 +42,7 @@ watch(agenda, async () => {
   }
 }, { flush: 'pre' })
 
-async function complete(todo: ReturnType<typeof todoAgenda>['overdue'][number]) {
+async function complete(todo: DueTodo) {
   if (saving.value.has(todo.id)) return
   const rows = [...agenda.value.overdue, ...agenda.value.later]
   const index = rows.findIndex(row => row.id === todo.id)
@@ -58,7 +58,8 @@ async function complete(todo: ReturnType<typeof todoAgenda>['overdue'][number]) 
   await nextTick()
   if (hadFocus && list.value && document.activeElement === document.body) {
     const next = document.getElementById('due-check-' + todo.id) || (neighbor && document.getElementById('due-check-' + neighbor.id))
-    ;(next || list.value).focus()
+    const target = next || list.value
+    target.focus()
   }
 }
 </script>

@@ -2,7 +2,7 @@ import type { Todo, Workspace } from './models'
 import { dateKey, dayBounds } from './time'
 import { activeTodo } from './todos'
 
-type DueTodo = Todo & { deadline: string }
+export type DueTodo = Todo & { deadline: string }
 
 export function todoAgenda(workspace: Workspace, now: number) {
   const zone = workspace.preferences.timeZone

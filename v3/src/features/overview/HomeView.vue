@@ -34,7 +34,7 @@ async function completeTodo(id: string) {
   <div class="stats-grid">
     <section class="panel stat"><div><p class="stat-label">{{ t('stats.recorded') }}</p><strong class="stat-value">{{ duration(summary.total) }}</strong></div><span class="stat-icon"><Icon name="time" /></span></section>
     <section class="panel stat"><div><p class="stat-label">{{ t('stats.activePlans') }}</p><strong class="stat-value">{{ plans.length }}</strong></div><span class="stat-icon"><Icon name="plans" /></span></section>
-    <section class="panel stat"><div><p class="stat-label">{{ t('stats.pendingTodos') }}</p><strong class="stat-value">{{ todos.length }}</strong></div><span class="stat-icon"><Icon name="todos" /></span></section>
+    <section class="panel stat"><div><p class="stat-label">{{ t('stats.pendingTodos') }}</p><strong class="stat-value">{{ todos.length }}</strong><RouterLink :to="{ name: 'todo-agenda', query: { entry: 'home' } }" class="text-link small">{{ t('todos.dueAgenda') }}<Icon name="next" :size="14" /></RouterLink></div><span class="stat-icon"><Icon name="todos" /></span></section>
   </div>
   <div class="dashboard-grid">
     <div class="dashboard-left">
