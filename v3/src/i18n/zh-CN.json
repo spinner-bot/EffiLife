@@ -83,6 +83,7 @@
   "common.all": "全部",
   "common.search": "搜索",
   "common.minutes": "{value} 分钟",
+  "common.lessThanMinute": "不足 1 分钟",
   "common.seconds": "{value} 秒",
   "common.hours": "{value} 小时",
   "common.today": "今天",

@@ -58,6 +58,8 @@ test('confirming an exact observation preserves the 22.375 seconds and records i
   await page.goto('/#/time/records/' + saved.records[1]!.id)
   await expect(page.locator('.detail-grid')).toContainText('22.375 秒')
   await page.screenshot({ path: info.outputPath('confirmed-exact-reference.png') })
+  await page.goto('/#/history')
+  await expect(page.locator('.activity-row').filter({ hasText: '接续事项' })).toContainText('不足 1 分钟')
 })
 
 test('editing the selected estimate into a half-minute interval saves actual time', async ({ page }) => {

@@ -22,6 +22,7 @@ export function t(key: string, values: Record<string, string | number> = {}): st
   return message.replace(/\{(\w+)\}/g, (match, name: string) => String(values[name] ?? match))
 }
 export function duration(minutes: number): string {
+  if (minutes > 0 && minutes < 1) return t('common.lessThanMinute')
   const rounded = Math.round(minutes)
   if (rounded < 60) return t('common.minutes', { value: rounded })
   const hours = Math.floor(rounded / 60)
