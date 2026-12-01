@@ -4,7 +4,7 @@ import type { TimeRecord } from '../../domain/models'
 import { current, dispatch } from '../../application/runtime'
 import { dateTimeInput, editedRecordInstant } from '../../ui/datetime'
 import { minutesBetween } from '../../domain/time'
-import { t, duration, errorMessage } from '../../i18n'
+import { t, exactDuration, recordClock, errorMessage } from '../../i18n'
 import { confirmAction } from '../../ui/state'
 import CategorySelect from '../categories/CategorySelect.vue'
 import UiDialog from '../../ui/UiDialog.vue'
@@ -19,8 +19,8 @@ function readInterval(record: TimeRecord) {
   const endAt = editedRecordInstant(form.endAt, record.endAt, editZone.value)
   return { startAt, endAt, expectedMinutes: minutesBetween(startAt, endAt) }
 }
-const minutes = computed(() => {
-  try { return props.record && readInterval(props.record).expectedMinutes }
+const interval = computed(() => {
+  try { return props.record && readInterval(props.record) }
   catch { return undefined }
 })
 const busy = ref(false)
@@ -56,7 +56,7 @@ async function save() {
       <label class="field"><span>{{ t('form.content') }}</span><textarea v-model="form.note" class="textarea" /></label>
       <label class="field"><span>{{ t('form.category') }}</span><CategorySelect v-model="form.categoryId" required /></label>
       <div class="form-grid"><label class="field"><span>{{ t('form.start') }}</span><input v-model="form.startAt" type="datetime-local" class="input" required /></label><label class="field"><span>{{ t('form.end') }}</span><input v-model="form.endAt" type="datetime-local" class="input" required /></label></div>
-      <p class="small muted" aria-live="polite">{{ t('form.duration') }} · {{ minutes === undefined ? '—' : duration(minutes) }}</p>
+      <p class="small muted" aria-live="polite">{{ t('form.duration') }} · {{ interval ? exactDuration(interval.expectedMinutes) : '—' }}<br v-if="interval"><span v-if="interval">{{ recordClock(interval.startAt, editZone) }} – {{ recordClock(interval.endAt, editZone) }}</span></p>
       <p v-if="error" role="alert" class="form-error">{{ error }}</p><div class="dialog-footer"><UiButton :disabled="busy" @click="close">{{ t('common.cancel') }}</UiButton><UiButton type="submit" variant="primary" :disabled="busy">{{ t('common.save') }}</UiButton></div>
     </form>
   </UiDialog>
