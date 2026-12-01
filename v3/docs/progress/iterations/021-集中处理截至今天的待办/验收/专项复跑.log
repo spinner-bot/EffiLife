@@ -1,0 +1,29 @@
+
+> effilife@3.19.0 test:browser
+> playwright test --config .cache/iteration-021-playwright.config.ts todo-agenda.spec.ts inbox-snooze.spec.ts --repeat-each=2 --workers=2
+
+[WebServer] (node:2123113) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 2 workers
+
+(node:2123534) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2123531) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline (3.6s)
+  ✓   3 tests/browser/todo-agenda.spec.ts:13:1 › triages overdue and later work from home, restores the same row, and completes a recurring occurrence once (2.3s)
+  ✓   1 tests/browser/inbox-snooze.spec.ts:37:1 › two windows can reschedule or restore a reminder across a repeated local hour (6.8s)
+  ✓   4 tests/browser/todo-agenda.spec.ts:66:1 › keeps the two local 01:30 deadlines distinct and removes externally archived work in an open queue (1.9s)
+(node:2124948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 tests/browser/todo-agenda.spec.ts:92:1 › reclassifies at the exact deadline and includes tomorrow at local midnight while the page stays open (1.6s)
+(node:2125044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline (3.7s)
+  ✓   8 tests/browser/todo-agenda.spec.ts:13:1 › triages overdue and later work from home, restores the same row, and completes a recurring occurrence once (2.3s)
+  ✓   7 tests/browser/inbox-snooze.spec.ts:37:1 › two windows can reschedule or restore a reminder across a repeated local hour (6.8s)
+  ✓   9 tests/browser/todo-agenda.spec.ts:66:1 › keeps the two local 01:30 deadlines distinct and removes externally archived work in an open queue (1.8s)
+  ✓  10 tests/browser/todo-agenda.spec.ts:92:1 › reclassifies at the exact deadline and includes tomorrow at local midnight while the page stays open (1.5s)
+
+  10 passed (19.3s)

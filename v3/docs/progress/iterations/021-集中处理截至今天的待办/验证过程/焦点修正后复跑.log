@@ -1,0 +1,32 @@
+
+> effilife@3.19.0 test:browser
+> playwright test todo-agenda.spec.ts --repeat-each=3 --workers=2 --output=.cache/iteration-021-fixed
+
+[WebServer] (node:2118490) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 2 workers
+
+(node:2118671) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2118672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/todo-agenda.spec.ts:61:1 › keeps the two local 01:30 deadlines distinct and removes externally archived work in an open queue (1.7s)
+  ✓  1 tests/browser/todo-agenda.spec.ts:13:1 › triages overdue and later work from home, restores the same row, and completes a recurring occurrence once (2.3s)
+(node:2119186) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/browser/todo-agenda.spec.ts:87:1 › reclassifies at the exact deadline and includes tomorrow at local midnight while the page stays open (1.4s)
+(node:2119359) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 tests/browser/todo-agenda.spec.ts:13:1 › triages overdue and later work from home, restores the same row, and completes a recurring occurrence once (2.1s)
+  ✓  5 tests/browser/todo-agenda.spec.ts:61:1 › keeps the two local 01:30 deadlines distinct and removes externally archived work in an open queue (1.8s)
+(node:2119719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  6 tests/browser/todo-agenda.spec.ts:87:1 › reclassifies at the exact deadline and includes tomorrow at local midnight while the page stays open (1.6s)
+(node:2120101) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  7 tests/browser/todo-agenda.spec.ts:13:1 › triages overdue and later work from home, restores the same row, and completes a recurring occurrence once (2.4s)
+  ✓  8 tests/browser/todo-agenda.spec.ts:61:1 › keeps the two local 01:30 deadlines distinct and removes externally archived work in an open queue (2.0s)
+  ✓  9 tests/browser/todo-agenda.spec.ts:87:1 › reclassifies at the exact deadline and includes tomorrow at local midnight while the page stays open (1.6s)
+
+  9 passed (12.0s)
