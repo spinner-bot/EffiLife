@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>021 · 截至今天的待办验收</title><main>
+<h1>集中处理截至今天的待办 · v3.19.0</h1><p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题与基线</a> · <a href="使用说明.html">使用说明</a></p>
+<p>同一份上海工作区在 12 月 2 日上午 9 点复测。原列表给校样显示“12月2日”，昨天该归还的图书排在无截止时间的书单后。新版从总览或待办页展开，只列两项：12 月 1 日 18:00 的“还图书”和 12 月 2 日 17:30 的“发校样”。明天零点交钥匙和无期限的书单继续留在常规待办列表。关闭校样预警或稍后提醒归还图书，都能如实看到原截止事项。<a href="基线/出门前的待办.jsonl">旧版读数</a> · <a href="验证过程/出门前的待办.jsonl">新版读数</a> · <a href="验证过程/上午清单.png">手机宽度的清单</a>。</p>
+<p>从原待办重载并返回，键盘焦点仍在刚才的名称上。在清单勾选校样后，焦点移到下一项，次日只有一条新校样，已完成这次仍可回查截止时刻。外部窗口归档当前查看的事项时，清单重新获得焦点。专项验证中曾复现两种更新的焦点处理相互影响，已修复。<a href="验证过程/键盘焦点/混合更新.log">失败输出</a> · <a href="验证过程/键盘焦点/trace.zip">失败回放</a> · <a href="验证过程/焦点修正后复跑.log">三轮复跑</a>。</p>
+<p>纽约秋季的两个 01:30 分别显示 GMT-4 和 GMT-5；春季短日也按当地零点换日。页面保持打开到截止的一瞬，事项从“今天稍后到期”进入“已到期”。360、390、768、1440 像素宽度均可从总览进入、核对空清单再返回。<a href="验收/专项复跑.log">清单和收件箱专项</a> · <a href="验收/总览直达.jsonl">四种宽度</a> · <a href="验收/总览入口.png">总览入口</a> · <a href="验收/native-desktop/due-today.png">安装包实测</a>。</p>
+<h2>发布验收</h2><p>158 项单元测试、108 项 Chromium 测试、34 项 Linux Tauri 检查和 9 项独立 WebKitGTK 检查通过。已核对安装包中的可执行文件和生产前端指纹。原生实测范围为 Linux amd64，Windows、macOS 和移动端尚未实机验证。<a href="验收/最终单元.log">单元</a> · <a href="验收/最终浏览器.log">Chromium</a> · <a href="验收/生产构建.log">前端构建</a> · <a href="验收/iteration-021-native-build.log">打包</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p></main></html>
