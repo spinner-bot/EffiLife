@@ -319,6 +319,8 @@ def main():
         driver.click(driver.wait(lambda: driver.element("#report-plan-native-proof"), "plan with untimed progress in weekly review"))
         original_note = driver.wait(lambda: driver.element("#plan-evidence-log-untimed-intro"), "period log evidence")
         assert "未计时" in driver.script("return arguments[0].textContent", original_note)
+        driver.script("arguments[0].scrollIntoView({block:'center'})", original_note)
+        driver.wait(lambda: driver.script("return !document.querySelector('.toast') && arguments[0].getBoundingClientRect().bottom <= innerHeight", original_note), "original plan note visible before capture")
         snapshot("period-plan-review.png")
         driver.click(original_note)
         driver.wait(lambda: driver.script("return document.activeElement?.dataset.logId === 'untimed-intro'"), "open the original untimed log")
