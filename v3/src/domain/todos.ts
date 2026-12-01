@@ -1,4 +1,4 @@
-import type { Todo, Workspace } from './models'
+import type { TimeRecord, Todo, Workspace } from './models'
 import { priorityScore } from './priority'
 import { unionMinutes } from './time'
 
@@ -23,9 +23,23 @@ export function todoTimeRecords(workspace: Workspace, todo: Todo) {
   return workspace.records.filter(record => ids.has(record.id))
 }
 
+function interval(record: TimeRecord): [number, number] {
+  return [Date.parse(record.startAt), Date.parse(record.endAt)]
+}
+
 export function todoMinutes(workspace: Workspace, todo: Todo): number {
-  const records = todoTimeRecords(workspace, todo)
-  return unionMinutes(records.map(record => [Date.parse(record.startAt), Date.parse(record.endAt)]))
+  return unionMinutes(todoTimeRecords(workspace, todo).map(interval))
+}
+
+export function todoTimeReview(workspace: Workspace, todo: Todo) {
+  const records = todoTimeRecords(workspace, todo).sort((a, b) =>
+    Date.parse(b.startAt) - Date.parse(a.startAt) || a.id.localeCompare(b.id))
+  const intervals = records.map(interval)
+  const minutes = unionMinutes(intervals)
+  const totalMs = intervals.reduce((sum, [start, end]) => sum + end - start, 0)
+  const overlap = (totalMs - Math.round(minutes * 60_000)) / 60_000
+  const reference = unionMinutes(records.filter(record => record.timing === 'confirmed-reference').map(interval))
+  return { records, minutes, overlap, reference }
 }
 export function matchesTodo(todo: Todo, search: string, categoryId = '', tag = ''): boolean {
   if (categoryId && todo.categoryId !== categoryId || tag && !todo.tags.includes(tag)) return false
