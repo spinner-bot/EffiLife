@@ -1,3 +1,4 @@
+import { newItemCategory } from './category-default'
 import type { CommandContext, OperationResult, Workspace } from './models'
 import type { WorkspaceCommand } from './commands'
 import { findPlan, findNode, descendants } from './plans'
@@ -5,7 +6,7 @@ import { requireCondition, requireTitle } from './errors'
 
 export function applyPlanCommand(workspace: Workspace, command: WorkspaceCommand, context: CommandContext): OperationResult | undefined {
   if (command.type === 'createPlan') {
-    const categoryId = command.categoryId || workspace.categories.find(category => category.id === 'life')?.id || workspace.categories[0]?.id
+    const categoryId = command.categoryId || newItemCategory(workspace)
     requireCondition(categoryId && workspace.categories.some(category => category.id === categoryId), 'validation.categoryMissing')
     const id = context.id()
     workspace.plans.push({ id, title: requireTitle(command.title), description: command.description?.trim() || '', createdAt: context.now, updatedAt: context.now, categoryId, nodes: [], logs: [] })
