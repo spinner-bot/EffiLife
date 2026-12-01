@@ -57,6 +57,7 @@ test('picks a same-name action by category on a phone and preserves the in-progr
   await expect(dialog.getByLabel('结束时间')).toHaveValue('2026-04-09T13:52')
   await expect(dialog.getByRole('spinbutton')).toHaveValue('14')
   expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
+  expect(await choice.locator('.category-badge').evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
   await expect(page.locator('.toast')).toHaveCount(0)
   await dialog.locator('.recent-actions').screenshot({ path: info.outputPath('recent-actions-phone.png') })
   await dialog.getByRole('button', { name: '保存' }).click()
