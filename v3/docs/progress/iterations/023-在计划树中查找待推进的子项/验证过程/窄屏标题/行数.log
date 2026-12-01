@@ -1,0 +1,46 @@
+
+> effilife@3.21.0 test:browser
+> playwright test --config .cache/iteration-023-playwright.config.ts plan-task-search.spec.ts -g composed search --output=.cache/iteration-023-header
+
+[WebServer] (node:2197399) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2197604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/plan-task-search.spec.ts:65:1 › waits for composed search text and keeps long paths readable at phone width (1.5s)
+
+
+  1) tests/browser/plan-task-search.spec.ts:65:1 › waits for composed search text and keeps long paths readable at phone width
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+       97 |     return range.getClientRects().length
+       98 |   })
+    >  99 |   expect(titleHeight).toBe(1)
+          |                       ^
+      100 |   await page.locator('.toast').waitFor({ state: 'hidden' })
+      101 |   await panel.screenshot({ path: info.outputPath('phone-search.png') })
+      102 | })
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/plan-task-search.spec.ts:99:23
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-023-header/plan-task-search-waits-for-a4d9c-ths-readable-at-phone-width/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-023-header/plan-task-search-waits-for-a4d9c-ths-readable-at-phone-width/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-023-header/plan-task-search-waits-for-a4d9c-ths-readable-at-phone-width/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-023-header/plan-task-search-waits-for-a4d9c-ths-readable-at-phone-width/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/plan-task-search.spec.ts:65:1 › waits for composed search text and keeps long paths readable at phone width
