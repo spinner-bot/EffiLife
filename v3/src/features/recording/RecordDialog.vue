@@ -5,6 +5,7 @@ import { DomainError } from '../../domain/errors'
 import { effectivePlanCategory } from '../../domain/plans'
 import { referenceFor, minutesBetween } from '../../domain/time'
 import { activeTodo } from '../../domain/todos'
+import { newItemCategory } from '../../domain/category-default'
 import { dateTimeInput, defaultRecordEnd, parseDateTimeInput } from '../../ui/datetime'
 import { recording, confirmAction, notify } from '../../ui/state'
 import { t, errorMessage } from '../../i18n'
@@ -15,7 +16,7 @@ import Icon from '../../ui/Icon.vue'
 
 function standaloneCategory() {
   const categories = current.value.categories
-  return categories.find(item => item.id === recording.categoryId)?.id || categories.find(item => item.id === 'life')?.id || categories[0]?.id || ''
+  return categories.find(item => item.id === recording.categoryId)?.id || newItemCategory(current.value)
 }
 const blank = (date?: string) => ({
   title: '', content: '', target: '', planId: '', taskId: '', todoId: '', categoryId: standaloneCategory(),

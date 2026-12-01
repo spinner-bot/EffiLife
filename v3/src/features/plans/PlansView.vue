@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { current, dispatch } from '../../application/runtime'
+import { newItemCategory } from '../../domain/category-default'
 import { planProgress } from '../../domain/plans'
 import { planMinutes } from '../../domain/selectors'
 import { t, duration } from '../../i18n'
@@ -13,10 +14,10 @@ import TextEditorDialog from '../../ui/TextEditorDialog.vue'
 
 import CategorySelect from '../categories/CategorySelect.vue'
 
-const categoryId = ref('life')
+const categoryId = ref('')
 const router = useRouter()
 const creating = ref(false)
-watch(creating, open => { if (open) categoryId.value = current.value.categories.find(item => item.id === 'life')?.id || current.value.categories[0]?.id || '' })
+watch(creating, open => { if (open) categoryId.value = newItemCategory(current.value) })
 const archived = ref(false)
 const search = ref('')
 const plans = computed(() => current.value.plans.filter(plan => Boolean(plan.archivedAt) === archived.value && plan.title.toLowerCase().includes(search.value.toLowerCase())))

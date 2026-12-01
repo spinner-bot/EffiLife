@@ -2,6 +2,7 @@
 import { reactive, ref, watch } from 'vue'
 import type { Todo, TodoRecurrence } from '../../domain/models'
 import { current, dispatch } from '../../application/runtime'
+import { newItemCategory } from '../../domain/category-default'
 import { dateTimeInput, parseDateTimeInput } from '../../ui/datetime'
 import { t, errorMessage } from '../../i18n'
 import { confirmAction } from '../../ui/state'
@@ -11,7 +12,7 @@ import UiButton from '../../ui/UiButton.vue'
 import Icon from '../../ui/Icon.vue'
 const props = defineProps<{ open: boolean; todo?: Todo }>()
 const emit = defineEmits<{ close: [] }>()
-const form = reactive({ title: '', description: '', categoryId: 'life', deadline: '', priorityRank: 5, urgent: false, important: false, estimatedMinutes: 0, tags: '', pinned: false, sortOrder: 0, deadlineWarningDays: 3, repeat: 'none' as 'none' | TodoRecurrence['frequency'], interval: 1, subtasks: [] as Array<{ id: string; title: string; completed: boolean }> })
+const form = reactive({ title: '', description: '', categoryId: '', deadline: '', priorityRank: 5, urgent: false, important: false, estimatedMinutes: 0, tags: '', pinned: false, sortOrder: 0, deadlineWarningDays: 3, repeat: 'none' as 'none' | TodoRecurrence['frequency'], interval: 1, subtasks: [] as Array<{ id: string; title: string; completed: boolean }> })
 const checklistTitle = ref('')
 const error = ref('')
 const busy = ref(false)
@@ -24,7 +25,7 @@ watch(() => props.open, value => {
   const todo = props.todo
   editZone = current.value.preferences.timeZone
   originalDeadline = todo?.deadline
-  Object.assign(form, { title: todo?.title || '', description: todo?.description || '', categoryId: todo?.categoryId || 'life', deadline: todo?.deadline ? dateTimeInput(todo.deadline, editZone) : '', priorityRank: todo?.priorityRank ?? 5, urgent: todo?.urgent || false, important: todo?.important || false, estimatedMinutes: todo?.estimatedMinutes || 0, tags: todo?.tags.join(', ') || '' })
+  Object.assign(form, { title: todo?.title || '', description: todo?.description || '', categoryId: todo?.categoryId || newItemCategory(current.value), deadline: todo?.deadline ? dateTimeInput(todo.deadline, editZone) : '', priorityRank: todo?.priorityRank ?? 5, urgent: todo?.urgent || false, important: todo?.important || false, estimatedMinutes: todo?.estimatedMinutes || 0, tags: todo?.tags.join(', ') || '' })
   Object.assign(form, { pinned: todo?.pinned || false, sortOrder: todo?.sortOrder || 0, deadlineWarningDays: todo?.deadlineWarningDays ?? 3, repeat: todo?.recurrence?.frequency || 'none', interval: todo?.recurrence?.interval || 1, subtasks: (todo?.subtasks || []).map(item => ({ id: item.id, title: item.title, completed: item.completed })) })
   checklistTitle.value = ''; operationId = crypto.randomUUID()
   initial = JSON.stringify(form); error.value = ''
