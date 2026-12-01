@@ -21,6 +21,7 @@ export const router = createRouter({
     { path: '/time', name: 'time', component: () => import('./features/time/TimeView.vue'), meta: { title: 'nav.time' } },
     { path: '/time/records/:id', name: 'record', component: () => import('./features/time/RecordDetailView.vue'), meta: { title: 'time.records' } },
     { path: '/todos', name: 'todos', component: () => import('./features/todos/TodosView.vue'), meta: { title: 'nav.todos' } },
+    { path: '/todos/:id/time', name: 'todo-time', component: () => import('./features/todos/TodoTimeView.vue'), meta: { title: 'todos.timeTitle' } },
     { path: '/more', component: () => import('./features/settings/MoreView.vue'), meta: { title: 'nav.more' } },
     { path: '/more/categories', component: () => import('./features/categories/CategoriesView.vue'), meta: { title: 'settings.categories' } },
     { path: '/more/time-plans', component: () => import('./features/time/TimePlansView.vue'), meta: { title: 'planning.manage' } },
@@ -34,6 +35,8 @@ export const router = createRouter({
     // Each activity list restores focus after its rows have mounted.
     if (to.name === 'history' && to.hash.startsWith('#history-')) return false
     if (to.name === 'time' && to.hash.startsWith('#daily-')) return false
+    if (to.name === 'todo-time' && to.hash.startsWith('#todo-time-')) return false
+    if (to.name === 'todos' && to.hash.startsWith('#todo-total-')) return false
     return saved || (to.path === from.path ? {} : { top: 0 })
   },
 })
