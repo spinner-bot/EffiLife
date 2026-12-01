@@ -108,22 +108,25 @@ it('recovers a corrupt primary without overwriting a valid pre-import copy', asy
   await add('Retain this')
   await service.replace(fresh())
   const old = await review(), saved = await repository.readImportCheckpoint()
-  async function corrupt() {
+  async function corrupt(value: unknown) {
     await new Promise<void>((resolve, reject) => {
       const open = factory.open('checkpoint')
       open.onsuccess = () => {
         const tx = open.result.transaction('snapshots', 'readwrite')
-        tx.objectStore('snapshots').put({ corrupt: true }, 'workspace')
+        tx.objectStore('snapshots').put(value, 'workspace')
         tx.oncomplete = () => { open.result.close(); resolve() }
         tx.onerror = () => reject(tx.error)
       }
     })
   }
-  await corrupt()
+  await corrupt({ corrupt: true })
   await expect(service.restoreBeforeImport(old)).rejects.toThrow('storage.checkpointChanged')
   await service.replace(fresh())
   expect(await repository.readImportCheckpoint()).toEqual(saved)
-  await corrupt()
+  await corrupt(null)
+  await expect(service.read()).rejects.toThrow('storage.unsupportedSchema')
+  await expect(add('Cannot write over damaged data')).rejects.toThrow('storage.unsupportedSchema')
+  expect(await repository.readImportCheckpoint()).toEqual(saved)
   const restored = await service.restoreBeforeImport({ id: old.id, currentRevision: null })
   expect(restored.todos.map(t => t.title)).toEqual(['Retain this'])
   expect(await repository.readImportCheckpoint()).toEqual(saved)
