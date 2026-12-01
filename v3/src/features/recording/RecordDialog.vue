@@ -3,7 +3,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { current, dispatch } from '../../application/runtime'
 import { DomainError } from '../../domain/errors'
 import { effectivePlanCategory } from '../../domain/plans'
-import { referenceFor, minutesBetween } from '../../domain/time'
+import { referenceFor, minutesBetween, zonedInstant } from '../../domain/time'
 import { activeTodo } from '../../domain/todos'
 import { newItemCategory } from '../../domain/category-default'
 import { dateTimeInput, defaultRecordEnd, parseDateTimeInput } from '../../ui/datetime'
@@ -18,9 +18,12 @@ function standaloneCategory() {
   const categories = current.value.categories
   return categories.find(item => item.id === recording.categoryId)?.id || newItemCategory(current.value)
 }
-const blank = (date?: string) => ({
+const zone = ref(current.value.preferences.timeZone)
+const exactStart = ref<string>()
+const exactEnd = ref<string>()
+const blank = (endAt = '') => ({
   title: '', content: '', target: '', planId: '', taskId: '', todoId: '', categoryId: standaloneCategory(),
-  startAt: '', endAt: defaultRecordEnd(new Date().toISOString(), current.value.preferences.timeZone, date),
+  startAt: '', endAt,
   withTime: true, complete: false, reference: false,
 })
 const form = reactive(blank())
@@ -34,20 +37,28 @@ const plan = computed(() => plans.value.find(item => item.id === form.planId))
 const todos = computed(() => current.value.todos.filter(todo => activeTodo(todo) || todo.id === recording.todoId))
 const todo = computed(() => todos.value.find(item => item.id === form.todoId))
 const tasks = computed(() => plan.value?.nodes.filter(node => node.kind === 'task' && !node.deletedAt) || [])
+function startInstant() { return parseDateTimeInput(form.startAt, zone.value, exactStart.value) }
+function endInstant() { return parseDateTimeInput(form.endAt, zone.value, exactEnd.value) }
 const reference = computed(() => {
-  try { return referenceFor(current.value, parseDateTimeInput(form.endAt, current.value.preferences.timeZone)) } catch { return undefined }
+  try { return referenceFor(current.value, endInstant()) } catch { return undefined }
 })
 const elapsed = computed(() => {
-  try { return minutesBetween(parseDateTimeInput(form.startAt, current.value.preferences.timeZone), parseDateTimeInput(form.endAt, current.value.preferences.timeZone)) } catch { return 0 }
+  try { return minutesBetween(startInstant(), endInstant()) } catch { return 0 }
 })
-watch([() => form.startAt, () => form.endAt], () => { durationInput.value = elapsed.value > 0 ? String(elapsed.value) : '' }, { flush: 'sync' })
+watch(elapsed, minutes => { durationInput.value = minutes > 0 ? String(Number(minutes.toFixed(6))) : '' }, { flush: 'sync' })
 watch(() => recording.sequence, () => {
-  Object.assign(form, blank(recording.date), { planId: recording.planId, taskId: recording.taskId, todoId: recording.todoId, target: recording.planId ? 'plan:' + recording.planId : recording.todoId ? 'todo:' + recording.todoId : '' })
+  const now = new Date().toISOString()
+  zone.value = current.value.preferences.timeZone
+  const endAt = defaultRecordEnd(now, zone.value, recording.date)
+  exactStart.value = undefined
+  exactEnd.value = zonedInstant(endAt, zone.value, now)
+  Object.assign(form, blank(endAt), { planId: recording.planId, taskId: recording.taskId, todoId: recording.todoId, target: recording.planId ? 'plan:' + recording.planId : recording.todoId ? 'todo:' + recording.todoId : '' })
   if (recording.planId) {
     const selected = plans.value.find(item => item.id === recording.planId)
     if (selected) form.categoryId = effectivePlanCategory(current.value, selected, recording.taskId || undefined)
   }
   if (recording.todoId) { const selected = current.value.todos.find(item => item.id === recording.todoId); if (selected) { form.categoryId = selected.categoryId; form.title = selected.title } }
+  durationInput.value = ''
   initial = JSON.stringify(form)
   operationId = crypto.randomUUID()
   error.value = ''
@@ -92,16 +103,16 @@ async function save() {
   error.value = ''
   saving.value = true
   try {
-    const timeZone = current.value.preferences.timeZone
+    const endAt = endInstant()
     if (form.withTime && (!durationInput.value || elapsed.value <= 0 || Math.abs(Number(durationInput.value) - elapsed.value) > 1e-6)) throw new DomainError('validation.durationMismatch')
     await dispatch({
       type: 'recordAction', title: form.title || undefined, content: form.content,
       planId: form.planId || undefined, taskId: form.taskId || undefined,
       todoId: form.todoId || undefined, completeTodo: Boolean(form.todoId && form.complete),
       categoryId: form.categoryId, completeTask: Boolean(form.taskId && form.complete),
-      occurredAt: parseDateTimeInput(form.endAt, timeZone),
-      startAt: form.withTime ? parseDateTimeInput(form.startAt, timeZone) : undefined,
-      endAt: form.withTime ? parseDateTimeInput(form.endAt, timeZone) : undefined,
+      occurredAt: endAt,
+      startAt: form.withTime ? startInstant() : undefined,
+      endAt: form.withTime ? endAt : undefined,
       expectedMinutes: form.withTime ? Number(durationInput.value) : undefined,
       timing: form.reference ? 'confirmed-reference' : 'actual',
     }, operationId)
