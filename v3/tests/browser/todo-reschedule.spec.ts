@@ -68,7 +68,7 @@ test('moves an overdue reminder to tomorrow without losing its seconds, history,
   await agenda.close()
 })
 
-for (const series of [false,true]) test('monthly rescheduling survives an archive transfer with future scope ' + series, async ({ page, browser }) => {
+for (const series of [false,true]) test('monthly rescheduling survives an archive transfer with future scope ' + series, async ({ page, browser }, info) => {
   const at = '2026-01-31T12:00:00Z', old = '2026-01-31T09:15:32.375Z'
   const { ws, todo } = fixture(at, old, 'UTC')
   todo.recurrence = { frequency: 'month', interval: 1, anchorDay: 31 }
@@ -80,7 +80,14 @@ for (const series of [false,true]) test('monthly rescheduling survives an archiv
   await form.getByLabel('新截止时间', { exact:true }).fill('2026-02-02T10:20:49.501')
   const future = form.getByRole('checkbox', { name: '后续也按新截止时间重复' })
   await expect(future).not.toBeChecked()
-  if (series) await future.check()
+  await expect(form.locator('.deadline-preview')).toContainText('2026年2月28日')
+  if (series) {
+    await future.check()
+    await expect(form.locator('.deadline-preview')).toContainText('2026年3月2日')
+    await expect(form.locator('.deadline-preview')).toContainText('10:20:49.501')
+    await page.locator('.toast').waitFor({ state: 'hidden' })
+    await form.screenshot({ path: info.outputPath('next-occurrence.png') })
+  }
   await form.getByRole('button', { name: '保存' }).click()
   await expect(page.locator('.due-agenda')).toBeFocused()
   const saved = await exportForTest(page)
@@ -97,6 +104,43 @@ for (const series of [false,true]) test('monthly rescheduling survives an archiv
     expect(after.todos[0]).toMatchObject({ deadline: '2026-02-02T10:20:49.501Z', status:'completed', recordIds:['walk'] })
     expect(after.todos[1]).toMatchObject({ previousOccurrenceId:todo.id, recordIds:[], deadline: series ? '2026-03-02T10:20:49.501Z' : '2026-02-28T09:15:32.375Z' })
   } finally { await receiving.close() }
+})
+
+test('keeps a newer deadline when an open full editor attempts to replace it, and guards the draft time zone', async ({ page, context }) => {
+  const { ws } = fixture()
+  await fixed(page)
+  await restoreForTest(page, ws)
+  await page.goto('/#/todos')
+  await page.locator('[data-todo-id]').getByRole('button', { name:'更多操作' }).click()
+  await page.getByRole('menuitem', { name:'编辑', exact:true }).click()
+  const editor = page.getByRole('dialog')
+  await editor.getByLabel(/截止时间/).fill('2026-12-04T09:00')
+  const other = await context.newPage()
+  await fixed(other)
+  await other.goto('/#/inbox')
+  const action = other.getByRole('button', { name:/调整截止时间/ })
+  const form = other.getByRole('dialog')
+  await action.click()
+  await form.getByRole('button', { name:'明天同一时间' }).click()
+  await form.getByRole('button', { name:'保存', exact:true }).click()
+  await expect(form).toBeHidden()
+  await editor.getByRole('button', { name:'保存', exact:true }).click()
+  await expect(editor.getByRole('alert')).toContainText('已更新')
+  await action.click()
+  await form.getByLabel('新截止时间', { exact:true }).fill('2026-12-05T09:00')
+  const settings = await context.newPage()
+  await settings.goto('/#/more/settings')
+  await settings.getByLabel('时区', { exact:true }).fill('Europe/Paris')
+  await settings.getByLabel('时区', { exact:true }).press('Tab')
+  await expect(form).toContainText('Asia/Shanghai')
+  await form.getByRole('button', { name:'保存', exact:true }).click()
+  await expect(form.getByRole('alert')).toContainText('工作区时区已更新')
+  await form.getByRole('button', { name:'取消', exact:true }).click()
+  const saved = await exportForTest(other)
+  expect(saved.preferences.timeZone).toBe('Europe/Paris')
+  expect(saved.todos[0]?.deadline).toBe('2026-12-03T02:12:48.375Z')
+  await settings.close()
+  await other.close()
 })
 
 test('selects an exact occurrence in English and rejects a skipped hour or an older schedule after another window saves', async ({ page, context }, info) => {
