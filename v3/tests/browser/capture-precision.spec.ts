@@ -59,3 +59,22 @@ test('confirming an exact observation preserves the 22.375 seconds and records i
   await expect(page.locator('.detail-grid')).toContainText('22.375 秒')
   await page.screenshot({ path: info.outputPath('confirmed-exact-reference.png') })
 })
+
+test('editing the selected estimate into a half-minute interval saves actual time', async ({ page }) => {
+  const now = '2026-12-02T08:01:00.000Z'
+  await page.clock.setFixedTime(new Date(now))
+  const workspace = emptyWorkspace('3.2.6', now, 'UTC')
+  workspace.records.push({ id: 'anchor', title: '开始整理', note: '', categoryId: 'life', source: 'archive', timing: 'actual',
+    startAt: '2026-12-02T07:45:00.000Z', endAt: '2026-12-02T08:00:37.625Z' })
+  await restoreForTest(page, workspace)
+  const form = await recorder(page)
+  await form.getByLabel('名称', { exact: true }).fill('核对结果')
+  await form.getByRole('button', { name: '将参考区间填入表单' }).click()
+  await expect(form).toContainText('22.375 秒')
+  await form.getByRole('spinbutton', { name: /用时/ }).fill('0.5')
+  await expect(form.getByRole('spinbutton', { name: /本次实际用时/ })).toHaveValue('0.5')
+  await expect(form).toContainText('30 秒')
+  await form.getByRole('button', { name: '保存', exact: true }).click()
+  await expect(form).not.toBeVisible()
+  expect((await exportForTest(page)).records[1]).toMatchObject({ startAt: '2026-12-02T08:00:30.000Z', endAt: now, timing: 'actual' })
+})
