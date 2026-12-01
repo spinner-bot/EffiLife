@@ -1,0 +1,12 @@
+
+> effilife@3.22.0 test
+> vitest run --run tests/unit/todo-reschedule.test.ts tests/unit/todos.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  05:30:03
+   Duration  455ms (transform 39%, import 31%, tests 28%, worker 1%)

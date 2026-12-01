@@ -30,4 +30,3 @@ DomainError: validation.invalidRecurrence
       Tests  1 failed | 4 passed (5)
    Start at  05:29:49
    Duration  448ms (transform 50%, tests 27%, import 22%, worker 1%)
-

@@ -1,0 +1,20 @@
+
+> effilife@3.22.0 test:browser
+> playwright test todo-reschedule.spec.ts --workers=2 --output=.cache/iteration-025-second
+
+[WebServer] (node:2268349) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 2 workers
+
+(node:2268570) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2268571) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/todo-reschedule.spec.ts:71:36 › monthly rescheduling survives an archive transfer with future scope false (3.8s)
+  ✓  2 tests/browser/todo-reschedule.spec.ts:18:1 › moves an overdue reminder to tomorrow without losing its seconds, history, or the open agenda in another window (7.5s)
+  ✓  3 tests/browser/todo-reschedule.spec.ts:71:36 › monthly rescheduling survives an archive transfer with future scope true (8.1s)
+  ✓  4 tests/browser/todo-reschedule.spec.ts:109:1 › keeps a newer deadline when an open full editor attempts to replace it, and guards the draft time zone (5.5s)
+  ✓  5 tests/browser/todo-reschedule.spec.ts:146:1 › selects an exact occurrence in English and rejects a skipped hour or an older schedule after another window saves (4.9s)
+
+  5 passed (18.6s)

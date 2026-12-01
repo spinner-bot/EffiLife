@@ -1,0 +1,89 @@
+
+> effilife@3.22.0 build
+> npm run check:version && node scripts/sync-frame.mjs --check && vue-tsc --noEmit && vite build
+
+
+> effilife@3.22.0 check:version
+> node scripts/version.mjs
+
+EffiLife v3.22.0: version and changelog are consistent
+Trusted frame CSP: sha256-mcgiMGAo3TxNACEY13ZqhkOO/7wxs1ikIXRA4sBZMsk=
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2982 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                            1.25 kB │ gzip:  0.54 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2                   10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2                    11.23 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2                     18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2                        18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2                 25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                        48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2                    85.06 kB
+dist/assets/noto-sans-sc-chinese-simplified-400-normal-Ba7eOkfT.woff2  1,142.55 kB
+dist/assets/noto-sans-sc-chinese-simplified-600-normal-CI4uXaOp.woff2  1,162.35 kB
+dist/assets/noto-sans-sc-chinese-simplified-400-normal-CN8EQoOj.woff   1,564.08 kB
+dist/assets/noto-sans-sc-chinese-simplified-600-normal-BZjJ-uhR.woff   1,578.28 kB
+dist/assets/TimePlanEditor-DG-VdNlK.css                                    0.04 kB │ gzip:  0.06 kB
+dist/assets/TodosView-kkqFtNhy.css                                         0.16 kB │ gzip:  0.14 kB
+dist/assets/useTodoDeadline-CITCNcDo.css                                   0.16 kB │ gzip:  0.12 kB
+dist/assets/MoreView-CQp8Ui1B.css                                          0.19 kB │ gzip:  0.15 kB
+dist/assets/TodoAgendaView-Bu9tYhQf.css                                    0.34 kB │ gzip:  0.20 kB
+dist/assets/CategoryIdentity-QkjQvylC.css                                  0.36 kB │ gzip:  0.24 kB
+dist/assets/CategoriesView-BP84pcjD.css                                    0.42 kB │ gzip:  0.21 kB
+dist/assets/PageHeader-DPfSnLTv.css                                        0.42 kB │ gzip:  0.25 kB
+dist/assets/RecordDetailView-DZ3vFhBr.css                                  0.49 kB │ gzip:  0.25 kB
+dist/assets/PlanTaskView-NMQXuYoL.css                                      0.56 kB │ gzip:  0.29 kB
+dist/assets/HistoryView-C8NzAtP9.css                                       0.57 kB │ gzip:  0.27 kB
+dist/assets/TodoTimeView-DbAvg9c6.css                                      0.64 kB │ gzip:  0.33 kB
+dist/assets/TimeRulesView-BdEJ152o.css                                     0.81 kB │ gzip:  0.42 kB
+dist/assets/WeeklyView-AF1joi61.css                                        0.87 kB │ gzip:  0.39 kB
+dist/assets/InboxView-2vUneMms.css                                         1.41 kB │ gzip:  0.52 kB
+dist/assets/CheckInsView-CUlUVVEU.css                                      1.53 kB │ gzip:  0.59 kB
+dist/assets/MonthlyView-dvSG8SFi.css                                       1.85 kB │ gzip:  0.71 kB
+dist/assets/vendor-B4hAft7f.css                                            2.47 kB │ gzip:  0.69 kB
+dist/assets/ReportCategories-Cf3NTRSh.css                                  2.59 kB │ gzip:  0.77 kB
+dist/assets/AppearanceView-2cPkiCg-.css                                    2.70 kB │ gzip:  0.89 kB
+dist/assets/PlanDetailView-1WIqDAss.css                                    3.15 kB │ gzip:  1.01 kB
+dist/assets/TimeView-BRyuTdzz.css                                          3.39 kB │ gzip:  0.96 kB
+dist/assets/index-DuY32bxs.css                                            24.05 kB │ gzip:  5.49 kB
+dist/assets/log-date-D-VL5Qmb.js                                           0.33 kB │ gzip:  0.24 kB
+dist/assets/CategoryIdentity-C63biLPQ.js                                   0.59 kB │ gzip:  0.40 kB
+dist/assets/task-route-BC2cGgdF.js                                         0.64 kB │ gzip:  0.39 kB
+dist/assets/report-route-DVozS1EX.js                                       0.74 kB │ gzip:  0.33 kB
+dist/assets/ActionMenu-CW7_dhGP.js                                         0.98 kB │ gzip:  0.57 kB
+dist/assets/rolldown-runtime-COiEfhsA.js                                   1.11 kB │ gzip:  0.62 kB
+dist/assets/MoreView-BdUBaepU.js                                           1.26 kB │ gzip:  0.66 kB
+dist/assets/TextEditorDialog-B8AaSFwx.js                                   2.12 kB │ gzip:  1.01 kB
+dist/assets/CategoriesView-DvZkrIXT.js                                     2.36 kB │ gzip:  1.15 kB
+dist/assets/EditRecordDialog-CXm7oyyM.js                                   3.21 kB │ gzip:  1.41 kB
+dist/assets/weekly-review-BYa2C8wU.js                                      3.41 kB │ gzip:  1.47 kB
+dist/assets/PlansView-DoIJoxns.js                                          3.68 kB │ gzip:  1.56 kB
+dist/assets/TimePlansView-NVbr5aIS.js                                      3.93 kB │ gzip:  1.64 kB
+dist/assets/TodoTimeView-DkcEJClp.js                                       4.09 kB │ gzip:  1.81 kB
+dist/assets/TodoAgendaView-BCz8Q5g0.js                                     4.39 kB │ gzip:  2.06 kB
+dist/assets/useTodoDeadline-D7CReqNE.js                                    4.51 kB │ gzip:  1.99 kB
+dist/assets/HistoryView-DU9zoOVS.js                                        4.58 kB │ gzip:  1.97 kB
+dist/assets/WeeklyView-CSUGsKgW.js                                         4.79 kB │ gzip:  1.94 kB
+dist/assets/RecordDetailView-BmoLRE1Q.js                                   5.01 kB │ gzip:  1.87 kB
+dist/assets/MonthlyView-HbZzmjZ2.js                                        5.61 kB │ gzip:  2.25 kB
+dist/assets/PlanTaskView-B6E7K2hc.js                                       5.78 kB │ gzip:  2.28 kB
+dist/assets/TimePlanEditor-DYKijT3t.js                                     7.26 kB │ gzip:  2.63 kB
+dist/assets/InboxView-BDDGmoWM.js                                          7.78 kB │ gzip:  3.13 kB
+dist/assets/AppearanceView-DMoKEhO2.js                                     8.38 kB │ gzip:  2.84 kB
+dist/assets/CheckInsView-CZzxF_7R.js                                       8.39 kB │ gzip:  3.25 kB
+dist/assets/ReportCategories-1-IJ-msm.js                                   8.61 kB │ gzip:  2.94 kB
+dist/assets/TimeRulesView-4gzYGEhJ.js                                      9.66 kB │ gzip:  3.68 kB
+dist/assets/SettingsView-Bg8qp_EK.js                                      10.77 kB │ gzip:  3.80 kB
+dist/assets/TimeView-B_6PIrG2.js                                          15.13 kB │ gzip:  5.44 kB
+dist/assets/TodosView-CkVi0CoS.js                                         17.45 kB │ gzip:  5.47 kB
+dist/assets/PlanDetailView-C1o5Ze2D.js                                    25.48 kB │ gzip:  8.11 kB
+dist/assets/vendor-DxI0on-E.js                                            47.65 kB │ gzip: 17.00 kB
+dist/assets/UiButton-Cabbfs-E.js                                          62.46 kB │ gzip: 18.34 kB
+dist/assets/PageHeader-DYynKm9y.js                                        74.21 kB │ gzip: 26.14 kB
+dist/assets/archive-CpWa2PVO.js                                           95.93 kB │ gzip: 28.48 kB
+dist/assets/accessible-controls-DzCWw0vJ.js                              162.65 kB │ gzip: 55.91 kB
+dist/assets/index-815Kinm7.js                                            249.81 kB │ gzip: 56.04 kB
+
+✓ built in 4.25s
