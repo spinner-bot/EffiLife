@@ -11,4 +11,3 @@ try {
     console.log(JSON.stringify({ zone, instant, field, parsed, differenceMs: Date.parse(parsed) - Date.parse(instant) }))
   }
 } finally { await server.close() }
-
