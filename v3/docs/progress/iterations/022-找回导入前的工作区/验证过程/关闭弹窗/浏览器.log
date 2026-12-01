@@ -1,0 +1,60 @@
+
+> effilife@3.19.0 test:browser
+> playwright test import-checkpoint.spec.ts --workers=2 --output=.cache/iteration-022-initial
+
+[WebServer] (node:2140544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 2 workers
+
+(node:2140726) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2140725) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/import-checkpoint.spec.ts:66:1 › requires a fresh comparison when another window edits or replaces the workspace (4.9s)
+  ✓  3 tests/browser/import-checkpoint.spec.ts:87:1 › can inspect and restore a local pre-import copy from the startup recovery screen (2.0s)
+  ✘  1 tests/browser/import-checkpoint.spec.ts:24:1 › exports and restores the pre-import workspace after edits, cancellation, a reload and a rolling restore (18.5s)
+
+
+  1) tests/browser/import-checkpoint.spec.ts:24:1 › exports and restores the pre-import workspace after edits, cancellation, a reload and a rolling restore
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('button', { name: '导入前的工作区', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('button', { name: '导入前的工作区', exact: true }) with timeout 10000ms
+      - waiting for getByRole('button', { name: '导入前的工作区', exact: true })
+        24 × locator resolved to <button type="button" data-v-0e20f466="" class="button ghost">…</button>
+           - unexpected value "inactive"
+
+
+      47 |   expect(JSON.parse(await zip.file('payload/workspace.json')!.async('string'))).toEqual(before)
+      48 |   await dialog.getByRole('button', { name: '取消' }).click()
+    > 49 |   await expect(opener(page)).toBeFocused()
+         |                              ^
+      50 |   const working = await exportForTest(page)
+      51 |   expect(working.todos.map(t => t.title)).toEqual(['新电脑里的书单'])
+      52 |   await opener(page).click()
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/import-checkpoint.spec.ts:49:30
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-022-initial/import-checkpoint-exports--f8ae8-eload-and-a-rolling-restore/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-022-initial/import-checkpoint-exports--f8ae8-eload-and-a-rolling-restore/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-022-initial/import-checkpoint-exports--f8ae8-eload-and-a-rolling-restore/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-022-initial/import-checkpoint-exports--f8ae8-eload-and-a-rolling-restore/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/import-checkpoint.spec.ts:24:1 › exports and restores the pre-import workspace after edits, cancellation, a reload and a rolling restore
+  2 passed (21.1s)
