@@ -7,7 +7,7 @@ import type { WorkspaceCommand } from '../../src/domain/commands'
 import type { Todo } from '../../src/domain/models'
 import { matchesTodo, sortTodos } from '../../src/domain/todos'
 
-import { inboxMessages } from '../../src/domain/inbox'
+import { inboxMessages, inboxSnapshot } from '../../src/domain/inbox'
 import { exportArchive, inspectArchive } from '../../src/adapters/archive'
 
 function setup(now = '2026-11-11T02:00:00Z', zone = 'Asia/Shanghai') {
@@ -47,6 +47,66 @@ it('deduplicates deadline messages and scopes reads to their current occurrence 
   expect(inboxMessages(f.state, at)).toMatchObject([{ todoId: id, read: false }])
   const bad = structuredClone(f.state)
   Object.assign(bad.todos[0]!, { readReminder: { deadline: at, stage: 'arbitrary' } })
+  expect(() => assertWorkspace(bad)).toThrow('storage.invalidWorkspace')
+})
+
+it('keeps deferrals across archive recovery, rescheduling and stale reads from another window', async () => {
+  const at = '2026-11-11T09:00:00Z', wake = '2026-11-11T09:30:00Z'
+  const f = setup(at)
+  f.run({ type: 'saveTodo', title: 'Return the equipment', deadline: '2026-11-11T08:30:00Z' })
+  const original = inboxMessages(f.state, at)[0]!
+  f.run({ type: 'readReminders', reminders: [original] })
+  f.run({ type: 'snoozeReminder', reminder: original, minutes: 30 })
+  const waiting = inboxMessages(f.state, at)[0]!
+  expect(waiting).toMatchObject({ read: true, snoozedUntil: '2026-11-11T09:30:00.000Z', deadline: original.deadline })
+  expect(inboxSnapshot(f.state, Date.parse(at)).nextChange).toBe(Date.parse(wake))
+  const restored = await inspectArchive((await exportArchive(f.state, '3.10.0')).bytes, '3.10.0', 'Asia/Shanghai')
+  expect(inboxMessages(restored.workspace, '2026-11-11T09:29:59.999Z')).toEqual([waiting])
+  f.run({ type: 'readReminders', reminders: [waiting] })
+  f.run({ type: 'readReminders', reminders: [original] }, wake)
+  expect(inboxMessages(f.state, wake)[0]).toMatchObject({ read: false, snoozedUntil: undefined })
+  f.run({ type: 'snoozeReminder', reminder: waiting, minutes: 120 }, wake)
+  expect(() => f.run({ type: 'resumeReminder', reminder: waiting }, wake)).toThrow('validation.reminderChanged')
+  const rescheduled = inboxMessages(f.state, wake)[0]!
+  expect(rescheduled.snoozedUntil).toBe('2026-11-11T11:30:00.000Z')
+  f.run({ type: 'resumeReminder', reminder: rescheduled }, wake)
+  f.run({ type: 'readReminders', reminders: [rescheduled] }, wake)
+  const resumed = inboxMessages(f.state, wake)[0]!
+  expect(resumed.read).toBe(false)
+  f.run({ type: 'readReminders', reminders: [resumed] }, wake)
+  expect(inboxMessages(f.state, wake)[0]!.read).toBe(true)
+})
+
+it('honors the deadline even while snoozed and gives edited, reopened and recurring tasks fresh reminders', () => {
+  const at = '2026-11-11T09:00:00Z', due = '2026-11-11T09:05:00Z'
+  const f = setup(at)
+  const id = f.run({ type: 'saveTodo', title: 'Return', deadline: due, recurrence: { frequency: 'day', interval: 1 } }).entityId!
+  const first = inboxMessages(f.state, at)[0]!
+  f.run({ type: 'snoozeReminder', reminder: first, minutes: 30 })
+  expect(inboxMessages(f.state, at)[0]!.snoozedUntil).toBe('2026-11-11T09:05:00.000Z')
+  const overdue = inboxMessages(f.state, due)[0]!
+  expect(overdue).toMatchObject({ stage: 'overdue', read: false, snoozedUntil: undefined })
+  f.run({ type: 'snoozeReminder', reminder: overdue, minutes: 120 }, due)
+  const waiting = inboxMessages(f.state, due)[0]!
+  f.run({ type: 'saveTodo', todoId: id, title: 'Updated', deadline: '2026-11-11T10:00:00Z' }, due)
+  f.run({ type: 'saveTodo', todoId: id, title: 'Changed back', deadline: due }, due)
+  expect(() => f.run({ type: 'resumeReminder', reminder: waiting }, due)).toThrow('validation.reminderChanged')
+  const changed = inboxMessages(f.state, due)[0]!
+  expect(changed.read).toBe(false)
+  f.run({ type: 'setTodoStatus', todoId: id, status: 'completed' }, due)
+  const next = inboxMessages(f.state, due)
+  expect(next).toHaveLength(1)
+  expect(next[0]).toMatchObject({ read: false, snoozedUntil: undefined, stage: 'upcoming' })
+  expect(next[0]!.todoId).not.toBe(id)
+  f.run({ type: 'setTodoStatus', todoId: id, status: 'pending' }, due)
+  f.run({ type: 'readReminders', reminders: [changed] }, due)
+  expect(inboxMessages(f.state, due).every(message => !message.read)).toBe(true)
+  const active = inboxMessages(f.state, due)[0]!
+  for (const minutes of [NaN, Infinity, -1, 0, 0.5, Number.MAX_SAFE_INTEGER]) {
+    expect(() => f.run({ type: 'snoozeReminder', reminder: active, minutes }, due)).toThrow('validation.invalidDuration')
+  }
+  const bad = structuredClone(f.state)
+  bad.todos[0]!.readReminder = { deadline: due, stage: 'overdue', snoozedUntil: 'later' }
   expect(() => assertWorkspace(bad)).toThrow('storage.invalidWorkspace')
 })
 
