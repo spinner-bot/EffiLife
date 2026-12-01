@@ -130,6 +130,7 @@
   "inbox.upcoming": "Due soon",
   "inbox.overdue": "Past due",
   "inbox.snooze": "Remind me later",
+  "inbox.later": "Later",
   "inbox.after": "In {duration}",
   "inbox.atDeadline": "At the deadline",
   "inbox.resume": "Remind me now",

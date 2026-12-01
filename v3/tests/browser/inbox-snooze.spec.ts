@@ -59,6 +59,8 @@ test('two windows can reschedule or restore a reminder across a repeated local h
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(page.locator('.app-sidebar')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await expect(page.locator('.toast')).toHaveCount(0)
+  await expect(row.getByText('Return the equipment', { exact: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('snoozed-inbox-mobile.png') })
   const otherDefer = other.getByRole('button', { name: 'Remind me later · Return the equipment' })
   await otherDefer.click()

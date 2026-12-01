@@ -130,6 +130,7 @@
   "inbox.upcoming": "即将到期",
   "inbox.overdue": "已经到期",
   "inbox.snooze": "稍后提醒",
+  "inbox.later": "稍后",
   "inbox.after": "{duration}后",
   "inbox.atDeadline": "到期时提醒",
   "inbox.resume": "现在提醒",

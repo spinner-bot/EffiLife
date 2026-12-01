@@ -22,9 +22,12 @@ const rows = computed(() => unreadOnly.value ? unread.value : messages.value)
 function reminderKey({ todoId, deadline, stage, version }: InboxMessage) {
   return { todoId, deadline, stage, version }
 }
-function localTime(value: string) {
+function localTime(value: string, onDateOf?: string) {
   const zone = current.value.preferences.timeZone
-  return calendarDate(dateKey(value, zone), { year: 'numeric' }) + ' · ' + clock(value, zone, 'shortOffset')
+  const day = dateKey(value, zone)
+  const time = clock(value, zone, 'shortOffset')
+  if (onDateOf && dateKey(onDateOf, zone) === day) return time
+  return calendarDate(day, { month: 'short', year: 'numeric' }) + ' · ' + time
 }
 async function setReminder(message: InboxMessage, minutes?: number) {
   const reminder = reminderKey(message)
@@ -75,18 +78,18 @@ async function open(message: InboxMessage) {
       <button type="button" class="list-row inbox-row" @click="open(message)">
         <span class="row-mark"><Icon :name="message.stage === 'overdue' ? 'flag' : 'calendar'" :size="18" /></span>
         <span class="grow"><span class="row-title"><CategoryBadge :category-id="message.categoryId" /> <span>{{ message.title }}</span></span>
-          <span class="row-detail"><strong>{{ t('inbox.' + message.stage) }}</strong>
+          <span class="row-detail"><strong>{{ t('inbox.' + message.stage) }}</strong> ·
             <time :datetime="message.deadline">{{ localTime(message.deadline) }}</time>
           </span>
           <span v-if="message.snoozedUntil" class="row-detail wake-time"><Icon name="timer" :size="14" />
-            <time :datetime="message.snoozedUntil">{{ t('inbox.snoozedUntil', { when: localTime(message.snoozedUntil) }) }}</time>
+            <time :datetime="message.snoozedUntil" :title="localTime(message.snoozedUntil)">{{ t('inbox.snoozedUntil', { when: localTime(message.snoozedUntil, message.deadline) }) }}</time>
           </span>
         </span>
         <span v-if="!message.read" class="unread-dot"><span class="sr-only">{{ t('inbox.new') }}</span></span>
         <Icon name="next" :size="16" />
       </button>
       <ActionMenu :items="reminderMenu(message)"><template #trigger>
-        <UiButton variant="ghost" class="snooze-button" :aria-label="t('inbox.snooze') + ' · ' + message.title"><Icon name="timer" :size="16" />{{ t('inbox.snooze') }}</UiButton>
+        <UiButton variant="ghost" class="snooze-button" :aria-label="t('inbox.snooze') + ' · ' + message.title"><Icon name="timer" :size="16" /><span class="full-label">{{ t('inbox.snooze') }}</span><span class="short-label">{{ t('inbox.later') }}</span></UiButton>
       </template></ActionMenu>
     </div>
     <EmptyState v-if="!rows.length" icon="bell" :title="t(unreadOnly ? 'inbox.caughtUp' : 'inbox.empty')" :description="unreadOnly ? undefined : t('inbox.emptyHelp')" />
@@ -96,6 +99,9 @@ async function open(message: InboxMessage) {
 .inbox-item { display: flex; align-items: center; gap: .25rem; padding-inline-end: var(--space-4); border-bottom: 1px solid var(--line); }
 .inbox-item:last-child { border-bottom: 0; }
 .snooze-button { flex: none; }
+.short-label { display: none; }
+.inbox-row .row-detail { display: block; }
+.wake-time svg { vertical-align: -.15em; margin-inline-end: .2rem; }
 .wake-time { color: var(--accent); }
 .inbox-row { flex: 1; min-width: 0; text-align: start; font: inherit; color: var(--ink); background: transparent; border: 0; cursor: pointer; }
 .inbox-row:hover, .inbox-row:focus-visible { background: var(--subtle); }
@@ -103,7 +109,9 @@ async function open(message: InboxMessage) {
 .unread-dot { flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent); }
 @media (max-width: 520px) {
   .inbox-item { align-items: flex-start; padding-inline-end: .5rem; }
-  .inbox-row { padding-inline: .65rem 0; gap: .45rem; }
+  .inbox-row { padding-inline: var(--space-4) 0; gap: .45rem; }
+  .inbox-row .row-mark, .snooze-button .full-label { display: none; }
+  .snooze-button .short-label { display: inline; }
   .snooze-button { margin-block: .65rem; font-size: .8rem; padding: .4rem; }
 }
 </style>
