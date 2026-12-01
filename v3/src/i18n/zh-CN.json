@@ -325,6 +325,7 @@
   "todos.placeholder": "有什么需要记住的？",
   "todos.emptyTitle": "心里少放一件事",
   "todos.emptyBody": "把需要及时处理的小事记在这里。",
+  "todos.rescheduleShort": "改期",
   "todos.reschedule": "调整截止时间",
   "todos.newDeadline": "新截止时间",
   "todos.previousDeadline": "原截止时间为 {when}",

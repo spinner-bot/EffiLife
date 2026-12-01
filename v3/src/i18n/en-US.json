@@ -325,6 +325,7 @@
   "todos.placeholder": "Something to remember?",
   "todos.emptyTitle": "One less thing to carry",
   "todos.emptyBody": "Keep small things that need doing here.",
+  "todos.rescheduleShort": "Reschedule",
   "todos.reschedule": "Change deadline",
   "todos.newDeadline": "New deadline",
   "todos.previousDeadline": "Original deadline · {when}",

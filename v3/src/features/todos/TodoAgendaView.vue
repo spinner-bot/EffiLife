@@ -14,7 +14,7 @@ import { useTimedWorkspace } from '../../ui/useTimedWorkspace'
 import CategoryBadge from '../categories/CategoryBadge.vue'
 import TodoDeadlineDialog from './TodoDeadlineDialog.vue'
 import { useTodoDeadline } from './useTodoDeadline'
-import UiButton from '../../ui/UiButton.vue'
+import TodoDeadlineButton from './TodoDeadlineButton.vue'
 import { useActivityReturn } from '../history/history-route'
 
 const route = useRoute()
@@ -84,8 +84,7 @@ async function complete(todo: DueTodo) {
           <div class="row-detail"><time :datetime="todo.deadline" :title="recordClock(todo.deadline, zone)">{{ dueDate(todo.deadline) }} · {{ clock(todo.deadline, zone, 'shortOffset') }}</time>
             <span v-if="todo.status === 'in-progress'" class="badge">{{ t('todos.inProgress') }}</span></div>
         </RouterLink>
-        <UiButton :id="'change-deadline-' + todo.id" icon variant="ghost" :aria-label="t('todos.reschedule') + ' · ' + todo.title"
-          :title="t('todos.reschedule')" @click="openDeadline(todo.id, todo.deadline)"><Icon name="calendar" :size="17" /></UiButton>
+        <TodoDeadlineButton :todo-id="todo.id" :title="todo.title" @click="openDeadline(todo.id, todo.deadline)" />
       </div>
     </Panel>
     <Panel v-if="!groups.length"><EmptyState icon="done" :title="t('todos.dueEmpty')" :description="t('todos.dueEmptyBody')" /></Panel>
@@ -95,7 +94,6 @@ async function complete(todo: DueTodo) {
 <style scoped>
 .due-link { min-width: 0; color: var(--ink); text-decoration: none; border-radius: .35rem; }
 .due-link:hover .row-title { text-decoration: underline; }
-.due-row > svg { color: var(--muted); }
 .due-row time { font-variant-numeric: tabular-nums; }
 .due-row .row-title { overflow-wrap: anywhere; }
 </style>
