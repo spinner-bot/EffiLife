@@ -18,10 +18,12 @@ import EmptyState from '../../ui/EmptyState.vue'
 import ActionMenu from '../../ui/ActionMenu.vue'
 import Icon from '../../ui/Icon.vue'
 import CategoryBadge from '../categories/CategoryBadge.vue'
+import CategoryEditor from '../categories/CategoryEditor.vue'
 import TodoEditor from './TodoEditor.vue'
 
 const status = ref<TodoStatus>('pending')
 const quick = ref('')
+const needsCategory = ref(false)
 const busy = ref(false)
 const editing = ref<Todo>()
 const editorOpen = ref(false)
@@ -44,10 +46,19 @@ watch([selected, () => current.value.todos.length], async () => {
   await nextTick()
   document.querySelector<HTMLElement>('[data-todo-id="' + CSS.escape(todo.id) + '"]')?.scrollIntoView({ block: 'center' })
 }, { immediate: true, flush: 'post' })
-async function capture() {
+function capture() {
   if (!quick.value.trim() || busy.value) return
+  if (!current.value.categories.length) { needsCategory.value = true; return }
+  return saveQuick()
+}
+async function saveQuick(categoryId?: string) {
   busy.value = true
-  try { await dispatch({ type: 'saveTodo', title: quick.value }); quick.value = ''; notify(t('common.saved')) } catch (failure) { notify(errorMessage(failure), 'error') } finally { busy.value = false }
+  try {
+    await dispatch({ type: 'saveTodo', title: quick.value, categoryId })
+    quick.value = ''
+    notify(t('common.saved'))
+  } catch (failure) { notify(errorMessage(failure), 'error') }
+  finally { busy.value = false }
 }
 function edit(todo?: Todo) { editing.value = todo; editorOpen.value = true }
 async function complete(todo: Todo) {
@@ -84,6 +95,7 @@ function menu(todo: Todo) {
     <div v-for="todo in todos" :key="todo.id" class="list-row" :data-todo-id="todo.id" :data-selected="todo.id === selected"><button type="button" class="todo-check" :aria-pressed="todo.status === 'completed'" :aria-label="(todo.status === 'completed' ? t('todos.reopen') : t('todos.complete')) + ': ' + todo.title" @click="complete(todo)"><Icon v-if="todo.status === 'completed'" name="check" :size="16" /></button><div class="grow"><p class="row-title" :class="{ 'todo-complete': todo.status === 'completed' }"><CategoryBadge :category-id="todo.categoryId" /><Icon v-if="todo.pinned" name="pin" :size="14" />{{ todo.title }}</p><div class="row-detail"><span>{{ score(todo) < 0 ? t('todos.overdue') : t('todos.rank', { score: score(todo) }) }}</span><strong v-if="todo.deadline">{{ calendarDate(dateKey(todo.deadline, current.preferences.timeZone)) }}</strong><span v-if="todo.description" class="todo-description" :title="todo.description">{{ todo.description }}</span><span v-if="todo.status === 'in-progress'" class="badge">{{ t('todos.inProgress') }}</span><span v-if="dueSoon(todo)" class="badge">{{ t('todos.dueSoon') }}</span><span v-if="todo.important"><Icon name="flag" :size="13" /></span><span v-if="todo.recurrence"><Icon name="repeat" :size="13" />{{ t('todos.every.' + todo.recurrence.frequency, { interval: todo.recurrence.interval }) }}</span><span v-for="value in todo.tags" :key="value" class="badge">{{ value }}</span><RouterLink v-if="todo.recordIds.length" :to="timeLink(todo)" class="text-link">{{ t('todos.recorded', { duration: duration(todoMinutes(current, todo)) }) }}</RouterLink><RouterLink v-if="todo.relatedPlanId" :to="{ name: 'plan', params: { id: todo.relatedPlanId }, query: { task: todo.relatedTaskId } }" class="text-link">{{ t('todos.relatedPlan') }}</RouterLink></div><details v-if="todo.subtasks?.length" class="todo-checklist"><summary>{{ t('todos.checkProgress', { done: todo.subtasks.filter(item => item.completed).length, total: todo.subtasks.length }) }}</summary><label v-for="item in todo.subtasks" :key="item.id" class="check-field small"><input type="checkbox" :checked="item.completed" @change="check(todo, item.id, ($event.target as HTMLInputElement).checked)" /><span :class="{ 'todo-complete': item.completed }">{{ item.title }}</span></label></details></div><ActionMenu :items="menu(todo)" /></div>
     <EmptyState v-if="!todos.length" :title="t('todos.emptyTitle')" :description="t('todos.emptyBody')" icon="todos" />
   </Panel>
+  <CategoryEditor :open="needsCategory" @saved="saveQuick" @close="needsCategory = false" />
   <TodoEditor :open="editorOpen" :todo="editing" @close="editorOpen = false" />
 </template>
 
