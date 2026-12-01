@@ -1,0 +1,56 @@
+
+> effilife@3.6.1 test:browser
+> playwright test edit-precision.spec.ts -g renaming a to-do --output .cache/iteration-006-deadline
+
+[WebServer] (node:1735658) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:1735839) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/edit-precision.spec.ts:70:1 › renaming a to-do preserves its precise deadline and its read receipt (2.2s)
+
+
+  1) tests/browser/edit-precision.spec.ts:70:1 › renaming a to-do preserves its precise deadline and its read receipt
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 5
+    + Received  + 1
+
+      Object {
+    -   "deadline": "2026-11-01T06:45:47.625Z",
+    -   "readReminder": Object {
+    -     "deadline": "2026-11-01T06:45:47.625Z",
+    -     "stage": "upcoming",
+    -   },
+    +   "deadline": "2026-11-01T05:45:00.000Z",
+        "title": "凌晨提交定稿",
+      }
+
+      81 |   await dialog.getByRole('button', { name: '保存' }).click()
+      82 |   await expect(dialog).not.toBeVisible()
+    > 83 |   expect((await exported(page)).todos[0]).toMatchObject({ title: '凌晨提交定稿', deadline: end, readReminder: { deadline: end, stage: 'upcoming' } })
+         |                                           ^
+      84 |   await expect(page.locator('.inbox-link')).toHaveAccessibleName('收件箱，0 条未读')
+      85 |   await edit()
+      86 |   await dialog.getByLabel(/截止时间/).fill('2026-11-01T01:50')
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/edit-precision.spec.ts:83:43
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-006-deadline/edit-precision-renaming-a--d1f6a-adline-and-its-read-receipt/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-006-deadline/edit-precision-renaming-a--d1f6a-adline-and-its-read-receipt/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-006-deadline/edit-precision-renaming-a--d1f6a-adline-and-its-read-receipt/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-006-deadline/edit-precision-renaming-a--d1f6a-adline-and-its-read-receipt/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/edit-precision.spec.ts:70:1 › renaming a to-do preserves its precise deadline and its read receipt
