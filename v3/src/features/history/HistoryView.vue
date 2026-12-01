@@ -9,6 +9,7 @@ import PageHeader from '../../ui/PageHeader.vue'
 import EmptyState from '../../ui/EmptyState.vue'
 import UiButton from '../../ui/UiButton.vue'
 import ActivityRow from './ActivityRow.vue'
+import HistoryDateControls from './HistoryDateControls.vue'
 import { historyFilters, historyQuery, type HistoryFilters } from './history-route'
 
 const route = useRoute(), router = useRouter()
@@ -57,11 +58,13 @@ const query = computed({
       </select></label>
       <span class="small muted" role="status">{{ t('history.count', { count: matches.length }) }}</span>
     </div>
+    <HistoryDateControls :since="filters.since" :until="filters.until" @change="filter" />
+    <p v-if="!bounds" role="alert" class="form-error">{{ t('history.invalidDates') }}</p>
     <section v-for="[day, rows] in days" :key="day" class="panel">
       <header class="panel-header"><h2>{{ calendarDate(day, { year: 'numeric', weekday: 'short' }) }}</h2></header>
       <ActivityRow v-for="entry in rows" :key="entry.source + ':' + entry.id" :entry="entry" :origin="{ ...historyQuery(filters), from: 'history' }" />
     </section>
-    <EmptyState v-if="!matches.length" :title="t(entries.length ? 'history.none' : 'home.emptyRecordsTitle')" icon="log">
+    <EmptyState v-if="bounds && !matches.length" :title="t(entries.length ? 'history.none' : 'home.emptyRecordsTitle')" icon="log">
       <UiButton v-if="query || filters.source || filters.since || filters.until" @click="filter({ q: '', source: '', since: '', until: '' })">{{ t('history.reset') }}</UiButton>
     </EmptyState>
     <UiButton v-if="visibleCount < matches.length" @click="filter({ page: filters.page + 1 })">{{ t('history.more') }}</UiButton>
