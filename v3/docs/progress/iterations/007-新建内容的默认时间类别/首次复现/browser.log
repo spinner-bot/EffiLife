@@ -1,0 +1,94 @@
+
+> effilife@3.6.1 test:browser
+> playwright test default-category.spec.ts --output .cache/iteration-007-before
+
+[WebServer] (node:1747845) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 2 workers
+
+(node:1748027) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1748028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/browser/default-category.spec.ts:47:1 › quick capture keeps the typed title while creating the first category (11.7s)
+  ✘  1 tests/browser/default-category.spec.ts:4:1 › a custom-only workspace supports quick capture and a shared default for new content (11.8s)
+
+
+  1) tests/browser/default-category.spec.ts:4:1 › a custom-only workspace supports quick capture and a shared default for new content
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.list-row').filter({ hasText: '取资料' }).locator('.category-badge')
+    Expected: "家庭"
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.list-row').filter({ hasText: '取资料' }).locator('.category-badge') with timeout 10000ms
+      - waiting for locator('.list-row').filter({ hasText: '取资料' }).locator('.category-badge')
+
+
+      20 |     return page.locator('.list-row').filter({ hasText: title })
+      21 |   }
+    > 22 |   await expect((await capture('取资料')).locator('.category-badge')).toHaveText('家庭')
+         |                                                                   ^
+      23 |   await page.goto('/#/more/categories')
+      24 |   const choice = page.getByRole('combobox', { name: '新建内容的默认类别' })
+      25 |   await expect(choice).toHaveValue('home')
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/default-category.spec.ts:22:67
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-007-before/default-category-a-custom--167b2-red-default-for-new-content/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-007-before/default-category-a-custom--167b2-red-default-for-new-content/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-007-before/default-category-a-custom--167b2-red-default-for-new-content/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-007-before/default-category-a-custom--167b2-red-default-for-new-content/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/default-category.spec.ts:47:1 › quick capture keeps the typed title while creating the first category
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog')
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog') with timeout 10000ms
+      - waiting for getByRole('dialog')
+
+
+      57 |   await quick.getByRole('textbox').fill('照看花草')
+      58 |   await quick.getByRole('button', { name: '添加待办' }).click()
+    > 59 |   await expect(dialog).toBeVisible()
+         |                        ^
+      60 |   await dialog.getByRole('button', { name: '取消' }).click()
+      61 |   await expect(quick.getByRole('textbox')).toHaveValue('照看花草')
+      62 |   await quick.getByRole('button', { name: '添加待办' }).click()
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/default-category.spec.ts:59:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-007-before/default-category-quick-cap-3cd14-creating-the-first-category/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-007-before/default-category-quick-cap-3cd14-creating-the-first-category/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-007-before/default-category-quick-cap-3cd14-creating-the-first-category/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-007-before/default-category-quick-cap-3cd14-creating-the-first-category/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/default-category.spec.ts:4:1 › a custom-only workspace supports quick capture and a shared default for new content
+    tests/browser/default-category.spec.ts:47:1 › quick capture keeps the typed title while creating the first category
