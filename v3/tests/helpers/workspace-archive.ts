@@ -14,7 +14,7 @@ export async function restoreForTest(page: Page, state: Workspace) {
 export async function exportForTest(page: Page): Promise<Workspace> {
   await page.goto('/#/more/settings')
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: '导出存档', exact: true }).click()
+  await page.getByRole('button', { name: /^(导出存档|Export archive)$/ }).click()
   const file = await (await download).path()
   const zip = await JSZip.loadAsync(await readFile(file!))
   return JSON.parse(await zip.file('payload/workspace.json')!.async('string'))
