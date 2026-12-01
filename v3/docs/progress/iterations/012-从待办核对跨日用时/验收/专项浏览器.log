@@ -1,0 +1,22 @@
+
+> effilife@3.11.0 test:browser
+> playwright test --config .cache/iteration-012-playwright.config.ts todo-time.spec.ts todos.spec.ts
+
+[WebServer] (node:1902343) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 2 workers
+
+(node:1902526) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1902525) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/todo-time.spec.ts:5:1 › a to-do total opens its sessions across dates, including legacy one-way links (1.9s)
+  ✓  3 tests/browser/todo-time.spec.ts:70:1 › an expanded report keeps the older session in view after reload and updates after its deletion (2.3s)
+  ✓  1 tests/browser/todo-time.spec.ts:34:1 › archived task shows time across midnight and the repeated hour and can revisit either source day (6.3s)
+  ✓  4 tests/browser/todo-time.spec.ts:99:1 › empty and missing reports recover while a completed task retains its history return path (3.3s)
+  ✓  6 tests/browser/todos.spec.ts:68:1 › previews standalone legacy todo exports and keeps checklist and scheduling fields editable (1.7s)
+  ✓  7 tests/browser/todos.spec.ts:88:1 › records an independent todo once through the shared entry and keeps both views linked (4.3s)
+  ✓  5 tests/browser/todos.spec.ts:12:1 › manages pinned recurring checklists with search archive and retained history (8.0s)
+
+  7 passed (15.7s)

@@ -23,11 +23,11 @@ export function activityRowId(entry: Pick<Activity, 'source' | 'id'>, view: 'his
   return view + '-' + entry.source + '-' + entry.id
 }
 
-export function useActivityReturn(view: 'history' | 'daily') {
+export function useActivityReturn(view: 'history' | 'daily' | 'todo-time', fallback?: () => HTMLElement | null) {
   const route = useRoute()
   function restoreRow() {
     if (!route.hash.startsWith('#' + view + '-')) return
-    const row = document.getElementById(route.hash.slice(1))
+    const row = document.getElementById(route.hash.slice(1)) || fallback?.()
     if (row) {
       row.focus({ preventScroll: true })
       row.scrollIntoView({ block: 'center' })
@@ -52,7 +52,7 @@ export function activityOrigin(query: LocationQuery) {
   if (query.from === 'weekly' && typeof query.date === 'string') return { name: 'weekly', query: { date: query.date, events: typeof query.events === 'string' ? query.events : undefined } }
   if (query.from === 'daily' && typeof query.date === 'string') {
     return { name: 'time', query: { date: query.date, week: typeof query.week === 'string' ? query.week : undefined,
-      dayPage: typeof query.dayPage === 'string' ? query.dayPage : undefined },
+      report: typeof query.report === 'string' ? query.report : undefined, dayPage: typeof query.dayPage === 'string' ? query.dayPage : undefined },
       hash: typeof query.returnRow === 'string' && query.returnRow.startsWith('daily-') ? '#' + query.returnRow : undefined }
   }
   if (query.from !== 'history') return undefined

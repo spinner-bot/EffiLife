@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>012 · 待办跨日用时验收</title><main><h1>从待办核对跨日用时 · v3.11.0</h1>
+<p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">设计与基线</a> · <a href="使用说明.html">使用说明</a></p>
+<h2>从同一个“已记录 1 小时”出发</h2><p>用同一份旧存档和同一段脚本，在待办列表点“已记录 1 小时”。v3.10.0 进入 4 月 9 日，查不到 8 日的校对，同时出现无关电话。v3.11.0 展开该待办自己的明细，能找到早先的 20 分钟和最近的 40 分钟。测试中另建同名待办，也能按身份区分。<a href="基线/跨日待办用时.jsonl">升级前</a> · <a href="验收/跨日待办用时.jsonl">升级后</a> · <a href="基线/browser.log">原始失败</a>。</p>
+<p>纽约回拨日的两条记录相加为 2 小时 50 分钟，其中重叠 25 分钟。累计显示 2 小时 25 分钟，包含 30 分钟已确认参考。跨午夜记录按开始日期列出，结束日期和对应时区可见。另行覆盖旧存档单向关联、亚秒精度和重叠参考区间。<a href="验收/专项领域.log">领域测试</a> · <a href="验收/390像素跨日用时.png">390 像素实测</a>。</p>
+<p>实走活跃、已完成和归档待办，检查来源、整日记录、刷新和返回的焦点。打开第 32 条时仍保留展开状态；删除原始记录会更新累计；删除待办后保留原有时间记录。最后一条记录或整个待办已移除时，有相应的空状态和返回入口。<a href="验收/专项浏览器.log">专项浏览器回归</a>。</p>
+<h2>发布门禁</h2><p>版本一致性、严格类型、CSP 生成文件及生产构建通过。140 项单元和 75 项 Chromium 检查通过；Linux amd64 安装包内的程序通过 25 项 Tauri 检查，另有 9 项 WebKitGTK 实测通过。Windows、macOS 和移动端原生程序本轮未实测。<a href="验收/verify.log">全量输出</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/native-desktop/task-time.png">桌面截图</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p></main></html>

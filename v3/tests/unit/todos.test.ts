@@ -5,7 +5,7 @@ import { assertWorkspace } from '../../src/domain/validation'
 import { nextTodoOccurrence } from '../../src/domain/todo-recurrence'
 import type { WorkspaceCommand } from '../../src/domain/commands'
 import type { Todo } from '../../src/domain/models'
-import { matchesTodo, sortTodos } from '../../src/domain/todos'
+import { matchesTodo, sortTodos, todoTimeReview, todoMinutes } from '../../src/domain/todos'
 
 import { inboxMessages, inboxSnapshot } from '../../src/domain/inbox'
 import { exportArchive, inspectArchive } from '../../src/adapters/archive'
@@ -113,6 +113,31 @@ it('honors the deadline even while snoozed and gives edited, reopened and recurr
 function todo(at: string, frequency: 'day' | 'week' | 'month' = 'day'): Todo {
   return { id: 'one', title: 'Repeated', description: '', categoryId: 'life', createdAt: at, updatedAt: at, startAt: at, deadline: at, priorityRank: 5, important: false, urgent: false, estimatedMinutes: 0, status: 'pending', tags: [], recordIds: [], recurrence: { frequency, interval: 1 } }
 }
+it('traces a task total to its own intervals across days and merges actual and confirmed time exactly', () => {
+  const f = setup()
+  const id = f.run({ type: 'saveTodo', title: 'Review' }).entityId!
+  const other = f.run({ type: 'saveTodo', title: 'Review' }).entityId!
+  const item = f.state.todos.find(entry => entry.id === id)!
+  const fields = { title: 'Session', note: '', categoryId: 'work', source: 'manual' as const, timing: 'actual' as const }
+  f.state.records.push({ ...fields, id: 'old', startAt: '2026-04-08T15:50:00Z', endAt: '2026-04-08T16:10:00Z' },
+    { ...fields, id: 'reference', todoId: id, timing: 'confirmed-reference', startAt: '2026-04-08T16:00:00Z', endAt: '2026-04-08T16:20:00.375Z' },
+    { ...fields, id: 'second-ref', todoId: id, timing: 'confirmed-reference', startAt: '2026-04-08T16:11:00Z', endAt: '2026-04-08T16:15:00Z' },
+    { ...fields, id: 'unrelated', todoId: other, startAt: '2026-04-09T09:00:00Z', endAt: '2026-04-09T10:00:00Z' })
+  item.recordIds = ['reference', 'old', 'second-ref']
+  f.state.todos.find(entry => entry.id === other)!.recordIds = ['unrelated']
+  assertWorkspace(f.state)
+  const before = JSON.stringify(f.state)
+  const report = todoTimeReview(f.state, item)
+  expect(report.minutes).toBe(30 + .375 / 60)
+  expect(report.reference).toBe(20 + .375 / 60)
+  expect(report.overlap).toBe(14)
+  expect(report.minutes).toBe(todoMinutes(f.state, item))
+  expect(report.records.map(record => record.id)).toEqual(['second-ref', 'reference', 'old'])
+  expect(JSON.stringify(f.state)).toBe(before)
+  f.run({ type: 'deleteTodo', todoId: id })
+  expect(f.state.records).toHaveLength(4)
+})
+
 it('keeps checklist progress independent of its parent completion and preserves timestamp provenance', () => {
   const f = setup()
   const id = f.run({ type: 'saveTodo', title: 'Shopping', pinned: true, subtasks: [{ id: 'salt', title: 'Salt', completed: false }, { id: 'bread', title: 'Bread', completed: false }] }).entityId!
