@@ -1,0 +1,33 @@
+
+> effilife@3.22.0 test:browser
+> playwright test --config .cache/iteration-024-playwright.config.ts period-plans.spec.ts category-report.spec.ts --repeat-each=2 --workers=2
+
+[WebServer] (node:2235572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 2 workers
+
+(node:2235939) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2235940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/browser/category-report.spec.ts:49:1 › retains the expanded source list across reload, editing and deletion on a week boundary (3.2s)
+  ✓   3 tests/browser/category-report.spec.ts:86:1 › English week shows both repeated local hours and removing the last source restores a readable empty panel (1.5s)
+  ✓   1 tests/browser/category-report.spec.ts:5:1 › opens both April study sources including the clipped cross-month session and recovers the exact report row (6.3s)
+  ✓   4 tests/browser/period-plans.spec.ts:14:1 › reads one archived untimed plan and another plan’s clipped sources, then restores exact log and record focus (2.4s)
+  ✓   5 tests/browser/period-plans.spec.ts:70:1 › pages plans and logs in a narrow English report and reopens the original row from a reloaded plan (2.0s)
+  ✓   7 tests/browser/period-plans.spec.ts:147:1 › separates both repeated hours and restores the period panel after deletion of its last source (2.0s)
+(node:2236744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 tests/browser/period-plans.spec.ts:109:1 › reflects two unified entries from another window without counting an untimed note as effort (3.9s)
+(node:2236806) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 tests/browser/category-report.spec.ts:49:1 › retains the expanded source list across reload, editing and deletion on a week boundary (2.9s)
+  ✓  10 tests/browser/category-report.spec.ts:86:1 › English week shows both repeated local hours and removing the last source restores a readable empty panel (1.4s)
+  ✓   8 tests/browser/category-report.spec.ts:5:1 › opens both April study sources including the clipped cross-month session and recovers the exact report row (6.3s)
+  ✓  11 tests/browser/period-plans.spec.ts:14:1 › reads one archived untimed plan and another plan’s clipped sources, then restores exact log and record focus (2.5s)
+  ✓  12 tests/browser/period-plans.spec.ts:70:1 › pages plans and logs in a narrow English report and reopens the original row from a reloaded plan (1.9s)
+  ✓  14 tests/browser/period-plans.spec.ts:147:1 › separates both repeated hours and restores the period panel after deletion of its last source (2.2s)
+  ✓  13 tests/browser/period-plans.spec.ts:109:1 › reflects two unified entries from another window without counting an untimed note as effort (3.5s)
+
+  14 passed (23.5s)
