@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>017 · 分配方案变体验收</title><main>
+<h1>从现有分配方案创建变体 · v3.15.0</h1><p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题与设计</a> · <a href="使用说明.html">使用说明</a></p>
+<p>从同一份“办公室日”存档打开复制，表单直接带入切分方式、休息背景类别和三个目标 448、59.5、0 分钟。逐项通过浏览器输入校验，指定当天初始关闭。另用 481 分钟目标在分钟与小时间来回切换，修改生活目标后保存“居家日”。重新载入并导出核对，原方案、原规则和指定日期保持原值，副本独立存在。<a href="基线/派生工作日.jsonl">旧版</a> · <a href="验收/派生工作日.jsonl">新版</a> · <a href="验收/原方案带入窄屏.png">窄屏分钟输入</a> · <a href="验收/native-desktop/allocation-copy.png">原生桌面</a>。</p>
+<p>两个窗口同时打开同一份草稿，保存后拥有不同编号和不同名称。对已有副本继续复制会避开已用名称。显式指定某天后，该天展示所选副本；只切换显示单位可直接退出，清空必填目标后保存会留在表单，放弃修改可以返回。英文 360 像素窄屏可用键盘打开草稿，关闭后焦点回到复制按钮。<a href="验收/窄屏操作.png">管理行</a> · <a href="验收/专项复跑.log">6 个场景各复跑两次</a>。</p>
+<h2>发布验收</h2><p>150 项单元测试和 96 项 Chromium 浏览器回归全部通过。生产构建通过版本、生成文件和严格类型检查。Linux amd64 安装包内的程序实际运行通过 30 项 Tauri 检查，独立 WebKitGTK 通过 9 项；已核对前端、可执行文件及安装包指纹。Windows、macOS 和移动端原生程序本轮未实测。<a href="验收/最终单元.log">单元</a> · <a href="验收/最终浏览器.log">浏览器</a> · <a href="验收/iteration-017-native-build.log">生产打包</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p></main></html>
