@@ -485,6 +485,7 @@
   "plans.deleteLog": "Delete this action?",
   "plans.deleteLogBody": "Remove this log and its directly linked time records. The task’s completion state is retained and can be reopened separately.",
   "todos.filters": "Filters & sorting",
+  "record.recentActions": "Recent independent actions",
   "record.sameNameOrder": "Item {value} with this name",
   "record.context": "Related item",
   "record.completeTodo": "Also complete this to-do",

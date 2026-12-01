@@ -9,6 +9,8 @@ import { newItemCategory } from '../../domain/category-default'
 import { dateTimeInput, defaultRecordEnd, parseDateTimeInput } from '../../ui/datetime'
 import { recording, confirmAction, notify } from '../../ui/state'
 import { t, exactDuration, recordClock, errorMessage } from '../../i18n'
+import { recentStandaloneActions, type RecentAction } from '../../domain/recent-actions'
+import CategoryBadge from '../categories/CategoryBadge.vue'
 import { recordingTaskOptions } from './task-options'
 import CategorySelect from '../categories/CategorySelect.vue'
 import UiDialog from '../../ui/UiDialog.vue'
@@ -38,6 +40,12 @@ const plan = computed(() => plans.value.find(item => item.id === form.planId))
 const todos = computed(() => current.value.todos.filter(todo => activeTodo(todo) || todo.id === recording.todoId))
 const todo = computed(() => todos.value.find(item => item.id === form.todoId))
 const tasks = computed(() => plan.value ? recordingTaskOptions(plan.value) : [])
+const recent = computed(() => recording.open && !form.target
+  ? recentStandaloneActions(current.value, recording.categoryId || undefined) : [])
+function reuse(action: RecentAction) {
+  form.title = action.title
+  form.categoryId = action.categoryId
+}
 function startInstant() { return parseDateTimeInput(form.startAt, zone.value, exactStart.value) }
 function endInstant() { return parseDateTimeInput(form.endAt, zone.value, exactEnd.value) }
 const reference = computed(() => {
@@ -135,6 +143,14 @@ async function save() {
         <label v-if="plan" class="field"><span>{{ t('form.task') }}</span><select v-model="form.taskId" class="select" @change="changeTask"><option value="">{{ t('form.planNote') }}</option><option v-for="item in tasks" :key="item.id" :value="item.id">{{ item.label }}</option></select></label>
         <label v-else class="field"><span>{{ t('form.title') }}</span><input v-model="form.title" class="input" required /></label>
       </div>
+      <section v-if="recent.length" class="recent-actions" aria-labelledby="recent-actions-heading">
+        <p id="recent-actions-heading" class="small muted">{{ t('record.recentActions') }}</p>
+        <div class="recent-choices">
+          <button v-for="action in recent" :key="action.id" type="button" class="recent-choice" :title="action.title" :aria-pressed="form.title === action.title && form.categoryId === action.categoryId" @click="reuse(action)">
+            <CategoryBadge :category-id="action.categoryId" /><span class="recent-name">{{ action.title }}</span>
+          </button>
+        </div>
+      </section>
       <label class="field"><span>{{ t('form.content') }}</span><textarea v-model="form.content" class="textarea" :placeholder="t('form.contentPlaceholder')" :required="!form.taskId && Boolean(form.planId)" /></label>
       <label class="field"><span>{{ t('form.category') }}</span><CategorySelect v-model="form.categoryId" required /></label>
       <label v-if="plan" class="check-field"><input v-model="form.withTime" type="checkbox" /><span>{{ t(form.reference ? 'record.withReferenceTime' : 'form.withTime') }}</span></label>
@@ -155,4 +171,15 @@ async function save() {
     </form>
   </UiDialog>
 </template>
+<style scoped>
+.recent-actions { min-width: 0; }
+.recent-actions > p { margin: 0 0 .35rem; }
+.recent-choices { display: flex; align-items: stretch; gap: .4rem; overflow-x: auto; padding: .18rem; }
+.recent-choice { display: flex; align-items: center; flex: 0 0 auto; gap: .35rem; min-height: 2.5rem; max-width: 100%; padding: .35rem .65rem; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.recent-choice[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent); background: var(--subtle); }
+.recent-choice:hover, .recent-choice:focus-visible { background: var(--subtle); border-color: var(--accent); }
+.recent-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.recent-choice .category-badge { max-width: min(8rem, 35vw); margin: 0; }
+.recent-name { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; text-align: start; }
+</style>
 

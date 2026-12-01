@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>016 · 日常行动复记验收</title><main>
+<h1>从最近行动快速复记日常用时 · v3.14.0</h1><p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题与基线</a> · <a href="使用说明.html">使用说明</a></p>
+<p>在 4 月 9 日的时间页重新记录“地铁通勤”，一次选择即带入“出行”。保存新的 18 分钟区间后，导出存档核对，两天的记录各自保留原日期、区间与说明。新账户打开空白表单。计划、待办和旧版单向关联的待办记录不出现在独立行动中。<a href="基线/再记通勤.jsonl">旧版同一入口</a> · <a href="验收/再记通勤.jsonl">更新后</a> · <a href="验收/native-desktop/recent-action.png">桌面实测</a>。</p>
+<p>在窄屏用键盘从两个“取书”中选择“工作”，已填的 14 分钟与本次借书说明保留。英文界面用 Tab 可访问最靠右的第四个候选。修正了短标签“出行”被压到 33 像素导致文字裁切的问题，修正后测得标签与文字所需宽度均为 40 像素。<a href="验证过程/标签调整前.png">调整前</a> · <a href="验证过程/标签调整后.jsonl">宽度复测</a> · <a href="验收/窄屏同名行动.png">中文截图</a> · <a href="验收/窄屏键盘选择.png">英文截图</a>。</p>
+<h2>发布验收</h2><p>149 项单元、90 项 Chromium 全量测试通过。本轮 5 个浏览器用例另外连续运行两轮，10 次通过。版本清单、生成文件、严格类型和生产构建通过。从 Linux amd64 安装包解出程序实跑 29 项 Tauri 检查，独立 WebKitGTK 通过 9 项；另核对原生程序与生产前端的指纹。Windows、macOS、移动端原生程序本轮未实测。<a href="验收/最终单元.log">单元</a> · <a href="验收/最终浏览器.log">浏览器</a> · <a href="验收/专项复跑.log">专项复跑</a> · <a href="验收/iteration-016-native-build.log">打包</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p>
+</main></html>
