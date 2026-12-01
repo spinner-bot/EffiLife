@@ -23,11 +23,11 @@ export function activityRowId(entry: Pick<Activity, 'source' | 'id'>, view: 'his
   return view + '-' + entry.source + '-' + entry.id
 }
 
-export function useActivityReturn(view: 'history' | 'daily' | 'todo-time') {
+export function useActivityReturn(view: 'history' | 'daily' | 'todo-time', fallback?: () => HTMLElement | null) {
   const route = useRoute()
   function restoreRow() {
     if (!route.hash.startsWith('#' + view + '-')) return
-    const row = document.getElementById(route.hash.slice(1))
+    const row = document.getElementById(route.hash.slice(1)) || fallback?.()
     if (row) {
       row.focus({ preventScroll: true })
       row.scrollIntoView({ block: 'center' })

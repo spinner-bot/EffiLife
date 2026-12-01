@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { current } from '../../application/runtime'
 import type { TimeRecord } from '../../domain/models'
@@ -42,13 +42,14 @@ function endLabel(record: TimeRecord, startDay: string) {
   const end = clock(record.endAt, zone.value, 'shortOffset')
   return endDay === startDay ? end : calendarDate(endDay, { month: 'short', year: 'numeric' }) + ' · ' + end
 }
-useActivityReturn('todo-time')
+const summary = ref<HTMLElement | null>(null)
+useActivityReturn('todo-time', () => summary.value)
 </script>
 <template>
   <template v-if="todo && review">
     <PageHeader :title="todo.title" :eyebrow="t('todos.timeTitle')" :back="back" />
     <div class="stack">
-      <section class="panel panel-body task-time-summary">
+      <section ref="summary" class="panel panel-body task-time-summary" tabindex="-1" :aria-label="t('stats.recorded')">
         <div class="cluster spread"><div><p class="stat-label">{{ t('stats.recorded') }}</p><strong class="stat-value">{{ exactDuration(review.minutes) }}</strong></div>
           <span class="muted small">{{ t('todos.timeCount', { count: review.records.length }) }}</span></div>
         <p v-if="review.overlap" class="muted small">{{ t('todos.timeOverlap', { value: exactDuration(review.overlap) }) }}</p>
