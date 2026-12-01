@@ -4,6 +4,7 @@ import { execute } from '../../src/domain/engine'
 import { assertWorkspace } from '../../src/domain/validation'
 import type { WorkspaceCommand } from '../../src/domain/commands'
 import { todoDeadlineKey } from '../../src/domain/todo-deadline'
+import { nextTodoOccurrence } from '../../src/domain/todo-recurrence'
 import { todoAgenda } from '../../src/domain/todo-agenda'
 import { inboxMessages } from '../../src/domain/inbox'
 import { localTimeOccurrences, localTimestamp } from '../../src/domain/time'
@@ -87,6 +88,13 @@ it('rejects an obsolete draft after an ABA change, resnooze, rule edit, closure 
     expect(() => f.run(draft)).toThrow(change === 'zone' ? 'validation.deadlineZoneChanged' : 'validation.todoDeadlineChanged')
     expect(JSON.stringify(f.state)).toBe(before)
   }
+})
+
+it('keeps the original daily cadence when the next scheduled calendar day was skipped entirely', () => {
+  const f = setup(), todo = { ...f.state.todos[0]!, deadline: '2011-12-29T22:00:00Z',
+    recurrenceBaseDeadline: '2011-12-29T19:15:32.375Z', recurrence: { frequency:'day' as const, interval:1 } }
+  // Apia skipped December 30. The next local 09:15:32.375 is December 31.
+  expect(nextTodoOccurrence(todo, '2011-12-29T23:00:00Z', 'Pacific/Apia')?.at).toBe('2011-12-30T19:15:32.375Z')
 })
 
 it('preserves fractions on both sides of a repeated local hour and rejects a nonexistent local clock', () => {
