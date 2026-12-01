@@ -12,6 +12,7 @@ export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'home', component: HomeView, meta: { title: 'nav.home' } },
+    { path: '/history', name: 'history', component: () => import('./features/history/HistoryView.vue'), meta: { title: 'history.title' } },
     { path: '/plans', name: 'plans', component: () => import('./features/plans/PlansView.vue'), meta: { title: 'nav.plans' } },
     { path: '/plans/:id', name: 'plan', component: () => import('./features/plans/PlanDetailView.vue'), meta: { title: 'nav.plans' } },
     { path: '/time', name: 'time', component: () => import('./features/time/TimeView.vue'), meta: { title: 'nav.time' } },
