@@ -1,0 +1,8 @@
+{
+  "directory": ".cache/delivery/EffiLife-3.16.0-bda2d54d-linux-amd64",
+  "archive": ".cache/delivery/EffiLife-3.16.0-bda2d54d-linux-amd64.zip",
+  "sha256": "534fad5440b5c11ee10dd86e8bd24b88c51d9c5e9ca36795e642f55c4e1e594b",
+  "bytes": 188521425,
+  "payloadFiles": 1346,
+  "packagedFromCommit": "bda2d54dcfc228911e5b5376c1fa4e4e7dd25614"
+}
