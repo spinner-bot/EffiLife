@@ -1,0 +1,53 @@
+
+> effilife@3.13.1 test:browser
+> playwright test recent-actions.spec.ts --output .cache/iteration-016-red
+
+[WebServer] (node:1986787) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:1986991) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/recent-actions.spec.ts:5:1 › reuses only the name and category of a recent commute when recording another day (12.0s)
+
+
+  1) tests/browser/recent-actions.spec.ts:5:1 › reuses only the name and category of a recent commute when recording another day
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog').getByRole('button', { name: /地铁通勤/ })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog').getByRole('button', { name: /地铁通勤/ }) with timeout 10000ms
+      - waiting for getByRole('dialog').getByRole('button', { name: /地铁通勤/ })
+
+
+      15 |   const dialog = page.getByRole('dialog')
+      16 |   const reuse = dialog.getByRole('button', { name: /地铁通勤/ })
+    > 17 |   await expect(reuse).toBeVisible()
+         |                       ^
+      18 |   await expect(reuse).toContainText('出行')
+      19 |   await reuse.click()
+      20 |   await expect(dialog.getByLabel('名称', { exact: true })).toHaveValue('地铁通勤')
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/recent-actions.spec.ts:17:23
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-016-red/recent-actions-reuses-only-3c293--when-recording-another-day/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-016-red/recent-actions-reuses-only-3c293--when-recording-another-day/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-016-red/recent-actions-reuses-only-3c293--when-recording-another-day/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-016-red/recent-actions-reuses-only-3c293--when-recording-another-day/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/recent-actions.spec.ts:5:1 › reuses only the name and category of a recent commute when recording another day
