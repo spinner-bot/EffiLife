@@ -78,19 +78,23 @@ function changeTask() {
   form.complete = false
 }
 function useReference() {
-  if (!reference.value) return
-  form.startAt = dateTimeInput(reference.value.startAt, current.value.preferences.timeZone)
-  form.endAt = dateTimeInput(reference.value.endAt, current.value.preferences.timeZone)
+  const selected = reference.value
+  if (!selected) return
+  exactStart.value = selected.startAt
+  exactEnd.value = selected.endAt
+  form.startAt = dateTimeInput(selected.startAt, zone.value)
+  form.endAt = dateTimeInput(selected.endAt, zone.value)
   form.withTime = true
   form.reference = true
 }
 function setDuration(event: Event) {
   durationInput.value = (event.target as HTMLInputElement).value
   const minutes = Number(durationInput.value)
-  if (!Number.isInteger(minutes) || minutes <= 0 || !form.endAt) return
+  if (!Number.isFinite(minutes) || minutes <= 0 || !form.endAt) return
   try {
-    const end = parseDateTimeInput(form.endAt, current.value.preferences.timeZone)
-    form.startAt = dateTimeInput(new Date(Date.parse(end) - minutes * 60000).toISOString(), current.value.preferences.timeZone)
+    const start = new Date(Date.parse(endInstant()) - Math.round(minutes * 60000)).toISOString()
+    exactStart.value = start
+    form.startAt = dateTimeInput(start, zone.value)
     form.reference = false
   } catch (failure) { error.value = errorMessage(failure) }
 }
@@ -104,7 +108,8 @@ async function save() {
   saving.value = true
   try {
     const endAt = endInstant()
-    if (form.withTime && (!durationInput.value || elapsed.value <= 0 || Math.abs(Number(durationInput.value) - elapsed.value) > 1e-6)) throw new DomainError('validation.durationMismatch')
+    const enteredMinutes = Number(durationInput.value)
+    if (form.withTime && (!Number.isFinite(enteredMinutes) || enteredMinutes <= 0 || elapsed.value <= 0 || Math.abs(enteredMinutes - elapsed.value) > 1e-6)) throw new DomainError('validation.durationMismatch')
     await dispatch({
       type: 'recordAction', title: form.title || undefined, content: form.content,
       planId: form.planId || undefined, taskId: form.taskId || undefined,
@@ -113,7 +118,7 @@ async function save() {
       occurredAt: endAt,
       startAt: form.withTime ? startInstant() : undefined,
       endAt: form.withTime ? endAt : undefined,
-      expectedMinutes: form.withTime ? Number(durationInput.value) : undefined,
+      expectedMinutes: form.withTime ? enteredMinutes : undefined,
       timing: form.reference ? 'confirmed-reference' : 'actual',
     }, operationId)
     recording.open = false
@@ -137,7 +142,7 @@ async function save() {
         <div class="form-grid">
           <label class="field"><span>{{ t('form.start') }}</span><input v-model="form.startAt" class="input" type="datetime-local" required @input="form.reference = false" /></label>
           <label class="field"><span>{{ t('form.end') }}</span><input v-model="form.endAt" class="input" type="datetime-local" required @input="form.reference = false" /></label>
-          <label class="field"><span>{{ t('form.duration') }} · {{ t('common.minutes', { value: '' }).trim() }}</span><input class="input" type="number" min="1" step="1" :value="durationInput" required @input="setDuration" /></label>
+          <label class="field"><span>{{ t('form.duration') }} · {{ t('common.minutes', { value: '' }).trim() }}</span><input class="input" type="number" min="0" step="any" :value="durationInput" required @input="setDuration" /></label>
         </div>
         <div v-if="reference" class="notice stack"><p>{{ t('record.reference', { minutes: Math.round(reference.minutes) }) }}</p><UiButton variant="ghost" @click="useReference"><Icon name="timer" :size="17" />{{ t('record.useReference') }}</UiButton></div>
         <p v-if="form.reference" class="small muted">{{ t('record.referenceConfirmed') }}</p>
