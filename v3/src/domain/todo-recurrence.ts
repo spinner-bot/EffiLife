@@ -1,20 +1,18 @@
 import type { Todo, TodoRecurrence } from './models'
-import { dateKey, zonedInstant } from './time'
+import { dateKey, localTimestamp, zonedInstant } from './time'
 import { requireCondition } from './errors'
 
 export function assertRecurrence(value: TodoRecurrence): void {
   requireCondition(value && ['day', 'week', 'month'].includes(value.frequency) && Number.isSafeInteger(value.interval) && value.interval > 0, 'validation.invalidRecurrence')
   requireCondition(value.anchorDay === undefined || Number.isInteger(value.anchorDay) && value.anchorDay >= 1 && value.anchorDay <= 31, 'validation.invalidRecurrence')
 }
-function localClock(value: string, zone: string) {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(value))
-  return parts.find(part => part.type === 'hour')!.value + ':' + parts.find(part => part.type === 'minute')!.value
-}
 function resolveLocal(date: string, clock: string, zone: string): string {
   // If a spring transition removes the local clock time, use the first valid
   // minute after it; never silently convert it to a different calendar date.
-  const desired = Date.parse(date + 'T' + clock + ':00Z')
-  for (let offset = 0; offset <= 180; offset++) {
+  const local = date + 'T' + clock
+  try { return zonedInstant(local, zone) } catch { /* Fall through for a missing clock time. */ }
+  const desired = Date.parse(local.slice(0, 16) + ':00Z')
+  for (let offset = 1; offset <= 180; offset++) {
     const local = new Date(desired + offset * 60000).toISOString().slice(0, 16)
     try { return zonedInstant(local, zone) } catch { /* Try the next local minute. */ }
   }
@@ -28,7 +26,7 @@ export function nextTodoOccurrence(todo: Todo, completedAt: string, timeZone: st
   const date = dateKey(base, timeZone), today = dateKey(completedAt, timeZone)
   const [year, month, day] = date.split('-').map(Number) as [number, number, number]
   const [nowYear, nowMonth] = today.split('-').map(Number) as [number, number]
-  const clock = localClock(base, timeZone)
+  const clock = localTimestamp(base, timeZone).slice(11)
   const anchorDay = rule.anchorDay || day
   const stepDays = rule.interval * (rule.frequency === 'week' ? 7 : 1)
   let steps = rule.frequency === 'month'

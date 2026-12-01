@@ -135,7 +135,19 @@ export function overlapMinutes(records: TimeRecord[], date: string, timeZone: st
   return intervals.reduce((sum, [from, until]) => sum + (until - from) / 60000, 0) - unionMinutes(intervals)
 }
 
-/** All occurrences of the local minute, including both sides of a repeated hour. */
+/** Local civil timestamp at the stored precision, suitable for datetime-local. */
+export function localTimestamp(value: string, timeZone: string): string {
+  const date = new Date(value)
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(date)
+  const field = (name: string) => parts.find(part => part.type === name)!.value
+  const minute = field('year').padStart(4, '0') + '-' + field('month') + '-' + field('day') + 'T' + field('hour') + ':' + field('minute')
+  const ms = date.getUTCMilliseconds()
+  if (!ms && field('second') === '00') return minute
+  return minute + ':' + field('second') + (ms ? '.' + String(ms).padStart(3, '0') : '')
+}
+
+/** All occurrences of the local time, including both sides of a repeated hour. */
 export function localTimeOccurrences(value: string, timeZone: string): string[] {
   const first = zonedInstant(value, timeZone)
   const center = Date.parse(first)
@@ -148,9 +160,10 @@ export function localTimeOccurrences(value: string, timeZone: string): string[] 
 }
 
 export function zonedInstant(value: string, timeZone: string, preferredInstant?: string): string {
-  requireCondition(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value), 'validation.invalidTime')
-  const desired = Date.parse(value + 'Z')
-  requireCondition(Number.isFinite(desired), 'validation.invalidTime')
+  requireCondition(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/.test(value), 'validation.invalidTime')
+  const parsed = Date.parse(value + 'Z')
+  requireCondition(Number.isFinite(parsed), 'validation.invalidTime')
+  const desired = Math.floor(parsed / 1000) * 1000
   const formatter = new Intl.DateTimeFormat('en-GB', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
   })
@@ -171,6 +184,6 @@ export function zonedInstant(value: string, timeZone: string, preferredInstant?:
     candidate = adjusted
   }
   requireCondition(localAsUTC(candidate) === desired && new Date(desired).toISOString().slice(0, 16) === value.slice(0, 16), 'validation.invalidTime')
-  return new Date(candidate).toISOString()
+  return new Date(candidate + (parsed - desired)).toISOString()
 }
 
