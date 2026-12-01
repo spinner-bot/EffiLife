@@ -8,7 +8,7 @@ import { activeTodo } from '../../domain/todos'
 import { newItemCategory } from '../../domain/category-default'
 import { dateTimeInput, defaultRecordEnd, parseDateTimeInput } from '../../ui/datetime'
 import { recording, confirmAction, notify } from '../../ui/state'
-import { t, errorMessage } from '../../i18n'
+import { t, exactDuration, recordClock, errorMessage } from '../../i18n'
 import CategorySelect from '../categories/CategorySelect.vue'
 import UiDialog from '../../ui/UiDialog.vue'
 import UiButton from '../../ui/UiButton.vue'
@@ -142,10 +142,10 @@ async function save() {
         <div class="form-grid">
           <label class="field"><span>{{ t('form.start') }}</span><input v-model="form.startAt" class="input" type="datetime-local" required @input="form.reference = false" /></label>
           <label class="field"><span>{{ t('form.end') }}</span><input v-model="form.endAt" class="input" type="datetime-local" required @input="form.reference = false" /></label>
-          <label class="field"><span>{{ t('form.duration') }} · {{ t('common.minutes', { value: '' }).trim() }}</span><input class="input" type="number" min="0" step="any" :value="durationInput" required @input="setDuration" /></label>
+          <label class="field"><span>{{ t(form.reference ? 'record.referenceDurationLabel' : 'form.duration') }} · {{ t('common.minutes', { value: '' }).trim() }}</span><input class="input" type="number" min="0" step="any" :value="durationInput" required @input="setDuration" /></label>
         </div>
-        <div v-if="reference" class="notice stack"><p>{{ t('record.reference', { minutes: Math.round(reference.minutes) }) }}</p><UiButton variant="ghost" @click="useReference"><Icon name="timer" :size="17" />{{ t('record.useReference') }}</UiButton></div>
-        <p v-if="form.reference" class="small muted">{{ t('record.referenceConfirmed') }}</p>
+        <div v-if="reference" class="notice stack"><p>{{ Number.isInteger(reference.minutes) ? t('record.reference', { minutes: reference.minutes }) : t('record.referencePrecise', { duration: exactDuration(reference.minutes) }) }}</p><UiButton variant="ghost" @click="useReference"><Icon name="timer" :size="17" />{{ t('record.useReference') }}</UiButton></div>
+        <p v-if="elapsed > 0" class="small muted" aria-live="polite"><span v-if="form.reference">{{ t('record.referenceConfirmed') }} · </span>{{ exactDuration(elapsed) }}<br>{{ recordClock(startInstant(), zone) }} – {{ recordClock(endInstant(), zone) }}</p>
       </div>
       <label v-if="form.taskId" class="check-field"><input v-model="form.complete" type="checkbox" /><span>{{ t('form.markComplete') }}</span></label>
       <label v-if="todo && todo.status !== 'completed'" class="check-field"><input v-model="form.complete" type="checkbox" /><span>{{ t('record.completeTodo') }}</span></label>
