@@ -1,5 +1,5 @@
 import type { Workspace, Plan } from './models'
-import { recordedMinutes, unionMinutes, dayBounds } from './time'
+import { recordedMinutes, recordInterval, recordTimeTotals, unionMinutes, dayBounds } from './time'
 
 export function daySummary(workspace: Workspace, date: string) {
   const zone = workspace.preferences.timeZone
@@ -14,7 +14,16 @@ export function daySummary(workspace: Workspace, date: string) {
     categories,
   }
 }
+function planRecords(workspace: Workspace, plan: Plan, taskId?: string) {
+  return workspace.records.filter(record => record.planId === plan.id && (taskId === undefined || record.taskId === taskId))
+}
+
 export function planMinutes(workspace: Workspace, plan: Plan, taskId?: string) {
-  return unionMinutes(workspace.records.filter(record => record.planId === plan.id && (!taskId || record.taskId === taskId))
-    .map(record => [Date.parse(record.startAt), Date.parse(record.endAt)]))
+  return unionMinutes(planRecords(workspace, plan, taskId).map(recordInterval))
+}
+
+export function planTaskReview(workspace: Workspace, plan: Plan, taskId: string) {
+  const records = planRecords(workspace, plan, taskId).sort((a, b) => Date.parse(b.startAt) - Date.parse(a.startAt))
+  const logs = plan.logs.filter(log => log.taskId === taskId).sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))
+  return { records, logs, ...recordTimeTotals(records) }
 }

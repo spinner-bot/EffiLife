@@ -1,0 +1,53 @@
+
+> effilife@3.11.0 test:browser
+> playwright test plan-task-detail.spec.ts --output .cache/iteration-013-before
+
+[WebServer] (node:1908903) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:1909088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/plan-task-detail.spec.ts:5:1 › opens an untimed task from its tree title without including a sibling’s time or progress (11.5s)
+
+
+  1) tests/browser/plan-task-detail.spec.ts:5:1 › opens an untimed task from its tree title without including a sibling’s time or progress
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('[data-node-id="citations"]').getByRole('link', { name: '核对引文', exact: true })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('[data-node-id="citations"]').getByRole('link', { name: '核对引文', exact: true }) with timeout 10000ms
+      - waiting for locator('[data-node-id="citations"]').getByRole('link', { name: '核对引文', exact: true })
+
+
+      15 |   await page.goto('/#/plans/publication')
+      16 |   const source = page.locator('[data-node-id="citations"]').getByRole('link', { name: '核对引文', exact: true })
+    > 17 |   await expect(source).toBeVisible()
+         |                        ^
+      18 |   await source.click()
+      19 |   await expect(page.getByRole('heading', { name: '核对引文', exact: true })).toBeVisible()
+      20 |   await expect(page.getByText('已核对三条出处', { exact: true })).toBeVisible()
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/plan-task-detail.spec.ts:17:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-013-before/plan-task-detail-opens-an--7e687--sibling’s-time-or-progress/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-013-before/plan-task-detail-opens-an--7e687--sibling’s-time-or-progress/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-013-before/plan-task-detail-opens-an--7e687--sibling’s-time-or-progress/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-013-before/plan-task-detail-opens-an--7e687--sibling’s-time-or-progress/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/plan-task-detail.spec.ts:5:1 › opens an untimed task from its tree title without including a sibling’s time or progress

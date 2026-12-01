@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>013 · 计划子项详情验收</title><main>
+<h1>从计划树查看子项进展与投入 · v3.12.0</h1><p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">设计与基线</a> · <a href="使用说明.html">使用说明</a></p>
+<h2>从“核对引文”看见它自己的进展</h2>
+<p>使用同一份旧存档，同一脚本在 v3.11.0 点击子项标题后仍显示两条日志，统计混入另一项投入的 20 分钟。在 v3.12.0 点击后看到“已核对三条出处”和 0 分钟。以键盘重新打开、补记、刷新再返回，焦点落回原子项。<a href="基线/从树查看子项.jsonl">升级前</a> · <a href="验收/从树查看子项.jsonl">升级后</a> · <a href="验收/窄屏子项.png">390 像素窄屏</a> · <a href="验收/native-desktop/plan-task.png">Linux 桌面</a>。</p>
+<p>同名子项分别接收自己的日志。记录进展时可取消计时；导出存档后验证仍为进行中、没有新增用时。日期精度的旧日志只显示日期，小时精度的显示约略时刻。归档计划的子项可以查阅。从行动历史打开日志、进入子项再返回，原高亮和检索位置均可恢复。</p>
+<p>两段投入覆盖 20 分钟和 15 分钟，其中重叠 10 分钟；再加 30 条各 1 秒的独立记录，累计为 25 分钟 30 秒，其中 15 分钟属于已确认参考。直接点日志的“查看时间”可打开第 31 条以后的关联记录；从展开的用时列表返回可保留展开位置。另测了已删除子项、误传入分组和不存在的子项。<a href="验收/专项交互.log">专项测试</a>。</p>
+<h2>发布验收</h2><p>最终源码通过 141 项单元测试和 80 项 Chromium 测试，版本、生成文件、严格类型及生产构建通过。用解包后的 Linux amd64 可执行程序通过 26 项 Tauri 检查，独立 WebKitGTK 通过 9 项。核对了安装包 SHA-256、实际受测程序及前端文件指纹。Windows、macOS、移动端原生程序本轮未实测。<a href="验收/最终单元.log">单元测试</a> · <a href="验收/最终浏览器.log">Chromium</a> · <a href="验收/iteration-013-native-build.log">生产构建与打包</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p>
+</main></html>

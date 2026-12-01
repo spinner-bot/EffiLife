@@ -18,6 +18,7 @@ export const router = createRouter({
     { path: '/history', name: 'history', component: () => import('./features/history/HistoryView.vue'), meta: { title: 'history.title' } },
     { path: '/plans', name: 'plans', component: () => import('./features/plans/PlansView.vue'), meta: { title: 'nav.plans' } },
     { path: '/plans/:id', name: 'plan', component: () => import('./features/plans/PlanDetailView.vue'), meta: { title: 'nav.plans' } },
+    { path: '/plans/:id/tasks/:taskId', name: 'plan-task', component: () => import('./features/plans/PlanTaskView.vue'), meta: { title: 'plans.taskReview' } },
     { path: '/time', name: 'time', component: () => import('./features/time/TimeView.vue'), meta: { title: 'nav.time' } },
     { path: '/time/records/:id', name: 'record', component: () => import('./features/time/RecordDetailView.vue'), meta: { title: 'time.records' } },
     { path: '/todos', name: 'todos', component: () => import('./features/todos/TodosView.vue'), meta: { title: 'nav.todos' } },
@@ -37,6 +38,8 @@ export const router = createRouter({
     if (to.name === 'time' && to.hash.startsWith('#daily-')) return false
     if (to.name === 'todo-time' && to.hash.startsWith('#todo-time-')) return false
     if (to.name === 'todos' && to.hash.startsWith('#todo-total-')) return false
+    if (to.name === 'plan' && to.hash.startsWith('#plan-row-')) return false
+    if (to.name === 'plan-task' && to.hash.startsWith('#task-record-')) return false
     return saved || (to.path === from.path ? {} : { top: 0 })
   },
 })
