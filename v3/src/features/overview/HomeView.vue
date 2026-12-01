@@ -37,7 +37,7 @@ async function completeTodo(id: string) {
   </div>
   <div class="dashboard-grid">
     <div class="dashboard-left">
-      <Panel :title="t('home.timeTitle')" :subtitle="calendarDate(date, { weekday: 'long' })"><template #actions><RouterLink to="/time" class="text-link">{{ t('home.viewTime') }}<Icon name="arrow" :size="16" /></RouterLink></template><TimeOverview :date="date" /></Panel>
+      <Panel :title="t('home.timeTitle')" :subtitle="calendarDate(date, { weekday: 'long' })"><template #actions><div class="cluster"><RouterLink to="/weekly" class="text-link">{{ t('weekly.title') }}</RouterLink><RouterLink to="/time" class="text-link">{{ t('home.viewTime') }}<Icon name="arrow" :size="16" /></RouterLink></div></template><TimeOverview :date="date" /></Panel>
       <Panel :title="t('home.activePlans')">
         <template #actions><RouterLink to="/plans" class="text-link">{{ t('home.viewPlans') }}<Icon name="arrow" :size="16" /></RouterLink></template>
         <template v-if="plans.length"><RouterLink v-for="plan in plans.slice(0, 4)" :key="plan.id" :to="'/plans/' + plan.id" class="list-row">
