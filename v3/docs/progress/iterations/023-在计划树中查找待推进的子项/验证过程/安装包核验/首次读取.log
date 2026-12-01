@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/data/Users/zrh/repo/EffiLife/v3/docs/progress/iterations/023-在计划树中查找待推进的子项/验收/核验构建.py", line 48, in <module>
+    assert hashes == [native["applicationSha256"]] == [sha256(ROOT / native["application"])]
+AssertionError
