@@ -21,17 +21,22 @@ function page(value: unknown) {
   return typeof value === 'string' && /^[1-9]\d{0,5}$/.test(value) ? Number(value) : 1
 }
 const planPage = computed(() => page(route.query.planPage)), evidencePage = computed(() => page(route.query.evidencePage))
-const visible = computed(() => props.plans.slice(0, planPage.value * 8))
+const visible = computed(() => {
+  const first = props.plans.slice(0, planPage.value * 8)
+  if (active.value && !first.includes(active.value)) first.push(active.value)
+  return first
+})
 const showLogs = computed(() => Boolean(active.value?.logs.length && (route.query.planView !== 'time' || !active.value.sources.length)))
 function update(plan?: string, view?: 'time' | 'logs', evidence = 1, groups = planPage.value) {
   return router.replace({ name: report.value, query: { ...route.query, ...props.period, plan, planView: view,
     evidencePage: evidence > 1 ? String(evidence) : undefined, planPage: groups > 1 ? String(groups) : undefined } })
 }
 async function morePlans() {
-  const offset = visible.value.length
-  await update(active.value?.plan.id, showLogs.value ? 'logs' : 'time', evidencePage.value, planPage.value + 1)
+  const shown = new Set(visible.value.map(item => item.plan.id))
+  await update(active.value?.plan.id, active.value ? (showLogs.value ? 'logs' : 'time') : undefined, evidencePage.value, planPage.value + 1)
   await nextTick()
-  list.value?.querySelectorAll<HTMLButtonElement>('.report-plan-toggle')[offset]?.focus()
+  const next = visible.value.find(item => !shown.has(item.plan.id))
+  if (next) document.getElementById('report-plan-' + next.plan.id)?.focus()
 }
 async function moreEvidence() {
   const offset = evidencePage.value * 12
@@ -56,7 +61,7 @@ useActivityReturn('plan-evidence', () => list.value?.querySelector<HTMLButtonEle
     <div ref="list" class="plan-review" tabindex="-1">
       <p v-if="!plans.length" class="small muted empty-report">{{ t('reports.noPlans') }}</p>
       <div v-for="item in visible" :key="item.plan.id" class="report-plan">
-        <button class="report-plan-toggle" type="button" :aria-expanded="item === active"
+        <button :id="'report-plan-' + item.plan.id" class="report-plan-toggle" type="button" :aria-expanded="item === active"
           :aria-controls="item === active ? 'period-plan-' + item.plan.id : undefined" @click="update(item === active ? undefined : item.plan.id)">
           <span class="plan-identity"><strong>{{ item.plan.title }}</strong><small>{{ t('reports.planLogs', { count: item.logs.length }) }}<template v-if="item.untimed"> · {{ t('reports.untimedCount', { count: item.untimed }) }}</template><template v-if="item.plan.archivedAt"> · {{ t('plans.archived') }}</template></small></span>
           <span class="plan-total">{{ exactDuration(item.minutes) }}<Icon :name="item === active ? 'expand' : 'next'" :size="16" /></span>

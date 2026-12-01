@@ -33,7 +33,8 @@ const weekdays = computed(() => {
   return Array.from({ length: 7 }, (_, offset) => format.format(Date.UTC(2024, 0, 7 + current.value.preferences.weekStartsOn + offset)))
 })
 function selectMonth(value?: string) {
-  return router.push({ name: 'monthly', query: { ...route.query, month: value, category: undefined, sources: undefined } })
+  return router.push({ name: 'monthly', query: { ...route.query, month: value, category: undefined, sources: undefined,
+    plan: undefined, planPage: undefined, planView: undefined, evidencePage: undefined } })
 }
 function changeMonth(event: Event) {
   const input = event.target as HTMLInputElement
