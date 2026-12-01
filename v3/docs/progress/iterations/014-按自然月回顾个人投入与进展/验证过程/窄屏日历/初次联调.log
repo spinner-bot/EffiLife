@@ -1,0 +1,22 @@
+
+> effilife@3.12.0 test:browser
+> playwright test monthly-review.spec.ts weekly-review.spec.ts todo-time.spec.ts --output .cache/iteration-014-focused
+
+[WebServer] (node:1942520) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 2 workers
+
+(node:1942705) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1942706) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/todo-time.spec.ts:5:1 › a to-do total opens its sessions across dates, including legacy one-way links (1.8s)
+  ✓  1 tests/browser/monthly-review.spec.ts:5:1 › reviews one calendar month across partial weeks and returns from leap day to that month (1.8s)
+  ✓  4 tests/browser/todo-time.spec.ts:70:1 › an expanded report keeps the older session in view after reload and updates after its deletion (2.3s)
+  ✓  5 tests/browser/todo-time.spec.ts:99:1 › empty and missing reports recover while a completed task retains its history return path (3.0s)
+  ✓  3 tests/browser/todo-time.spec.ts:34:1 › archived task shows time across midnight and the repeated hour and can revisit either source day (6.1s)
+  ✓  7 tests/browser/weekly-review.spec.ts:61:1 › first weekday persists and empty weeks have seven readable days (847ms)
+  ✓  6 tests/browser/weekly-review.spec.ts:4:1 › weekly time and event counts explain themselves through their original sources (6.0s)
+
+  7 passed (14.5s)
