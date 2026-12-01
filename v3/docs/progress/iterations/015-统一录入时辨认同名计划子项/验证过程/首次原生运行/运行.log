@@ -1,0 +1,31 @@
+Starting actual Tauri desktop smoke: /data/Users/zrh/repo/EffiLife/v3/.cache/desktop-package-3.13.1/usr/bin/effilife-desktop
+Traceback (most recent call last):
+  File "/data/Users/zrh/repo/EffiLife/v3/tests/native/desktop_smoke.py", line 337, in <module>
+    main()
+  File "/data/Users/zrh/repo/EffiLife/v3/tests/native/desktop_smoke.py", line 116, in main
+    driver.click(driver.element(".activity-row"))
+  File "/data/Users/zrh/repo/EffiLife/v3/tests/native/webdriver.py", line 52, in element
+    return self.call("POST", "/element", {"using": "css selector", "value": selector})
+  File "/data/Users/zrh/repo/EffiLife/v3/tests/native/webdriver.py", line 30, in call
+    return self.request(method, "/session/" + self.session + path, payload)
+  File "/data/Users/zrh/repo/EffiLife/v3/tests/native/webdriver.py", line 21, in request
+    with urllib.request.urlopen(request, timeout=40) as response:
+  File "/usr/lib/python3.10/urllib/request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+  File "/usr/lib/python3.10/urllib/request.py", line 519, in open
+    response = self._open(req, data)
+  File "/usr/lib/python3.10/urllib/request.py", line 536, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+  File "/usr/lib/python3.10/urllib/request.py", line 496, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.10/urllib/request.py", line 1377, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+  File "/usr/lib/python3.10/urllib/request.py", line 1352, in do_open
+    r = h.getresponse()
+  File "/usr/lib/python3.10/http/client.py", line 1395, in getresponse
+    response.begin()
+  File "/usr/lib/python3.10/http/client.py", line 323, in begin
+    version, status, reason = self._read_status()
+  File "/usr/lib/python3.10/http/client.py", line 292, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response

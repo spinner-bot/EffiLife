@@ -1,0 +1,21 @@
+
+> effilife@3.13.0 test:browser
+> playwright test record-task-path.spec.ts plan-task-detail.spec.ts --output .cache/iteration-015-targeted
+
+[WebServer] (node:1963626) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 2 workers
+
+(node:1963809) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1963810) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/plan-task-detail.spec.ts:20:1 › opens an untimed task from its tree title without including a sibling’s time or progress (1.8s)
+  ✓  2 tests/browser/plan-task-detail.spec.ts:44:1 › captures progress on the correct same-name item on a narrow screen and leaves it in progress (1.8s)
+  ✓  3 tests/browser/plan-task-detail.spec.ts:79:1 › reads archived logs at their original precision and retains the route back to action history (1.5s)
+  ✓  4 tests/browser/plan-task-detail.spec.ts:102:1 › keeps overlapping actual and confirmed time distinct and restores a paged source record (2.3s)
+  ✓  5 tests/browser/plan-task-detail.spec.ts:138:1 › a deleted item, a group or an unknown task gives a working return to the plan (1.5s)
+  ✓  6 tests/browser/record-task-path.spec.ts:5:1 › identifies the intended same-name task by group inside unified recording and saves progress there (2.2s)
+
+  6 passed (7.6s)

@@ -1,14 +1,26 @@
 import type { Plan, PlanNode } from '../../domain/models'
 export interface TreeRow { node: PlanNode; depth: number }
 export function flattenTree(plan: Plan, collapsed: Set<string>, omitted = new Set<string>()): TreeRow[] {
-  const rows: TreeRow[] = []
-  const visit = (parentId: string | null, depth: number) => {
-    for (const node of plan.nodes.filter(item => item.parentId === parentId && !item.deletedAt && !omitted.has(item.id)).sort((a, b) => a.order - b.order)) {
-      rows.push({ node, depth })
-      if (node.kind !== 'task' && !collapsed.has(node.id)) visit(node.id, depth + 1)
-    }
+  const children = new Map<string | null, PlanNode[]>()
+  for (const node of plan.nodes) {
+    if (node.deletedAt || omitted.has(node.id)) continue
+    const siblings = children.get(node.parentId)
+    if (siblings) siblings.push(node)
+    else children.set(node.parentId, [node])
   }
-  visit(null, 0)
+  const rows: TreeRow[] = [], pending: TreeRow[] = []
+  function addChildren(parentId: string | null, depth: number) {
+    const siblings = children.get(parentId)
+    if (!siblings) return
+    siblings.sort((a, b) => a.order - b.order)
+    for (let i = siblings.length - 1; i >= 0; i--) pending.push({ node: siblings[i]!, depth })
+  }
+  addChildren(null, 0)
+  while (pending.length) {
+    const row = pending.pop()!
+    rows.push(row)
+    if (row.node.kind !== 'task' && !collapsed.has(row.node.id)) addChildren(row.node.id, row.depth + 1)
+  }
   return rows
 }
 /** A vertical gap has several possible parents; horizontal movement selects depth. */
