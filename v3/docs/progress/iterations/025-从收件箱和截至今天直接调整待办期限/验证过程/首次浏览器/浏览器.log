@@ -1,0 +1,146 @@
+
+> effilife@3.22.0 test:browser
+> playwright test todo-reschedule.spec.ts --workers=2 --output=.cache/iteration-025-first
+
+[WebServer] (node:2262895) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 2 workers
+
+(node:2263076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2263077) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/todo-reschedule.spec.ts:68:36 › monthly rescheduling survives an archive transfer with future scope false (1.9s)
+(node:2263395) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/browser/todo-reschedule.spec.ts:68:36 › monthly rescheduling survives an archive transfer with future scope true (1.7s)
+(node:2263532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/todo-reschedule.spec.ts:18:1 › moves an overdue reminder to tomorrow without losing its seconds, history, or the open agenda in another window (7.0s)
+  ✘  4 tests/browser/todo-reschedule.spec.ts:99:1 › selects an exact occurrence in English and rejects a skipped hour or an older schedule after another window saves (1.0m)
+
+
+  1) tests/browser/todo-reschedule.spec.ts:68:36 › monthly rescheduling survives an archive transfer with future scope false
+
+    Error: locator.fill: Error: strict mode violation: getByRole('dialog').getByLabel('新截止时间') resolved to 2 elements:
+        1) <input step="any" required="" class="input" data-v-47bfb87a="" type="datetime-local"/> aka getByRole('textbox', { name: '新截止时间' })
+        2) <input type="checkbox" data-v-47bfb87a=""/> aka getByRole('checkbox', { name: '后续也按新截止时间重复' })
+
+    Call log:
+      - waiting for getByRole('dialog').getByLabel('新截止时间')
+
+
+      75 |   await page.getByRole('button', { name: /调整截止时间/ }).click()
+      76 |   const form = page.getByRole('dialog')
+    > 77 |   await form.getByLabel('新截止时间').fill('2026-02-02T10:20:49.501')
+         |                                  ^
+      78 |   const future = form.getByRole('checkbox', { name: '后续也按新截止时间重复' })
+      79 |   await expect(future).not.toBeChecked()
+      80 |   if (series) await future.check()
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/todo-reschedule.spec.ts:77:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-025-first/todo-reschedule-monthly-re-dd2e2-fer-with-future-scope-false/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-025-first/todo-reschedule-monthly-re-dd2e2-fer-with-future-scope-false/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-025-first/todo-reschedule-monthly-re-dd2e2-fer-with-future-scope-false/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-025-first/todo-reschedule-monthly-re-dd2e2-fer-with-future-scope-false/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/todo-reschedule.spec.ts:68:36 › monthly rescheduling survives an archive transfer with future scope true
+
+    Error: locator.fill: Error: strict mode violation: getByRole('dialog').getByLabel('新截止时间') resolved to 2 elements:
+        1) <input step="any" required="" class="input" data-v-47bfb87a="" type="datetime-local"/> aka getByRole('textbox', { name: '新截止时间' })
+        2) <input type="checkbox" data-v-47bfb87a=""/> aka getByRole('checkbox', { name: '后续也按新截止时间重复' })
+
+    Call log:
+      - waiting for getByRole('dialog').getByLabel('新截止时间')
+
+
+      75 |   await page.getByRole('button', { name: /调整截止时间/ }).click()
+      76 |   const form = page.getByRole('dialog')
+    > 77 |   await form.getByLabel('新截止时间').fill('2026-02-02T10:20:49.501')
+         |                                  ^
+      78 |   const future = form.getByRole('checkbox', { name: '后续也按新截止时间重复' })
+      79 |   await expect(future).not.toBeChecked()
+      80 |   if (series) await future.check()
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/todo-reschedule.spec.ts:77:34
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-025-first/todo-reschedule-monthly-re-2a1c6-sfer-with-future-scope-true/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-025-first/todo-reschedule-monthly-re-2a1c6-sfer-with-future-scope-true/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-025-first/todo-reschedule-monthly-re-2a1c6-sfer-with-future-scope-true/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-025-first/todo-reschedule-monthly-re-2a1c6-sfer-with-future-scope-true/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/browser/todo-reschedule.spec.ts:99:1 › selects an exact occurrence in English and rejects a skipped hour or an older schedule after another window saves
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.waitForEvent: Test timeout of 60000ms exceeded.
+    =========================== logs ===========================
+    waiting for event "download"
+    ============================================================
+
+       at ../helpers/workspace-archive.ts:16
+
+      14 | export async function exportForTest(page: Page): Promise<Workspace> {
+      15 |   await page.goto('/#/more/settings')
+    > 16 |   const download = page.waitForEvent('download')
+         |                         ^
+      17 |   await page.getByRole('button', { name: '导出存档', exact: true }).click()
+      18 |   const file = await (await download).path()
+      19 |   const zip = await JSZip.loadAsync(await readFile(file!))
+        at exportForTest (/data/Users/zrh/repo/EffiLife/v3/tests/helpers/workspace-archive.ts:16:25)
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/todo-reschedule.spec.ts:128:17
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '导出存档', exact: true })
+
+
+       at ../helpers/workspace-archive.ts:17
+
+      15 |   await page.goto('/#/more/settings')
+      16 |   const download = page.waitForEvent('download')
+    > 17 |   await page.getByRole('button', { name: '导出存档', exact: true }).click()
+         |                                                                 ^
+      18 |   const file = await (await download).path()
+      19 |   const zip = await JSZip.loadAsync(await readFile(file!))
+      20 |   return JSON.parse(await zip.file('payload/workspace.json')!.async('string'))
+        at exportForTest (/data/Users/zrh/repo/EffiLife/v3/tests/helpers/workspace-archive.ts:17:65)
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/todo-reschedule.spec.ts:128:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-025-first/todo-reschedule-selects-an-acb09--after-another-window-saves/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-025-first/todo-reschedule-selects-an-acb09--after-another-window-saves/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-025-first/todo-reschedule-selects-an-acb09--after-another-window-saves/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-025-first/todo-reschedule-selects-an-acb09--after-another-window-saves/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/browser/todo-reschedule.spec.ts:68:36 › monthly rescheduling survives an archive transfer with future scope false
+    tests/browser/todo-reschedule.spec.ts:68:36 › monthly rescheduling survives an archive transfer with future scope true
+    tests/browser/todo-reschedule.spec.ts:99:1 › selects an exact occurrence in English and rejects a skipped hour or an older schedule after another window saves
+  1 passed (1.2m)
