@@ -23,7 +23,7 @@ const timeLabel = computed(() => {
   <RouterLink class="list-row activity-row" :to="activityTarget(entry, origin)">
     <span class="row-mark"><Icon :name="entry.source === 'record' ? 'time' : entry.source === 'todo' ? 'todos' : 'log'" :size="18" /></span>
     <div class="grow">
-      <p class="row-title"><CategoryBadge v-if="entry.categoryId" :category-id="entry.categoryId" />{{ entry.title }}</p>
+      <p class="row-title"><CategoryBadge v-if="entry.categoryId" :category-id="entry.categoryId" /> <span>{{ entry.title }}</span></p>
       <div class="row-detail">
         <strong v-if="timeLabel">{{ timeLabel }}</strong>
         <span>{{ entry.minutes === undefined ? t('history.' + entry.source) : duration(entry.minutes) }}</span>

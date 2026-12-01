@@ -1,0 +1,20 @@
+
+> effilife@3.9.0 test:browser
+> playwright test --config .cache/iteration-010-playwright.config.ts --grep a day of untimed progress|expanded day survives|weekly time and event counts|records an independent todo once|records partial progress and actual time once
+
+[WebServer] (node:1852068) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 2 workers
+
+(node:1852289) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1852288) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/daily-review.spec.ts:23:1 › a day of untimed progress opens both sources and returns to the original week (1.7s)
+  ✓  1 tests/browser/daily-review.spec.ts:49:1 › expanded day survives source navigation and reload while changing date resets it (2.4s)
+  ✓  3 tests/browser/todos.spec.ts:88:1 › records an independent todo once through the shared entry and keeps both views linked (3.9s)
+  ✓  4 tests/browser/weekly-review.spec.ts:4:1 › weekly time and event counts explain themselves through their original sources (6.0s)
+  ✓  5 tests/browser/workflows.spec.ts:91:1 › records partial progress and actual time once, persists, and links both views (4.0s)
+
+  5 passed (11.6s)

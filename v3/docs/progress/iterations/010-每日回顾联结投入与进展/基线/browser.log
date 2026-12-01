@@ -1,0 +1,96 @@
+
+> effilife@3.8.0 test:browser
+> playwright test daily-review.spec.ts --output .cache/iteration-010-before
+
+[WebServer] (node:1837878) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 2 workers
+
+(node:1838115) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1838116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/daily-review.spec.ts:23:1 › a day of untimed progress opens both sources and returns to the original week (11.4s)
+  ✘  2 tests/browser/daily-review.spec.ts:46:1 › expanded day survives source navigation and reload while changing date resets it (12.0s)
+
+
+  1) tests/browser/daily-review.spec.ts:23:1 › a day of untimed progress opens both sources and returns to the original week
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.daily-review').getByRole('heading', { name: '每日回顾' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.daily-review').getByRole('heading', { name: '每日回顾' }) with timeout 10000ms
+      - waiting for locator('.daily-review').getByRole('heading', { name: '每日回顾' })
+
+
+      25 |   await importDay(page)
+      26 |   const panel = page.locator('.daily-review')
+    > 27 |   await expect(panel.getByRole('heading', { name: '每日回顾' })).toBeVisible()
+         |                                                              ^
+      28 |   await expect(panel.locator('dd')).toHaveText(['0 分钟', '1', '1'])
+      29 |   await expect(page.locator('.compact-record')).toHaveCount(0)
+      30 |   await expect(panel.getByText('核对了引文')).toBeVisible()
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/daily-review.spec.ts:27:62
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-010-before/daily-review-a-day-of-unti-89219-eturns-to-the-original-week/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-010-before/daily-review-a-day-of-unti-89219-eturns-to-the-original-week/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-010-before/daily-review-a-day-of-unti-89219-eturns-to-the-original-week/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-010-before/daily-review-a-day-of-unti-89219-eturns-to-the-original-week/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/daily-review.spec.ts:46:1 › expanded day survives source navigation and reload while changing date resets it
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.daily-review').locator('.activity-row')
+    Expected: 3
+    Received: 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.daily-review').locator('.activity-row') with timeout 10000ms
+      - waiting for locator('.daily-review').locator('.activity-row')
+        24 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      47 |   await importDay(page, 5)
+      48 |   const panel = page.locator('.daily-review')
+    > 49 |   await expect(panel.locator('.activity-row')).toHaveCount(3)
+         |                                                ^
+      50 |   await panel.getByRole('button', { name: /更多/ }).click()
+      51 |   await expect(panel.locator('.activity-row')).toHaveCount(7)
+      52 |   const oldLog = panel.getByRole('link', { name: /查验段落 4/ })
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/daily-review.spec.ts:49:48
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-010-before/daily-review-expanded-day--d169f-ile-changing-date-resets-it/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-010-before/daily-review-expanded-day--d169f-ile-changing-date-resets-it/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-010-before/daily-review-expanded-day--d169f-ile-changing-date-resets-it/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-010-before/daily-review-expanded-day--d169f-ile-changing-date-resets-it/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    tests/browser/daily-review.spec.ts:23:1 › a day of untimed progress opens both sources and returns to the original week
+    tests/browser/daily-review.spec.ts:46:1 › expanded day survives source navigation and reload while changing date resets it

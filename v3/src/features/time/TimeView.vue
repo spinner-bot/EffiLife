@@ -13,6 +13,7 @@ import EmptyState from '../../ui/EmptyState.vue'
 import UiButton from '../../ui/UiButton.vue'
 import ActionMenu from '../../ui/ActionMenu.vue'
 import Icon from '../../ui/Icon.vue'
+import DailyReviewPanel from '../reports/DailyReviewPanel.vue'
 import CategoryRings from './CategoryRings.vue'
 import CategoryBadge from '../categories/CategoryBadge.vue'
 import EditRecordDialog from './EditRecordDialog.vue'
@@ -69,6 +70,7 @@ function todoFor(record: TimeRecord) { return current.value.todos.find(todo => t
       <UiButton variant="ghost" :disabled="date === today && !route.query.date" @click="selectDay()">{{ t('common.today') }}</UiButton>
     </div></PageHeader>
   <div class="stack">
+    <DailyReviewPanel v-if="date" :date="date" :week="week" />
     <Panel :title="t('time.categoryBreakdown')"><CategoryRings v-if="date" :date="date" :week="week" /></Panel>
     <TimePlanningPanel v-if="date" :date="date" />
     <p v-if="overlaps > 0" class="notice">{{ t('time.overlap', { minutes: Math.round(overlaps) }) }}</p>

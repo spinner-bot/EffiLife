@@ -1,0 +1,12 @@
+
+> effilife@3.9.0 test
+> vitest run weekly-review.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  02:39:35
+   Duration  246ms (tests 52%, transform 24%, import 20%, worker 4%)

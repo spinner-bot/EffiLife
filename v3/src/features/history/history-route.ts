@@ -1,4 +1,5 @@
-import type { LocationQuery, LocationQueryRaw } from 'vue-router'
+import { onMounted, watch } from 'vue'
+import { useRoute, type LocationQuery, type LocationQueryRaw } from 'vue-router'
 import type { Activity, ActivitySource } from '../../domain/activity-history'
 
 export function historyFilters(query: LocationQuery) {
@@ -18,12 +19,29 @@ export function historyQuery({ q, source, page, since, until }: HistoryFilters):
     since: since || undefined, until: until || undefined }
 }
 
-export function historyRowId(entry: Pick<Activity, 'source' | 'id'>) {
-  return 'history-' + entry.source + '-' + entry.id
+export function activityRowId(entry: Pick<Activity, 'source' | 'id'>, view: 'history' | 'daily') {
+  return view + '-' + entry.source + '-' + entry.id
+}
+
+export function useActivityReturn(view: 'history' | 'daily') {
+  const route = useRoute()
+  function restoreRow() {
+    if (!route.hash.startsWith('#' + view + '-')) return
+    const row = document.getElementById(route.hash.slice(1))
+    if (row) {
+      row.focus({ preventScroll: true })
+      row.scrollIntoView({ block: 'center' })
+    } else {
+      window.scrollTo({ top: 0 })
+    }
+  }
+  onMounted(restoreRow)
+  watch(() => route.hash, restoreRow, { flush: 'post' })
 }
 
 export function activityTarget(entry: Pick<Activity, 'source' | 'id' | 'planId' | 'taskId'>, origin?: LocationQueryRaw) {
-  const query = origin?.from === 'history' ? { ...origin, returnRow: historyRowId(entry) } : origin || {}
+  const from = origin?.from
+  const query = from === 'history' || from === 'daily' ? { ...origin, returnRow: activityRowId(entry, from) } : origin || {}
   if (entry.source === 'record') return { name: 'record', params: { id: entry.id }, query }
   if (entry.source === 'todo') return { name: 'todos', query: { ...query, todo: entry.id } }
   return { name: 'plan', params: { id: entry.planId }, query: { ...query, task: entry.taskId, log: entry.id } }
@@ -32,6 +50,11 @@ export function activityTarget(entry: Pick<Activity, 'source' | 'id' | 'planId' 
 export function activityOrigin(query: LocationQuery) {
   if (query.from === 'checkins' && typeof query.date === 'string') return { name: 'checkins', query: { date: query.date } }
   if (query.from === 'weekly' && typeof query.date === 'string') return { name: 'weekly', query: { date: query.date, events: typeof query.events === 'string' ? query.events : undefined } }
+  if (query.from === 'daily' && typeof query.date === 'string') {
+    return { name: 'time', query: { date: query.date, week: typeof query.week === 'string' ? query.week : undefined,
+      dayPage: typeof query.dayPage === 'string' ? query.dayPage : undefined },
+      hash: typeof query.returnRow === 'string' && query.returnRow.startsWith('daily-') ? '#' + query.returnRow : undefined }
+  }
   if (query.from !== 'history') return undefined
   const hash = typeof query.returnRow === 'string' && query.returnRow.startsWith('history-') ? '#' + query.returnRow : undefined
   return { name: 'history', query: historyQuery(historyFilters(query)), hash }

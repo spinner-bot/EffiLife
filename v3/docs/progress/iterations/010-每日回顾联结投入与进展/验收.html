@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>010 · 每日回顾验收</title><main><h1>每日回顾联结投入与进展 · v3.9.0</h1>
+<p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题设计</a> · <a href="使用说明.html">使用说明</a></p>
+<h2>用户原先遇到的断点</h2><p>4 月 9 日只有一条计划进展和一个完成待办。v3.8.0 的周报能看见计数，点开日期后两个来源都消失。用同一份旧格式合成存档和同一段浏览器脚本对照，v3.9.0 可直接看见“核对了引文”和“取回书稿”，时间记录仍为 0 条，用时仍为 0 分钟。<a href="基线/周报下钻.jsonl">升级前</a> · <a href="验收/周报下钻.jsonl">升级后</a> · <a href="基线/browser.log">两条失败用例</a>。</p>
+<h2>如何核对</h2><ul><li>每日与周报的同一天使用相同的区间和事件口径，覆盖跨午夜、重叠、夏令时、整日跳过、只留日期的旧日志，以及归档计划、待办重新打开和删除后的统计。<a href="验收/专项领域.log">领域回归</a>。</li>
+<li>从周报打开手机尺寸的日期页，分别打开计划原文与完成待办，返回后恢复到原行，再返回原来的周。超过三项可展开；刷新保留展开和焦点，换日期重新显示最近三项。<a href="验收/专项浏览器.log">浏览器回归</a> · <a href="验收/每日回顾窄屏.png">390 像素界面</a>。</li></ul>
+<h2>回归中发现的两处差异</h2><p>第一次定点复核时，待办名和类别标签共用外层文本，精确查找“取回书稿”没有匹配。将名称放入独立文本元素，同一脚本已能准确找到。首次全量有两条旧断言按整页通用行计数，将一条事件也计入了时间记录。根据操作轨迹，把断言限定到时间区间，同时核对日志数或完成数，并验证删除待办仍保留原始用时。<a href="中途复核/周报下钻.jsonl">中途精确查找结果</a> · <a href="首次全量回归/verify.log">首次全量输出</a>。</p>
+<h2>交付门禁</h2><p>137 项单元、69 项 Chromium 检查、版本一致性、内联 CSP 校验、严格类型和生产构建全部通过。Linux amd64 安装包解包后执行 23 项 Tauri 检查，另跑 9 项 WebKitGTK 检查。原生检查实走从周报到当天待办、打开来源和返回原行。Windows、macOS 和移动端原生程序未在本轮实测。<a href="验收/verify.log">全量输出</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/native-desktop/daily-review.png">桌面截图</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p></main></html>
