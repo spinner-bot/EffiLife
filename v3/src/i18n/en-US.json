@@ -158,6 +158,7 @@
   "inbox.wakeAt": "Reminder time",
   "inbox.chooseZone": "Workspace time zone: {zone}.",
   "inbox.deadlineLimit": "This to-do is due {when}.",
+  "inbox.missingLocalTime": "This local time is skipped in the selected time zone. Choose another time.",
   "inbox.chooseOccurrence": "Choose which occurrence to use",
   "inbox.snooze": "Remind me later",
   "inbox.later": "Later",

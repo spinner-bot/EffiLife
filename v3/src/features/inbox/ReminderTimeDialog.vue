@@ -35,7 +35,7 @@ async function save() {
   const message = props.message
   if (!message || busy.value) return
   const candidate = choices.value.length === 1 ? choices.value[0] : occurrence.value
-  if (!candidate) { error.value = t(choices.value.length ? 'inbox.chooseOccurrence' : 'validation.invalidTime'); return }
+  if (!candidate) { error.value = t(choices.value.length ? 'inbox.chooseOccurrence' : 'inbox.missingLocalTime'); return }
   const at = original.value && Math.floor(Date.parse(candidate) / 60_000) === Math.floor(Date.parse(original.value) / 60_000) ? original.value : candidate
   busy.value = true; error.value = ''
   try {

@@ -158,6 +158,7 @@
   "inbox.wakeAt": "提醒时刻",
   "inbox.chooseZone": "使用工作区时区 {zone}。",
   "inbox.deadlineLimit": "这项待办将于 {when} 到期。",
+  "inbox.missingLocalTime": "该时区跳过了这个当地时刻，请重新选择。",
   "inbox.chooseOccurrence": "选择这次提醒使用的时区偏移",
   "inbox.snooze": "稍后提醒",
   "inbox.later": "稍后",

@@ -72,7 +72,7 @@ test('two windows can reschedule or restore a reminder across a repeated local h
   await expect(other.locator('.inbox-link')).toHaveAccessibleName('Inbox, 1 unread')
   const upcoming = other.getByRole('button', { name: 'Remind me later · Confirm the reservation' })
   await upcoming.click()
-  await expect(other.getByRole('menuitem')).toHaveCount(1)
+  await expect(other.getByRole('menuitem')).toHaveText(['At the deadline', 'Choose date and time'])
   await other.getByRole('menuitem', { name: 'At the deadline' }).click()
   await expect(page.locator('.inbox-row').filter({ hasText: 'Confirm the reservation' }).locator('.wake-time')).toContainText('01:00 GMT-5')
   await other.close()
