@@ -1,0 +1,33 @@
+{
+  "engine": "WebKitGTK 2.50.4",
+  "features": {
+    "randomUUID": "function",
+    "clone": "function",
+    "secure": true,
+    "locale": "zh-CN",
+    "canvas": "function"
+  },
+  "checks": [
+    "production startup",
+    "real IndexedDB capture and reload",
+    "isolated decorative Worker ready",
+    "real package upload and advanced consent",
+    "opaque DOM and storage isolation",
+    "CSP native fetch blocking",
+    "layout recovery",
+    "390px layout",
+    "glass material filtering"
+  ],
+  "isolation": {
+    "indexed": true,
+    "parent": true,
+    "storage": true,
+    "probe": "true / blocked",
+    "images": 0
+  },
+  "networkRequests": 0,
+  "overflow": 0,
+  "version": "3.7.0",
+  "frontendIndexSha256": "c0ddc2491c6069ad39277d26f34c3f7af68de67c0f15c8aba5c304e3f8bc627b",
+  "frontendTreeSha256": "4663a06021947c320b7f4855555a60c28fdc2978af210f29685f3e97f174d9ab"
+}

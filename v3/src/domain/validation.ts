@@ -162,6 +162,7 @@ export function assertWorkspace(value: unknown): asserts value is Workspace {
   requireCondition(isObject(value.preferences), 'storage.invalidWorkspace')
   const preferences = value.preferences
   assertOptionalPreferences(preferences, 'storage.invalidWorkspace')
+  requireCondition(preferences.defaultCategoryId === undefined || categoryIds.has(preferences.defaultCategoryId), 'storage.danglingReference')
   text(preferences.locale); text(preferences.fontId); text(preferences.timeZone)
   requireCondition(Number.isSafeInteger(preferences.themeId) && Number(preferences.themeId) >= 0, 'storage.invalidWorkspace')
   requireCondition(Number.isInteger(preferences.weekStartsOn) && Number(preferences.weekStartsOn) >= 0 && Number(preferences.weekStartsOn) <= 6, 'storage.invalidWorkspace')

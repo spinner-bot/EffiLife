@@ -453,6 +453,8 @@
   "category.difficultyHelp": "Used only for todo priority weighting; actual recorded time is unchanged. Higher values increase priority weight.",
   "category.descriptionPlaceholder": "What does this category stand for? When do you use it?",
   "category.descriptionEmpty": "No description yet",
+  "category.newDefault": "Default category for new items",
+  "category.newDefaultHelp": "Used for new independent time records, to-dos, and plans. Recording from an existing item uses its category.",
   "category.difficultyLabel": "Difficulty",
   "category.inherit": "Inherit parent default",
   "category.createInline": "＋New time category",

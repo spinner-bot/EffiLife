@@ -114,6 +114,7 @@ export interface HeaderClockPreferences {
   align: 'center' | 'right'
 }
 export interface Preferences {
+  defaultCategoryId?: EntityId
   headerClock?: HeaderClockPreferences
   appearance?: Record<string, import('./appearance').AppearanceOptions>
   locale: string

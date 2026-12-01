@@ -453,6 +453,8 @@
   "category.difficultyHelp": "仅用于待办优先度计算，不改变实际用时；数值越高，类别在优先度计算中的权重越高。",
   "category.descriptionPlaceholder": "这个类别代表什么？什么时候用它？",
   "category.descriptionEmpty": "还没有描述",
+  "category.newDefault": "新建内容的默认类别",
+  "category.newDefaultHelp": "新建独立时间记录、待办和计划时自动选用。从已有事项录入时沿用事项类别。",
   "category.difficultyLabel": "难度",
   "category.inherit": "继承上一级默认类别",
   "category.createInline": "＋新建时间类别",

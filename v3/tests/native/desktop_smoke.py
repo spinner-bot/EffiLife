@@ -221,7 +221,16 @@ def main():
         ), "precise record in the new document")
         assert all(part in detail for part in ["01:15:05.123", "01:15:35.456", "30.333", "GMT-5"]), detail
         snapshot("exact-record.png")
-        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native deadline reminder and read state", "check-in credited from unified recording", "precise record edit survives a native reload", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
+        driver.script("location.hash='/more/categories'")
+        picker = driver.field("新建内容的默认类别")
+        driver.script("arguments[0].value='study'; arguments[0].dispatchEvent(new Event('change',{bubbles:true}))", picker)
+        driver.wait(lambda: driver.script("return document.querySelector('.default-category select')?.value === 'study' && !document.querySelector('.default-category select').disabled"), "saved category preference")
+        driver.script("location.hash='/todos'")
+        driver.wait(lambda: driver.script("return Boolean(document.querySelector('.quick-capture input'))"))
+        driver.fill(driver.element(".quick-capture input"), "使用默认类别")
+        driver.button("添加待办", "document.querySelector('.quick-capture')")
+        driver.wait(lambda: driver.script("return Array.from(document.querySelectorAll('.list-row')).some(row => row.textContent.includes('使用默认类别') && row.querySelector('.category-badge')?.textContent === '学习')"), "native quick capture uses the new category")
+        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native deadline reminder and read state", "check-in credited from unified recording", "precise record edit survives a native reload", "category preference reaches quick capture", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print("Tauri desktop smoke passed:", ", ".join(report["checks"]), flush=True)
 

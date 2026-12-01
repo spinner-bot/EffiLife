@@ -1,5 +1,6 @@
 import type { Plan, PlanNode, Workspace } from './models'
 import { requireCondition } from './errors'
+import { catalogDefault } from './category-default'
 
 export function findPlan(workspace: Workspace, id: string): Plan {
   const plan = workspace.plans.find(item => item.id === id)
@@ -44,7 +45,7 @@ export function categoryFor(plan: Plan, nodeId?: string, fallback = 'life'): str
 
 /** Older archives can omit a plan default or use a fully custom category catalog. */
 export function effectivePlanCategory(workspace: Workspace, plan: Plan, nodeId?: string): string {
-  return categoryFor(plan, nodeId, workspace.categories.find(category => category.id === 'life')?.id || workspace.categories[0]?.id || 'life')
+  return categoryFor(plan, nodeId, catalogDefault(workspace.categories) || 'life')
 }
 
 export function planProgress(plan: Plan): { total: number; completed: number; percent: number; logs: number } {

@@ -1,0 +1,3 @@
+{"command":"saveTodo","error":"validation.categoryMissing"}
+{"command":"recordAction","error":"validation.categoryMissing"}
+{"command":"createPlan","category":"personal"}

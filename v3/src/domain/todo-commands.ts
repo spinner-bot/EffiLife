@@ -1,3 +1,4 @@
+import { newItemCategory } from './category-default'
 import type { CommandContext, OperationResult, Workspace } from './models'
 import type { WorkspaceCommand } from './commands'
 import { requireCondition, requireTitle } from './errors'
@@ -19,7 +20,7 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
   if (command.type === 'saveTodo') {
     const current = command.todoId ? workspace.todos.find(todo => todo.id === command.todoId) : undefined
     requireCondition(!command.todoId || current, 'validation.todoMissing')
-    const categoryId = command.categoryId || current?.categoryId || 'life'
+    const categoryId = command.categoryId || current?.categoryId || newItemCategory(workspace)
     requireCondition(workspace.categories.some(category => category.id === categoryId), 'validation.categoryMissing')
     const priorityRank = command.priorityRank ?? current?.priorityRank ?? 5
     const estimatedMinutes = command.estimatedMinutes ?? current?.estimatedMinutes ?? 0

@@ -60,6 +60,7 @@ export function execute(
       throw new DomainError('validation.invalidPreferences')
     }
     assertOptionalPreferences(value, 'validation.invalidPreferences')
+    requireCondition(value.defaultCategoryId === undefined || workspace.categories.some(category => category.id === value.defaultCategoryId), 'validation.categoryMissing')
     workspace.preferences = value
     result = {}
   }
