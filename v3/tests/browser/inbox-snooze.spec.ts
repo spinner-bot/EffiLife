@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { emptyWorkspace } from '../../src/domain/initial'
+import { restoreForTest } from '../helpers/workspace-archive'
 
 test('a deferred overdue reminder becomes unread again without changing the deadline', async ({ page }) => {
   const at = '2026-04-09T01:00:00Z'
@@ -8,10 +9,7 @@ test('a deferred overdue reminder becomes unread again without changing the dead
   state.todos.push({ id: 'delivery', title: '归还借阅设备', description: '', categoryId: 'work', status: 'pending',
     createdAt: at, updatedAt: at, startAt: at, deadline: '2026-04-09T00:30:00Z', priorityRank: 1,
     urgent: false, important: false, estimatedMinutes: 0, tags: [], recordIds: [] })
-  await page.goto('/#/more/settings')
-  await page.getByLabel('导入存档').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(state)) })
-  await page.getByRole('button', { name: '确认替换并导入' }).click()
-  await expect(page.getByRole('dialog')).toBeHidden()
+  await restoreForTest(page, state)
   const bell = page.locator('.inbox-link')
   await expect(bell).toHaveAccessibleName('收件箱，1 条未读')
   await bell.click()
@@ -28,8 +26,7 @@ test('a deferred overdue reminder becomes unread again without changing the dead
   await expect(page.locator('.inbox-row')).toContainText('09:30')
   await expect(bell).toHaveAccessibleName('收件箱，0 条未读')
   await page.clock.setFixedTime(new Date('2026-04-09T01:30:00Z'))
-  await page.reload()
-  await expect(bell).toHaveAccessibleName('收件箱，1 条未读')
+  await expect(bell).toHaveAccessibleName('收件箱，1 条未读', { timeout: 4500 })
   await expect(page.locator('.inbox-row')).toContainText('08:30')
   await page.locator('.inbox-row').click()
   await expect(page.locator('.list-row[data-selected=true]')).toContainText('归还借阅设备')
