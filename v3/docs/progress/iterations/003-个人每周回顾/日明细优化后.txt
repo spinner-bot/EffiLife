@@ -1,0 +1,2 @@
+{"rows":100,"visible":0,"elapsedMs":18}
+{"rows":1000,"visible":0,"elapsedMs":1}
