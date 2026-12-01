@@ -140,3 +140,21 @@ test('reaches a localized copy of a long named allocation from the keyboard on a
   await expect(dialog).toBeHidden()
   await expect(copy).toBeFocused()
 })
+
+test('saves distinct suggested names when two open copies are submitted together', async ({ page, context }) => {
+  const state = officeWeek()
+  await restoreForTest(page, state)
+  const second = await context.newPage()
+  for (const window of [page, second]) {
+    await window.goto('/#/more/time-plans')
+    await window.getByRole('button', { name: '复制分配方案: 办公室日', exact: true }).click()
+    await expect(window.getByLabel('名称', { exact: true })).toHaveValue('办公室日（副本）')
+  }
+  await Promise.all([page, second].map(window => window.getByRole('dialog').getByRole('button', { name: '保存' }).click()))
+  for (const window of [page, second]) await expect(window.getByRole('dialog')).toBeHidden()
+  const planning = (await exportForTest(page)).timePlanning!
+  expect(new Set(planning.plans.map(plan => plan.name)).size).toBe(3)
+  expect(new Set(planning.plans.map(plan => plan.id)).size).toBe(3)
+  expect(planning.rules).toEqual(state.timePlanning!.rules)
+  expect(planning.overrides).toEqual(state.timePlanning!.overrides)
+})
