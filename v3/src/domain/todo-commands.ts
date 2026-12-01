@@ -3,8 +3,8 @@ import type { CommandContext, OperationResult, Todo, Workspace } from './models'
 import type { WorkspaceCommand } from './commands'
 import { requireCondition, requireTitle } from './errors'
 import { reminderFor, type ReminderKey } from './inbox'
-import { dateKey, instant } from './time'
-import { matchesDeadline, sameRecurrence } from './todo-deadline'
+import { instant } from './time'
+import { matchesDeadline, rescheduledDeadline, sameRecurrence } from './todo-deadline'
 import { activeTodo } from './todos'
 import { assertRecurrence, nextTodoOccurrence } from './todo-recurrence'
 
@@ -67,16 +67,7 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
     const at = instant(command.at)
     const changed = Date.parse(at) !== Date.parse(todo.deadline)
     if (!changed && !(command.moveSeries && todo.recurrenceBaseDeadline)) return { entityId: todo.id }
-    if (todo.recurrence && !todo.nextOccurrenceId) {
-      if (command.moveSeries) {
-        delete todo.recurrenceBaseDeadline
-        if (todo.recurrence.frequency === 'month') todo.recurrence.anchorDay = Number(dateKey(at, command.timeZone).slice(-2))
-      } else {
-        todo.recurrenceBaseDeadline ??= todo.deadline
-        if (Date.parse(todo.recurrenceBaseDeadline) === Date.parse(at)) delete todo.recurrenceBaseDeadline
-      }
-    }
-    todo.deadline = at
+    Object.assign(todo, rescheduledDeadline(command.key, at, command.moveSeries, command.timeZone))
     todo.updatedAt = context.now
     resetReminder(todo, context)
     return { entityId: todo.id }

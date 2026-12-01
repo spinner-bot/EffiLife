@@ -20,7 +20,7 @@ function resolveLocal(date: string, clock: string, zone: string): string | undef
   }
   return undefined
 }
-export function nextTodoOccurrence(todo: Todo, completedAt: string, timeZone: string) {
+export function nextTodoOccurrence(todo: Pick<Todo, 'deadline' | 'startAt' | 'recurrence' | 'recurrenceBaseDeadline'>, completedAt: string, timeZone: string) {
   const rule = todo.recurrence
   if (!rule) return undefined
   assertRecurrence(rule)
