@@ -8,7 +8,7 @@ import { planMinutes } from '../../domain/selectors'
 import { dateKey } from '../../domain/time'
 import { t, duration, errorMessage } from '../../i18n'
 import { openRecord, notify, confirmAction } from '../../ui/state'
-import { planTaskTarget } from './task-route'
+import { planTaskFilters, planTaskTarget } from './task-route'
 import { activityOrigin, useActivityReturn } from '../history/history-route'
 import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
@@ -25,7 +25,7 @@ import ActionMenu from '../../ui/ActionMenu.vue'
 import LogEditor from './LogEditor.vue'
 
 const route = useRoute(), router = useRouter()
-useActivityReturn('plan-row')
+useActivityReturn('plan-row', () => document.getElementById('plan-task-search') || document.getElementById('plan-first-group') || document.getElementById('plan-back'))
 const origin = computed(() => activityOrigin(route.query))
 const plan = computed(() => current.value.plans.find(item => item.id === route.params.id))
 const nodesById = computed(() => new Map(plan.value?.nodes.map(node => [node.id, node])))
@@ -83,7 +83,7 @@ async function rename(value: { title: string; description: string }) {
 </script>
 <template>
   <template v-if="plan">
-    <RouterLink :to="origin || '/plans'" class="text-link" style="margin-bottom: var(--space-5)">{{ t('common.back') }} · {{ t(origin?.name === 'time' ? 'daily.title' : origin ? origin.name + '.title' : 'nav.plans') }}</RouterLink>
+    <RouterLink id="plan-back" :to="origin || '/plans'" class="text-link" style="margin-bottom: var(--space-5)">{{ t('common.back') }} · {{ t(origin?.name === 'time' ? 'daily.title' : origin ? origin.name + '.title' : 'nav.plans') }}</RouterLink>
     <PageHeader :title="plan.title" :subtitle="plan.description">
       <UiButton variant="ghost" :aria-label="t('plans.assignPlanCategory')" @click="assignCategory()"><Icon name="tag" :size="18" /></UiButton>
       <UiButton variant="ghost" :aria-label="t('plans.rename')" @click="renaming = true"><Icon name="edit" :size="18" /></UiButton>
@@ -96,10 +96,10 @@ async function rename(value: { title: string; description: string }) {
       <section class="panel stat"><div><p class="stat-label">{{ t('plans.totalTime') }}</p><strong class="stat-value">{{ duration(planMinutes(current, plan)) }}</strong></div><span class="stat-icon"><Icon name="time" /></span></section>
     </div>
     <div class="plan-detail-grid">
-      <Panel :title="t('plans.structure')">
+      <Panel class="plan-structure-panel" :title="t('plans.structure')">
         <template #actions><div v-if="!plan.archivedAt" class="cluster"><UiButton variant="ghost" @click="add('section')"><Icon name="plus" :size="16" />{{ t('plans.addSection') }}</UiButton><UiButton variant="ghost" @click="add('task')"><Icon name="plus" :size="16" />{{ t('plans.addTask') }}</UiButton></div></template>
-        <PlanTree v-if="plan.nodes.some(node => !node.deletedAt)" :plan="plan" :selected="selected" @action="action" />
-        <EmptyState v-else :title="t('plans.noTasks')" icon="book"><UiButton v-if="!plan.archivedAt" @click="add('section')">{{ t('plans.addSection') }}</UiButton></EmptyState>
+        <PlanTree v-if="plan.nodes.some(node => !node.deletedAt) || planTaskFilters(route.query).active" :plan="plan" :selected="selected" @action="action" />
+        <EmptyState v-else :title="t('plans.noTasks')" icon="book"><UiButton v-if="!plan.archivedAt" id="plan-first-group" @click="add('section')">{{ t('plans.addSection') }}</UiButton></EmptyState>
       </Panel>
       <Panel :title="t('plans.logs')">
         <template #actions><RouterLink v-if="selected" :to="{ name: 'plan', params: { id: plan.id } }" class="text-link">{{ t('common.all') }}</RouterLink></template>
@@ -124,4 +124,10 @@ async function rename(value: { title: string; description: string }) {
   </template>
   <EmptyState v-else :title="t('plans.notFound')" icon="plans"><RouterLink to="/plans" class="text-link">{{ t('common.back') }}</RouterLink></EmptyState>
 </template>
+<style scoped>
+@media (max-width: 480px) {
+  .plan-structure-panel :deep(.panel-header) { flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+  .plan-structure-panel .cluster { gap: var(--space-1); }
+}
+</style>
 

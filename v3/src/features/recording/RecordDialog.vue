@@ -7,7 +7,7 @@ import { referenceFor, minutesBetween, zonedInstant } from '../../domain/time'
 import { activeTodo } from '../../domain/todos'
 import { newItemCategory } from '../../domain/category-default'
 import { dateTimeInput, defaultRecordEnd, parseDateTimeInput } from '../../ui/datetime'
-import { recording, confirmAction, notify } from '../../ui/state'
+import { recordReturnFocus, recording, confirmAction, notify } from '../../ui/state'
 import { t, exactDuration, recordClock, errorMessage } from '../../i18n'
 import { recentStandaloneActions, type RecentAction } from '../../domain/recent-actions'
 import CategoryBadge from '../categories/CategoryBadge.vue'
@@ -136,7 +136,7 @@ async function save() {
 }
 </script>
 <template>
-  <UiDialog :open="recording.open" :title="t('record.title')" :description="t('record.subtitle')" @close="close">
+  <UiDialog :open="recording.open" :return-focus="recordReturnFocus" :title="t('record.title')" :description="t('record.subtitle')" @close="close">
     <form class="stack" @submit.prevent="save">
       <div class="form-grid">
         <label class="field"><span>{{ t('record.context') }}</span><select v-model="form.target" class="select" @change="changeContext"><option value="">{{ t('form.noPlan') }}</option><optgroup v-if="plans.length" :label="t('nav.plans')"><option v-for="item in plans" :key="item.id" :value="'plan:' + item.id">{{ item.title }}</option></optgroup><optgroup v-if="todos.length" :label="t('nav.todos')"><option v-for="item in todos" :key="item.id" :value="'todo:' + item.id">{{ item.title }}</option></optgroup></select></label>

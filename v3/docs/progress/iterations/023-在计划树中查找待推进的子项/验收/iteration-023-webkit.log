@@ -1,0 +1,2 @@
+Starting real WebKitGTK production smoke
+WebKitGTK smoke passed: production startup, real IndexedDB capture and reload, isolated decorative Worker ready, real package upload and advanced consent, opaque DOM and storage isolation, CSP native fetch blocking, layout recovery, 390px layout, glass material filtering

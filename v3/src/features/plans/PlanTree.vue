@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import PlanTaskFinder from './PlanTaskFinder.vue'
 import { planTaskTarget } from './task-route'
 import type { Plan, PlanNode } from '../../domain/models'
 import { descendants, effectivePlanCategory } from '../../domain/plans'
@@ -21,15 +22,28 @@ const insertion = ref(0), horizontal = ref(0), x = ref(0), y = ref(0), width = r
 let startX = 0, startY = 0, offsetX = 0, offsetY = 0, initialDepth = 0, pointerId = -1, pending = '', indent = 24
 let frame = 0, pointerY = 0
 const omitted = computed(() => new Set(dragging.value ? [dragging.value, ...descendants(props.plan, dragging.value).map(node => node.id)] : []))
+const defaultCategory = computed(() => effectivePlanCategory(current.value, props.plan))
 const rows = computed(() => flattenTree(props.plan, collapsed.value, omitted.value))
 const projection = computed(() => projectDrop(rows.value, insertion.value, initialDepth + Math.round(horizontal.value / indent)))
+const gapKey = Symbol('plan drop position')
+const visibleIds = computed(() => new Set(rows.value.map(row => row.node.id)))
 const displayed = computed(() => {
-  const values = rows.value.map(row => ({ ...row, id: row.node.id }))
-  if (dragging.value) values.splice(insertion.value, 0, { node: props.plan.nodes.find(node => node.id === dragging.value)!, depth: projection.value.depth, id: '__gap__' })
+  const values = rows.value.map(row => ({ ...row, key: row.node.id as string | symbol }))
+  if (dragging.value) values.splice(insertion.value, 0, { node: props.plan.nodes.find(node => node.id === dragging.value)!, depth: projection.value.depth, key: gapKey })
   return values
 })
 const draggedNode = computed(() => props.plan.nodes.find(node => node.id === dragging.value))
-watch(() => props.selected, selected => { for (const id of collapsed.value) if (descendants(props.plan, id).some(node => node.id === selected)) collapsed.value.delete(id) })
+function reveal(id: string) {
+  if (!collapsed.value.size) return
+  const parents = new Map(props.plan.nodes.map(node => [node.id, node.parentId]))
+  let parent = parents.get(id)
+  while (parent != null) {
+    collapsed.value.delete(parent)
+    parent = parents.get(parent)
+  }
+}
+watch(() => props.selected, reveal)
+watch(root, tree => { if (!tree) cancel() })
 function toggle(id: string) { if (collapsed.value.has(id)) collapsed.value.delete(id); else collapsed.value.add(id) }
 function menu(node: PlanNode) {
   const items = [
@@ -53,7 +67,7 @@ function start(event: PointerEvent, node: PlanNode, depth: number) {
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', release); window.addEventListener('pointercancel', cancel); window.addEventListener('keydown', escape)
 }
 function locate() {
-  const elements = [...root.value!.querySelectorAll<HTMLElement>('[data-tree-row]')].filter(element => rows.value.some(row => row.node.id === element.dataset.treeRow))
+  const elements = [...root.value!.querySelectorAll<HTMLElement>('[data-tree-row]')].filter(element => visibleIds.value.has(element.dataset.treeRow!))
   insertion.value = elements.filter(element => { const rect = element.getBoundingClientRect(); return pointerY > rect.top + rect.height / 2 }).length
 }
 function autoScroll() {
@@ -110,21 +124,23 @@ async function keyboard(event: KeyboardEvent, node: PlanNode) {
 onUnmounted(cleanup)
 </script>
 <template>
+  <PlanTaskFinder :plan="plan" @reveal="reveal">
   <div ref="root" class="plan-tree" :aria-busy="settling">
     <TransitionGroup name="tree-sort" tag="div">
-      <div v-for="row in displayed" :key="row.id" class="tree-group" :class="{ 'tree-drop-gap': row.id === '__gap__' }" :data-node-id="row.id === '__gap__' ? undefined : row.id" :data-tree-row="row.id" :data-depth="row.depth" :data-selected="selected === row.id || undefined" :style="{ '--tree-depth': row.depth, minHeight: row.id === '__gap__' ? height + 'px' : undefined }">
-        <div v-if="row.id === '__gap__'" class="tree-drop-caption">{{ t('plans.dropHere') }} · {{ projection.parentId ? plan.nodes.find(node => node.id === projection.parentId)?.title : t('plans.rootLevel') }}</div>
+      <div v-for="row in displayed" :key="row.key" class="tree-group" :class="{ 'tree-drop-gap': row.key === gapKey }" :data-node-id="row.key === gapKey ? undefined : row.node.id" :data-tree-row="row.key === gapKey ? undefined : row.node.id" :data-depth="row.depth" :data-selected="selected === row.node.id || undefined" :style="{ '--tree-depth': row.depth, minHeight: row.key === gapKey ? height + 'px' : undefined }">
+        <div v-if="row.key === gapKey" class="tree-drop-caption">{{ t('plans.dropHere') }} · {{ projection.parentId ? plan.nodes.find(node => node.id === projection.parentId)?.title : t('plans.rootLevel') }}</div>
         <div v-else class="tree-row">
           <button v-if="!plan.archivedAt" type="button" class="drag-handle" :aria-label="t('plans.moveNode', { title: row.node.title })" :disabled="settling" @pointerdown="start($event, row.node, row.depth)" @keydown="keyboard($event, row.node)"><Icon name="drag" :size="18" /></button>
           <button v-if="row.node.kind === 'task'" type="button" class="todo-check" :aria-pressed="Boolean(row.node.completedAt)" :aria-label="(row.node.completedAt ? t('todos.reopen') : t('todos.complete')) + ': ' + row.node.title" :disabled="Boolean(plan.archivedAt)" @click="emit('action', 'complete', row.node)"><Icon v-if="row.node.completedAt" name="check" :size="16" /></button>
-          <UiButton v-else variant="ghost" icon :aria-label="row.node.title" :aria-expanded="!collapsed.has(row.id)" @click="toggle(row.id)"><Icon :name="collapsed.has(row.id) ? 'next' : 'expand'" :size="18" /></UiButton>
-          <div class="tree-title"><p class="row-title" :class="{ 'todo-complete': row.node.completedAt }"><CategoryBadge v-if="row.node.kind === 'task'" :category-id="effectivePlanCategory(current, plan, row.id)" /><RouterLink v-if="row.node.kind === 'task'" :id="'plan-row-task-' + row.id" class="node-name task-title-link" :to="planTaskTarget(router, route, row.id)">{{ row.node.title }}</RouterLink><span v-else class="node-name">{{ row.node.title }}</span></p><p v-if="row.node.description" class="row-detail">{{ row.node.description }}</p><p v-if="row.node.estimatedMinutes" class="row-detail">{{ duration(row.node.estimatedMinutes) }}</p></div>
+          <UiButton v-else variant="ghost" icon :aria-label="row.node.title" :aria-expanded="!collapsed.has(row.node.id)" @click="toggle(row.node.id)"><Icon :name="collapsed.has(row.node.id) ? 'next' : 'expand'" :size="18" /></UiButton>
+          <div class="tree-title"><p class="row-title" :class="{ 'todo-complete': row.node.completedAt }"><CategoryBadge v-if="row.node.kind === 'task'" :category-id="row.categoryId || defaultCategory" /><RouterLink v-if="row.node.kind === 'task'" :id="'plan-row-task-' + row.node.id" class="node-name task-title-link" :to="planTaskTarget(router, route, row.node.id)">{{ row.node.title }}</RouterLink><span v-else class="node-name">{{ row.node.title }}</span></p><p v-if="row.node.description" class="row-detail">{{ row.node.description }}</p><p v-if="row.node.estimatedMinutes" class="row-detail">{{ duration(row.node.estimatedMinutes) }}</p></div>
           <div v-if="!plan.archivedAt" class="tree-actions"><UiButton v-if="row.node.kind === 'task'" variant="ghost" icon :aria-label="t('plans.recordProgress') + ': ' + row.node.title" @click="emit('action', 'record', row.node)"><Icon name="log" :size="18" /></UiButton><ActionMenu :items="menu(row.node)" /></div>
         </div>
       </div>
     </TransitionGroup>
     <p class="sr-only" aria-live="polite">{{ dragging ? t('plans.dropLevel', { level: projection.depth + 1 }) : '' }}</p>
   </div>
+  </PlanTaskFinder>
   <Teleport to="body"><div v-if="draggedNode" class="tree-drag-ghost panel" :style="{ top: y + 'px', left: x + 'px', width: width + 'px' }"><Icon name="drag" :size="18" /><div><strong>{{ draggedNode.title }}</strong><p v-if="draggedNode.kind !== 'task'" class="small muted">{{ t('plans.movingSubtree', { count: omitted.size - 1 }) }}</p></div></div></Teleport>
 </template>
 <style scoped>

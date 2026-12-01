@@ -1,5 +1,5 @@
 import type { Plan, PlanNode } from '../../domain/models'
-export interface TreeRow { node: PlanNode; depth: number }
+export interface TreeRow { node: PlanNode; depth: number; categoryId?: string }
 export function flattenTree(plan: Plan, collapsed: Set<string>, omitted = new Set<string>()): TreeRow[] {
   const children = new Map<string | null, PlanNode[]>()
   for (const node of plan.nodes) {
@@ -9,17 +9,20 @@ export function flattenTree(plan: Plan, collapsed: Set<string>, omitted = new Se
     else children.set(node.parentId, [node])
   }
   const rows: TreeRow[] = [], pending: TreeRow[] = []
-  function addChildren(parentId: string | null, depth: number) {
+  function addChildren(parentId: string | null, depth: number, inherited?: string) {
     const siblings = children.get(parentId)
     if (!siblings) return
     siblings.sort((a, b) => a.order - b.order)
-    for (let i = siblings.length - 1; i >= 0; i--) pending.push({ node: siblings[i]!, depth })
+    for (let i = siblings.length - 1; i >= 0; i--) {
+      const node = siblings[i]!
+      pending.push({ node, depth, categoryId: node.categoryId || inherited })
+    }
   }
-  addChildren(null, 0)
+  addChildren(null, 0, plan.categoryId)
   while (pending.length) {
     const row = pending.pop()!
     rows.push(row)
-    if (row.node.kind !== 'task' && !collapsed.has(row.node.id)) addChildren(row.node.id, row.depth + 1)
+    if (row.node.kind !== 'task' && !collapsed.has(row.node.id)) addChildren(row.node.id, row.depth + 1, row.categoryId)
   }
   return rows
 }
