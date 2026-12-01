@@ -27,7 +27,7 @@ test('credits existing actions, backfills a category and counts log-only progres
   await expect(category).toContainText('1 / 2 天')
   await category.getByRole('button', { name: '2026-12-01 · 记录行动' }).click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog.getByLabel('时间类别', { exact: true })).toHaveValue('custom')
+  await expect(dialog.getByRole('combobox', { name: '时间类别', exact: true })).toHaveValue('custom')
   await expect(dialog.getByLabel('结束时间')).toHaveValue(/^2026-12-01T/)
   await dialog.getByLabel('名称', { exact: true }).fill('读一篇文章')
   await dialog.getByRole('spinbutton').fill('20')
