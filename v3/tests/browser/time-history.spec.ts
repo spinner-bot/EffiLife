@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test'
+
+test('date navigation survives refresh and the mobile picker handles leap day', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/time')
+  const date = page.getByLabel('日期', { exact: true })
+  const today = await date.inputValue()
+  await date.fill('2024-02-29')
+  await expect(page).toHaveURL(/date=2024-02-29$/)
+  await page.reload()
+  await expect(date).toHaveValue('2024-02-29')
+  await page.getByRole('button', { name: '下一天' }).click()
+  await expect(date).toHaveValue('2024-03-01')
+  await page.getByRole('button', { name: '上一天' }).click()
+  await expect(date).toHaveValue('2024-02-29')
+  await page.screenshot({ path: info.outputPath('mobile-history.png') })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.getByRole('button', { name: '今天', exact: true }).click()
+  await expect(date).toHaveValue(today)
+  await page.goto('/#/time?date=2024-02-31')
+  await expect(date).toHaveValue(today)
+})
+
+test('both recording entries use the viewed day with no invented start time', async ({ page }) => {
+  await page.goto('/#/time?date=2024-02-29')
+  for (const entry of [page.locator('.app-topbar'), page.locator('.empty').last()]) {
+    await entry.getByRole('button', { name: '记录行动' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByLabel('结束时间')).toHaveValue(/^2024-02-29T/)
+    await expect(dialog.getByLabel('开始时间')).toHaveValue('')
+    await dialog.getByRole('button', { name: '取消' }).click()
+  }
+})
+
+test('an overnight record keeps its source day across every entry, reload and deletion', async ({ page }, info) => {
+  await page.goto('/#/time?date=2024-03-01')
+  await page.locator('.app-topbar').getByRole('button', { name: '记录行动' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('名称', { exact: true }).fill('夜间阅读')
+  await dialog.getByLabel('开始时间').fill('2024-02-29T23:45')
+  await dialog.getByLabel('结束时间').fill('2024-03-01T00:15')
+  await dialog.getByRole('button', { name: '保存' }).click()
+  const heading = page.getByRole('heading', { name: '夜间阅读' })
+  const row = page.locator('.compact-record')
+  for (const link of [page.locator('.record-legend-link'), row.locator('.compact-record-link')]) {
+    await link.click()
+    await expect(heading).toBeVisible()
+    await page.reload()
+    await expect(page.locator('.detail-grid')).toContainText('3月1日')
+    await page.getByRole('link', { name: '返回', exact: true }).click()
+    await expect(page).toHaveURL(/date=2024-03-01$/)
+  }
+  await row.getByRole('button', { name: '更多操作' }).click()
+  await page.getByRole('menuitem', { name: '查看详情' }).click()
+  await expect(heading).toBeVisible()
+  await page.screenshot({ path: info.outputPath('overnight-detail.png') })
+  const direct = page.url().split('?')[0]!
+  await page.goto(direct)
+  await expect(page.getByRole('link', { name: '返回', exact: true })).toHaveAttribute('href', /date=2024-02-29$/)
+  await page.goto('/#/time?date=2024-03-01')
+  await row.locator('.compact-record-link').click()
+  await page.getByRole('button', { name: '删除', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '确认' }).click()
+  await expect(page).toHaveURL(/date=2024-03-01$/)
+  await expect(row).toHaveCount(0)
+})

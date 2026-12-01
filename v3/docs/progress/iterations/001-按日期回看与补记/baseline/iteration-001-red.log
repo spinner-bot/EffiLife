@@ -1,0 +1,139 @@
+
+> effilife@3.2.5 test:browser
+> playwright test time-history.spec.ts
+
+[WebServer] (node:1639487) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 2 workers
+
+(node:1639686) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1639687) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/time-history.spec.ts:3:1 › date navigation survives refresh and the mobile picker handles leap day (11.1s)
+(node:1639960) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/browser/time-history.spec.ts:24:1 › both recording entries use the viewed day with no invented start time (11.6s)
+  ✘  3 tests/browser/time-history.spec.ts:35:1 › an overnight record keeps its source day across every entry, reload and deletion (11.9s)
+
+
+  1) tests/browser/time-history.spec.ts:3:1 › date navigation survives refresh and the mobile picker handles leap day
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /date=2024-02-29$/
+    Received string:  "http://127.0.0.1:3420/#/time"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 10000ms
+        24 × locator resolved to <html dir="ltr" lang="zh-CN" data-active-theme="1" data-surface-effect="solid">…</html>
+           - unexpected value "http://127.0.0.1:3420/#/time"
+
+
+       7 |   const today = await date.inputValue()
+       8 |   await date.fill('2024-02-29')
+    >  9 |   await expect(page).toHaveURL(/date=2024-02-29$/)
+         |                      ^
+      10 |   await page.reload()
+      11 |   await expect(date).toHaveValue('2024-02-29')
+      12 |   await page.getByRole('button', { name: '下一天' }).click()
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/time-history.spec.ts:9:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/time-history-date-navigati-17de8-ile-picker-handles-leap-day/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/time-history-date-navigati-17de8-ile-picker-handles-leap-day/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/time-history-date-navigati-17de8-ile-picker-handles-leap-day/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/time-history-date-navigati-17de8-ile-picker-handles-leap-day/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/time-history.spec.ts:24:1 › both recording entries use the viewed day with no invented start time
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator: getByRole('dialog').getByLabel('结束时间')
+    Expected pattern: /^2024-02-29T/
+    Received string:  "2026-12-02T01:10"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toHaveValue" getByRole('dialog').getByLabel('结束时间') with timeout 10000ms
+      - waiting for getByRole('dialog').getByLabel('结束时间')
+        24 × locator resolved to <input required="" class="input" type="datetime-local"/>
+           - unexpected value "2026-12-02T01:10"
+
+
+      27 |     await entry.getByRole('button', { name: '记录行动' }).click()
+      28 |     const dialog = page.getByRole('dialog')
+    > 29 |     await expect(dialog.getByLabel('结束时间')).toHaveValue(/^2024-02-29T/)
+         |                                             ^
+      30 |     await expect(dialog.getByLabel('开始时间')).toHaveValue('')
+      31 |     await dialog.getByRole('button', { name: '取消' }).click()
+      32 |   }
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/time-history.spec.ts:29:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/time-history-both-recordin-642dd-with-no-invented-start-time/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/time-history-both-recordin-642dd-with-no-invented-start-time/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/time-history-both-recordin-642dd-with-no-invented-start-time/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/time-history-both-recordin-642dd-with-no-invented-start-time/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/browser/time-history.spec.ts:35:1 › an overnight record keeps its source day across every entry, reload and deletion
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.detail-grid')
+    Expected substring: "3月1日"
+    Received string:    "日期2月29日星期四开始时间23:45结束时间00:15本次实际用时30 分钟区间类型实际区间"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toContainText" locator('.detail-grid') with timeout 10000ms
+      - waiting for locator('.detail-grid')
+        24 × locator resolved to <dl data-v-a9505f48="" class="detail-grid">…</dl>
+           - unexpected value "日期2月29日星期四开始时间23:45结束时间00:15本次实际用时30 分钟区间类型实际区间"
+
+
+      47 |     await expect(heading).toBeVisible()
+      48 |     await page.reload()
+    > 49 |     await expect(page.locator('.detail-grid')).toContainText('3月1日')
+         |                                                ^
+      50 |     await page.getByRole('link', { name: '返回', exact: true }).click()
+      51 |     await expect(page).toHaveURL(/date=2024-03-01$/)
+      52 |   }
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/time-history.spec.ts:49:48
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/time-history-an-overnight--c7a3b-y-entry-reload-and-deletion/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/time-history-an-overnight--c7a3b-y-entry-reload-and-deletion/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/time-history-an-overnight--c7a3b-y-entry-reload-and-deletion/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/time-history-an-overnight--c7a3b-y-entry-reload-and-deletion/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/browser/time-history.spec.ts:3:1 › date navigation survives refresh and the mobile picker handles leap day
+    tests/browser/time-history.spec.ts:24:1 › both recording entries use the viewed day with no invented start time
+    tests/browser/time-history.spec.ts:35:1 › an overnight record keeps its source day across every entry, reload and deletion

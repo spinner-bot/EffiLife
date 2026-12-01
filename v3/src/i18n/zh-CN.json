@@ -181,6 +181,8 @@
   "plans.section": "章节",
   "plans.group": "分组",
   "plans.task": "子项",
+  "time.previousDay": "上一天",
+  "time.nextDay": "下一天",
   "time.title": "看清时间，也照顾生活。",
   "time.subtitle": "按日期回看实际投入，理解每天的分配。",
   "time.records": "时间记录",

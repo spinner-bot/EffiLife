@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import type { TimeRecord } from '../../domain/models'
 import { current, dispatch } from '../../application/runtime'
-import { dateKey, minutesBetween } from '../../domain/time'
+import { dateKey, minutesBetween, validDay } from '../../domain/time'
 import { t, calendarDate, clock, duration, categoryName, errorMessage } from '../../i18n'
 import { confirmAction, notify } from '../../ui/state'
 import PageHeader from '../../ui/PageHeader.vue'
@@ -17,7 +17,11 @@ import EditRecordDialog from './EditRecordDialog.vue'
 const route = useRoute(), router = useRouter()
 const record = computed<TimeRecord | undefined>(() => current.value.records.find(item => item.id === route.params.id))
 const day = computed(() => record.value ? dateKey(record.value.startAt, current.value.preferences.timeZone) : '')
-const backTo = computed(() => day.value ? { path: '/time', query: { date: day.value } } : { path: '/time' })
+const endDay = computed(() => record.value ? dateKey(record.value.endAt, current.value.preferences.timeZone) : '')
+const backTo = computed(() => {
+  const date = validDay(route.query.date, current.value.preferences.timeZone) || day.value
+  return date ? '/time?date=' + date : '/time'
+})
 const editing = ref<TimeRecord>()
 const plan = computed(() => record.value?.planId ? current.value.plans.find(item => item.id === record.value!.planId) : undefined)
 const task = computed(() => plan.value?.nodes.find(node => node.id === record.value?.taskId))
@@ -29,16 +33,17 @@ const todo = computed(() => {
 })
 async function remove() {
   if (!record.value || !await confirmAction(t('record.deleteConfirm'))) return
+  const destination = backTo.value
   try {
     await dispatch({ type: 'deleteRecord', recordId: record.value.id })
     notify(t('common.saved'))
-    await router.push(backTo.value)
+    await router.replace(destination)
   } catch (failure) { notify(errorMessage(failure), 'error') }
 }
 </script>
 <template>
   <template v-if="record">
-    <PageHeader :title="record.title" :subtitle="calendarDate(day, { weekday: 'long' })" :back="'/time?date=' + day">
+    <PageHeader :title="record.title" :subtitle="calendarDate(day, { weekday: 'long' })" :back="backTo">
       <UiButton @click="editing = record"><Icon name="edit" :size="17" />{{ t('common.edit') }}</UiButton>
       <UiButton variant="ghost" @click="remove"><Icon name="delete" :size="17" />{{ t('common.delete') }}</UiButton>
     </PageHeader>
@@ -49,7 +54,7 @@ async function remove() {
           <dl class="detail-grid">
             <dt>{{ t('form.date') }}</dt><dd>{{ calendarDate(day, { weekday: 'long' }) }}</dd>
             <dt>{{ t('form.start') }}</dt><dd>{{ clock(record.startAt, current.preferences.timeZone) }}</dd>
-            <dt>{{ t('form.end') }}</dt><dd>{{ clock(record.endAt, current.preferences.timeZone) }}</dd>
+            <dt>{{ t('form.end') }}</dt><dd><span v-if="endDay !== day">{{ calendarDate(endDay, { year: 'numeric' }) }} · </span>{{ clock(record.endAt, current.preferences.timeZone) }}</dd>
             <dt>{{ t('form.duration') }}</dt><dd><strong>{{ duration(minutesBetween(record.startAt, record.endAt)) }}</strong></dd>
             <dt>{{ t('record.timingLabel') }}</dt><dd>{{ t(record.timing === 'actual' ? 'record.actual' : 'record.estimated') }}</dd>
           </dl>
@@ -75,7 +80,7 @@ async function remove() {
     <EditRecordDialog :record="editing" @close="editing = undefined" />
   </template>
   <EmptyState v-else :title="t('record.missingTitle')" :description="t('record.missingBody')" icon="time">
-    <RouterLink to="/time" class="text-link">{{ t('common.back') }}</RouterLink>
+    <RouterLink :to="backTo" class="text-link">{{ t('common.back') }}</RouterLink>
   </EmptyState>
 </template>
 <style scoped>

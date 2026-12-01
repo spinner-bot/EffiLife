@@ -73,6 +73,13 @@ def main():
         driver.script("window.cspProbe={executed:false,violation:false};document.addEventListener('securitypolicyviolation',e=>{if(e.blockedURI==='inline'&&e.effectiveDirective.startsWith('script-src'))window.cspProbe.violation=true});const probe=document.createElement('script');probe.textContent='window.cspProbe.executed=true';document.body.append(probe);")
         driver.wait(lambda: driver.script("return window.cspProbe.violation"), "main-window CSP blocks injected inline scripts")
         assert driver.script("return window.cspProbe.executed") is False
+        driver.script("location.hash='/time?date=2024-03-01'")
+        driver.wait(lambda: driver.script("return document.querySelector('input[type=date]')?.value === '2024-03-01'"), "historical day")
+        driver.button("上一天")
+        driver.wait(lambda: driver.script("return location.hash.endsWith('date=2024-02-29')"), "leap day navigation")
+        driver.button("记录行动", "document.querySelector('.app-topbar')")
+        driver.wait(lambda: driver.script("return document.querySelectorAll('[role=dialog] input[type=datetime-local]')[1]?.value.startsWith('2024-02-29T')"), "historical recording date")
+        driver.button("取消", "document.querySelector('[role=dialog]')")
         driver.script("location.hash='/todos'")
         driver.wait(lambda: driver.script("return Boolean(document.querySelector('.quick-capture'))"))
         driver.fill(driver.element(".quick-capture input"), "原生桌面真实待办")
@@ -160,7 +167,7 @@ def main():
         driver.wait(lambda: driver.script("return Boolean(document.querySelector('.quick-capture')) && document.querySelectorAll('.list-row').length===2"), "durable backup restore after process restart")
         rect = driver.call("GET", "/window/rect")
         subprocess.run([sys.executable, str(ROOT / "scripts/capture-display.py"), str(output / "desktop.png"), *[str(rect[key]) for key in ["x", "y", "width", "height"]]], env=env, check=True)
-        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
+        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print("Tauri desktop smoke passed:", ", ".join(report["checks"]), flush=True)
 
