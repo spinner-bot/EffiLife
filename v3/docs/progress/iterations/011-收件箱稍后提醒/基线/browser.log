@@ -1,0 +1,53 @@
+
+> effilife@3.9.0 test:browser
+> playwright test inbox-snooze.spec.ts --output .cache/iteration-011-before
+
+[WebServer] (node:1861981) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:1862306) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/inbox-snooze.spec.ts:4:1 › a deferred overdue reminder becomes unread again without changing the deadline (12.0s)
+
+
+  1) tests/browser/inbox-snooze.spec.ts:4:1 › a deferred overdue reminder becomes unread again without changing the deadline
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /稍后提醒/ })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: /稍后提醒/ }) with timeout 10000ms
+      - waiting for getByRole('button', { name: /稍后提醒/ })
+
+
+      20 |   await page.getByRole('link', { name: '返回', exact: true }).click()
+      21 |   const defer = page.getByRole('button', { name: /稍后提醒/ })
+    > 22 |   await expect(defer).toBeVisible()
+         |                       ^
+      23 |   await defer.click()
+      24 |   await page.getByRole('menuitem', { name: '30 分钟后' }).click()
+      25 |   await expect(bell).toHaveAccessibleName('收件箱，0 条未读')
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/inbox-snooze.spec.ts:22:23
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-011-before/inbox-snooze-a-deferred-ov-789de-thout-changing-the-deadline/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-011-before/inbox-snooze-a-deferred-ov-789de-thout-changing-the-deadline/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-011-before/inbox-snooze-a-deferred-ov-789de-thout-changing-the-deadline/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-011-before/inbox-snooze-a-deferred-ov-789de-thout-changing-the-deadline/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/inbox-snooze.spec.ts:4:1 › a deferred overdue reminder becomes unread again without changing the deadline

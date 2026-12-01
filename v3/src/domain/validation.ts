@@ -118,9 +118,11 @@ export function assertWorkspace(value: unknown): asserts value is Workspace {
     text(todo.title); text(todo.description)
     validInstant(todo.createdAt); validInstant(todo.updatedAt); validInstant(todo.startAt)
     if (todo.deadline !== undefined) validInstant(todo.deadline)
+    if (todo.reminderVersion !== undefined) requireCondition(typeof todo.reminderVersion === 'string' && todo.reminderVersion.length > 0, 'storage.invalidWorkspace')
     if (todo.readReminder !== undefined) {
       requireCondition(isObject(todo.readReminder) && ['upcoming', 'overdue'].includes(String(todo.readReminder.stage)), 'storage.invalidWorkspace')
       validInstant(todo.readReminder.deadline)
+      if (todo.readReminder.snoozedUntil !== undefined) validInstant(todo.readReminder.snoozedUntil)
     }
     if (todo.completedAt !== undefined) validInstant(todo.completedAt)
     requireCondition(categoryIds.has(todo.categoryId), 'storage.danglingReference')

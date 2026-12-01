@@ -1,0 +1,7 @@
+dbus-daemon[1882393]: [session uid=0 pid=1882393] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=0 pid=1882397 comm="/data/Users/zrh/repo/EffiLife/v3/.cache/desktop-pa" label="unconfined")
+dbus-daemon[1882393]: [session uid=0 pid=1882393] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[1882406]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=0 pid=1882397 comm="/data/Users/zrh/repo/EffiLife/v3/.cache/desktop-pa" label="unconfined")
+dbus-daemon[1882406]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+dbus-daemon[1882393]: [session uid=0 pid=1882393] Activating service name='ca.desrt.dconf' requested by ':1.2' (uid=0 pid=1882397 comm="/data/Users/zrh/repo/EffiLife/v3/.cache/desktop-pa" label="unconfined")
+dbus-daemon[1882393]: [session uid=0 pid=1882393] Successfully activated service 'ca.desrt.dconf'

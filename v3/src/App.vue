@@ -4,7 +4,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { navigation } from './router'
 import { current, workspace, loading, startupError, initialize, dispatch } from './application/runtime'
 import { t, setLocale, currentLocale, errorMessage } from './i18n'
-import { inboxMessages } from './domain/inbox'
+import { provideInbox } from './features/inbox/reminder-clock'
 import { validDay } from './domain/time'
 import { defaultHeaderClock } from './domain/preferences'
 import { headerClockText } from './ui/header-clock'
@@ -38,7 +38,8 @@ const colorScheme = matchMedia('(prefers-color-scheme: dark)')
 function schemeChanged() { applyTheme(safeMode ? 1 : current.value.preferences.themeId) }
 const title = computed(() => t(String(route.meta.title || 'nav.home')))
 const now = useNow()
-const unreadReminders = computed(() => inboxMessages(current.value, now.value).filter(message => !message.read).length)
+const reminders = provideInbox()
+const unreadReminders = computed(() => reminders.value.filter(message => !message.read).length)
 const clockOptions = computed(() => current.value.preferences.headerClock || defaultHeaderClock)
 const today = computed(() => headerClockText(now.value, currentLocale.value, current.value.preferences.timeZone, clockOptions.value))
 watch(() => [current.value.preferences, current.value.packages] as const, async ([preferences, packages]) => {

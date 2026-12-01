@@ -20,6 +20,8 @@ export type CoreCommand =
   | { type: 'updateLog'; planId: string; logId: string; content: string }
   | { type: 'deleteLog'; planId: string; logId: string }
   | { type: 'saveTodo'; todoId?: string; title: string; description?: string; categoryId?: string; deadline?: Instant | null; priorityRank?: number; urgent?: boolean; important?: boolean; estimatedMinutes?: number; tags?: string[]; pinned?: boolean; sortOrder?: number; subtasks?: Array<{ id: string; title: string; completed: boolean }>; recurrence?: TodoRecurrence | null; deadlineWarningDays?: number }
+  | { type: 'snoozeReminder'; reminder: import('./inbox').ReminderKey; minutes: number }
+  | { type: 'resumeReminder'; reminder: import('./inbox').ReminderKey }
   | { type: 'readReminders'; reminders: import('./inbox').ReminderKey[] }
   | { type: 'setTodoPinned'; todoId: string; pinned: boolean }
   | { type: 'setTodoSubtask'; todoId: string; subtaskId: string; completed: boolean }
