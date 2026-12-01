@@ -1,0 +1,137 @@
+
+> effilife@3.7.0 test:browser
+> playwright test capture-precision.spec.ts --output .cache/iteration-008-before
+
+[WebServer] (node:1776448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 2 workers
+
+(node:1776629) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1776630) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 tests/browser/capture-precision.spec.ts:26:1 › a progress-only log uses the present occurrence of a repeated hour and adds no time record (2.9s)
+(node:1777184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 tests/browser/capture-precision.spec.ts:43:1 › confirming an exact observation preserves the 22.375 seconds and records it once (2.7s)
+  ✘  1 tests/browser/capture-precision.spec.ts:11:1 › a typed 45-minute duration across the fallback stays 45 minutes in the saved record (12.0s)
+
+
+  1) tests/browser/capture-precision.spec.ts:11:1 › a typed 45-minute duration across the fallback stays 45 minutes in the saved record
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByRole('dialog').getByRole('spinbutton', { name: /用时/ })
+    Expected: "45"
+    Received: "105"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveValue" getByRole('dialog').getByRole('spinbutton', { name: /用时/ }) with timeout 10000ms
+      - waiting for getByRole('dialog').getByRole('spinbutton', { name: /用时/ })
+        24 × locator resolved to <input min="1" step="1" required="" value="105" class="input" type="number"/>
+           - unexpected value "105"
+
+
+      18 |   await minutes.fill('45')
+      19 |   await expect(form.getByLabel('开始时间', { exact: true })).toHaveValue('2026-11-01T01:30')
+    > 20 |   await expect(minutes).toHaveValue('45')
+         |                         ^
+      21 |   await form.getByRole('button', { name: '保存', exact: true }).click()
+      22 |   await expect(form).not.toBeVisible()
+      23 |   expect((await exportForTest(page)).records).toMatchObject([{ startAt: '2026-11-01T06:30:00.000Z', endAt: now, timing: 'actual' }])
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/capture-precision.spec.ts:20:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-008-before/capture-precision-a-typed--4f9a5-minutes-in-the-saved-record/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-008-before/capture-precision-a-typed--4f9a5-minutes-in-the-saved-record/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-008-before/capture-precision-a-typed--4f9a5-minutes-in-the-saved-record/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-008-before/capture-precision-a-typed--4f9a5-minutes-in-the-saved-record/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests/browser/capture-precision.spec.ts:26:1 › a progress-only log uses the present occurrence of a repeated hour and adds no time record
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "kind": "progress",
+    -   "occurredAt": "2026-11-01T06:18:00.000Z",
+    +   "occurredAt": "2026-11-01T05:18:00.000Z",
+        "recordIds": Array [],
+      }
+
+      37 |   await expect(form).not.toBeVisible()
+      38 |   const saved = await exportForTest(page)
+    > 39 |   expect(saved.plans[0]?.logs[0]).toMatchObject({ occurredAt: now, kind: 'progress', recordIds: [] })
+         |                                   ^
+      40 |   expect(saved.records).toHaveLength(0)
+      41 | })
+      42 |
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/capture-precision.spec.ts:39:35
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-008-before/capture-precision-a-progre-5e2ea-our-and-adds-no-time-record/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-008-before/capture-precision-a-progre-5e2ea-our-and-adds-no-time-record/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-008-before/capture-precision-a-progre-5e2ea-our-and-adds-no-time-record/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-008-before/capture-precision-a-progre-5e2ea-our-and-adds-no-time-record/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests/browser/capture-precision.spec.ts:43:1 › confirming an exact observation preserves the 22.375 seconds and records it once
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "endAt": "2026-12-02T08:01:00.000Z",
+    -   "startAt": "2026-12-02T08:00:37.625Z",
+    +   "startAt": "2026-12-02T08:00:00.000Z",
+        "timing": "confirmed-reference",
+      }
+
+      55 |   const saved = await exportForTest(page)
+      56 |   expect(saved.records).toHaveLength(2)
+    > 57 |   expect(saved.records[1]).toMatchObject({ startAt: observed, endAt: now, timing: 'confirmed-reference' })
+         |                            ^
+      58 |   await page.goto('/#/time/records/' + saved.records[1]!.id)
+      59 |   await expect(page.locator('.detail-grid')).toContainText('22.375 秒')
+      60 |   await page.screenshot({ path: info.outputPath('confirmed-exact-reference.png') })
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/capture-precision.spec.ts:57:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-008-before/capture-precision-confirmi-6ba34-seconds-and-records-it-once/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-008-before/capture-precision-confirmi-6ba34-seconds-and-records-it-once/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-008-before/capture-precision-confirmi-6ba34-seconds-and-records-it-once/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-008-before/capture-precision-confirmi-6ba34-seconds-and-records-it-once/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests/browser/capture-precision.spec.ts:11:1 › a typed 45-minute duration across the fallback stays 45 minutes in the saved record
+    tests/browser/capture-precision.spec.ts:26:1 › a progress-only log uses the present occurrence of a repeated hour and adds no time record
+    tests/browser/capture-precision.spec.ts:43:1 › confirming an exact observation preserves the 22.375 seconds and records it once
