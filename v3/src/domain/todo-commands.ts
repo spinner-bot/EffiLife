@@ -1,10 +1,21 @@
 import { newItemCategory } from './category-default'
-import type { CommandContext, OperationResult, Workspace } from './models'
+import type { CommandContext, OperationResult, Todo, Workspace } from './models'
 import type { WorkspaceCommand } from './commands'
 import { requireCondition, requireTitle } from './errors'
-import { deadlineStage } from './inbox'
+import { reminderFor, type ReminderKey } from './inbox'
 import { instant } from './time'
 import { assertRecurrence, nextTodoOccurrence } from './todo-recurrence'
+
+function currentReminder(todo: Todo | undefined, key: ReminderKey, now: number) {
+  if (!todo || todo.deadline !== key.deadline || todo.reminderVersion !== key.version) return undefined
+  const message = reminderFor(todo, now)
+  return message?.stage === key.stage ? message : undefined
+}
+
+function resetReminder(todo: Todo, context: CommandContext) {
+  delete todo.readReminder
+  todo.reminderVersion = context.id()
+}
 
 export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand, context: CommandContext): OperationResult | undefined {
   if (command.type === 'readReminders') {
@@ -12,8 +23,27 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
     const now = Date.parse(context.now)
     for (const key of command.reminders) {
       const todo = todos.get(key.todoId)
-      if (!todo || !todo.deadline || todo.deadline !== key.deadline || deadlineStage(todo, now) !== key.stage) continue
-      todo.readReminder = { deadline: todo.deadline, stage: key.stage }
+      const message = currentReminder(todo, key, now)
+      if (!todo || !message || message.read) continue
+      todo.readReminder = { deadline: key.deadline, stage: key.stage }
+    }
+    return {}
+  }
+  if (command.type === 'snoozeReminder' || command.type === 'resumeReminder') {
+    const key = command.reminder
+    const todo = workspace.todos.find(item => item.id === key.todoId)
+    const now = Date.parse(context.now)
+    const message = currentReminder(todo, key, now)
+    requireCondition(todo && message, 'validation.reminderChanged')
+    if (command.type === 'resumeReminder') {
+      requireCondition(message.snoozedUntil, 'validation.reminderChanged')
+      resetReminder(todo, context)
+    } else {
+      const duration = command.minutes * 60_000
+      requireCondition(Number.isSafeInteger(command.minutes) && command.minutes > 0 && Number.isFinite(new Date(now + duration).getTime()), 'validation.invalidDuration')
+      const wake = message.stage === 'upcoming' ? Math.min(now + duration, Date.parse(message.deadline)) : now + duration
+      todo.readReminder = { deadline: key.deadline, stage: key.stage, snoozedUntil: new Date(wake).toISOString() }
+      todo.reminderVersion = context.id()
     }
     return {}
   }
@@ -50,7 +80,7 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
       recurrence: command.recurrence === undefined ? current?.recurrence : command.recurrence || undefined,
       deadlineWarningDays: warning,
     }
-    if (current && current.deadline !== value.deadline) delete current.readReminder
+    if (current && current.deadline !== value.deadline) resetReminder(current, context)
     if (current) Object.assign(current, value)
     else workspace.todos.push(value)
     return { entityId: id }
@@ -59,12 +89,12 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
     const todo = workspace.todos.find(item => item.id === command.todoId)
     requireCondition(todo, 'validation.todoMissing')
     requireCondition(['pending', 'in-progress', 'completed', 'archived', 'cancelled'].includes(command.status), 'validation.todoMissing')
-    if (command.status !== todo.status && ['completed', 'archived', 'cancelled'].includes(command.status)) delete todo.readReminder
+    if (todo.deadline && command.status !== todo.status && ['completed', 'archived', 'cancelled'].includes(command.status)) resetReminder(todo, context)
     if (command.status === 'completed' && todo.status !== 'completed' && todo.recurrence && !todo.nextOccurrenceId) {
       const next = nextTodoOccurrence(todo, context.now, workspace.preferences.timeZone)!
       const nextId = context.id()
       const clone = structuredClone(todo)
-      workspace.todos.push({ ...clone, id: nextId, createdAt: context.now, updatedAt: context.now, startAt: context.now, deadline: next.at, recurrence: next.recurrence, status: 'pending', completedAt: undefined, recordIds: [], previousOccurrenceId: todo.id, nextOccurrenceId: undefined, subtasks: clone.subtasks?.map(item => ({ id: context.id(), title: item.title, completed: false })) })
+      workspace.todos.push({ ...clone, id: nextId, reminderVersion: undefined, createdAt: context.now, updatedAt: context.now, startAt: context.now, deadline: next.at, recurrence: next.recurrence, status: 'pending', completedAt: undefined, recordIds: [], previousOccurrenceId: todo.id, nextOccurrenceId: undefined, subtasks: clone.subtasks?.map(item => ({ id: context.id(), title: item.title, completed: false })) })
       todo.nextOccurrenceId = nextId
     }
     todo.status = command.status
