@@ -58,6 +58,32 @@ test('triages overdue and later work from home, restores the same row, and compl
   expect(saved.records).toHaveLength(0)
 })
 
+test('keeps the two local 01:30 deadlines distinct and removes externally archived work in an open queue', async ({ page, context }) => {
+  const at = '2026-11-01T05:45:00Z'
+  await page.clock.setFixedTime(new Date(at))
+  const state = emptyWorkspace('3.2.6', at, 'America/New_York')
+  state.preferences.locale = 'en-US'
+  state.todos = [todo('early', 'First handover', '2026-11-01T05:30:00Z'), todo('late', 'Second handover', '2026-11-01T06:30:00Z')]
+  await restoreForTest(page, state)
+  await page.goto('/#/todos/due')
+  const early = page.getByRole('region', { name: 'Already due' })
+  const late = page.getByRole('region', { name: 'Due later today' })
+  await expect(early.locator('time')).toContainText(/01:30.*GMT-4/)
+  await expect(late.locator('time')).toContainText(/01:30.*GMT-5/)
+  await late.getByRole('link', { name: 'Second handover' }).focus()
+  const other = await context.newPage()
+  await other.clock.setFixedTime(new Date(at))
+  await other.goto('/#/todos?todo=late')
+  await other.locator('[data-selected=true]').getByRole('button', { name: 'More actions' }).click()
+  await other.getByRole('menuitem', { name: 'Archive', exact: true }).click()
+  await expect(late).toHaveCount(0)
+  await expect(page.locator('.due-agenda')).toBeFocused()
+  await page.reload()
+  await expect(early.getByRole('link')).toHaveText(/First handover/)
+  await expect(late).toHaveCount(0)
+  await other.close()
+})
+
 test('reclassifies at the exact deadline and includes tomorrow at local midnight while the page stays open', async ({ page }) => {
   const at = '2026-03-09T03:59:40Z'
   await page.clock.install({ time: new Date(at) })
