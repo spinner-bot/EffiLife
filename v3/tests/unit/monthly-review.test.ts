@@ -36,6 +36,25 @@ it('clips both month edges in the workspace zone and counts a repeated hour only
   expect(monthlyReview(state, '2026-09')).toMatchObject({ minutes: 0, logs: 0, todos: 0, categories: [] })
 })
 
+it('explains clipped category totals, repeated hours and reference overlap from original records', () => {
+  const state = emptyWorkspace('3.2.6', '2026-12-01T20:00:00Z', 'America/New_York')
+  const fields = { title: '审读', categoryId: 'study', source: 'archive' as const, timing: 'actual' as const, note: '' }
+  state.records = [
+    { ...fields, id: 'inside', startAt: '2026-11-01T05:30:00Z', endAt: '2026-11-01T06:30:00Z' },
+    { ...fields, id: 'reference', timing: 'confirmed-reference', startAt: '2026-11-01T05:45:00Z', endAt: '2026-11-01T06:15:00Z' },
+    { ...fields, id: 'also', startAt: '2026-11-01T05:45:00Z', endAt: '2026-11-01T06:15:00Z' },
+    { ...fields, id: 'edge', startAt: '2026-12-01T04:59:59.500Z', endAt: '2026-12-01T05:04:00Z' },
+    { ...fields, id: 'next', startAt: '2026-12-01T05:00:00Z', endAt: '2026-12-01T05:30:00Z' },
+  ]
+  const category = monthlyReview(state, '2026-11').categories[0]!
+  expect(category.minutes).toBeCloseTo(60 + 0.5 / 60, 8)
+  expect(category).toMatchObject({ overlap: 60, reference: 30 })
+  expect(category.sources.map(({ record }) => record.id)).toEqual(['inside', 'reference', 'also', 'edge'])
+  const edge = category.sources.at(-1)!
+  expect(edge.interval.map(value => new Date(value).toISOString())).toEqual(['2026-12-01T04:59:59.500Z', '2026-12-01T05:00:00.000Z'])
+  expect(edge.record.endAt).toBe('2026-12-01T05:04:00Z')
+})
+
 it('keeps a missing local day in the calendar without creating any time or events', () => {
   const state = emptyWorkspace('3.2.6', undefined, 'Pacific/Apia')
   state.records.push({ id: 'skip', title: '跨日', source: 'manual', timing: 'actual', categoryId: 'work', note: '',
