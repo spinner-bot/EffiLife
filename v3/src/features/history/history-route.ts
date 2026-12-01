@@ -6,12 +6,16 @@ export function historyFilters(query: LocationQuery) {
   return {
     q: typeof query.q === 'string' ? query.q : '',
     source: (source === 'record' || source === 'log' || source === 'todo' ? source : '') as ActivitySource | '',
+    since: typeof query.since === 'string' ? query.since : '',
+    until: typeof query.until === 'string' ? query.until : '',
     page: typeof query.page === 'string' && /^[1-9]\d{0,5}$/.test(query.page) ? Number(query.page) : 1,
   }
 }
 
-export function historyQuery(q: string, source: string, page = 1): LocationQueryRaw {
-  return { q: q || undefined, source: source || undefined, page: page > 1 ? String(page) : undefined }
+export type HistoryFilters = ReturnType<typeof historyFilters>
+export function historyQuery({ q, source, page, since, until }: HistoryFilters): LocationQueryRaw {
+  return { q: q || undefined, source: source || undefined, page: page > 1 ? String(page) : undefined,
+    since: since || undefined, until: until || undefined }
 }
 
 export function activityTarget(entry: Pick<Activity, 'source' | 'id' | 'planId' | 'taskId'>, origin?: LocationQueryRaw) {
@@ -25,6 +29,5 @@ export function activityOrigin(query: LocationQuery) {
   if (query.from === 'checkins' && typeof query.date === 'string') return { name: 'checkins', query: { date: query.date } }
   if (query.from === 'weekly' && typeof query.date === 'string') return { name: 'weekly', query: { date: query.date, events: typeof query.events === 'string' ? query.events : undefined } }
   if (query.from !== 'history') return undefined
-  const { q, source, page } = historyFilters(query)
-  return { name: 'history', query: historyQuery(q, source, page) }
+  return { name: 'history', query: historyQuery(historyFilters(query)) }
 }
