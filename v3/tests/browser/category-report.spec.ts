@@ -37,6 +37,13 @@ test('opens both April study sources including the clipped cross-month session a
   await page.locator('.back-link').click()
   await expect(page).toHaveURL(/monthly.*2026-04/)
   await expect(proof).toBeFocused()
+  await page.getByRole('button', { name: '下个月', exact: true }).click()
+  const may = panel.getByRole('button', { name: /学习.*25 分钟/ })
+  await expect(may).toHaveAttribute('aria-expanded', 'false')
+  await may.click()
+  await expect(panel.getByRole('link', { name: /跨月校样/ })).toContainText('20 分钟')
+  await expect(panel.getByRole('link', { name: /五月的笔记/ })).toContainText('5 分钟')
+  await expect(panel.getByRole('link', { name: /编写索引/ })).toHaveCount(0)
 })
 
 test('retains the expanded source list across reload, editing and deletion on a week boundary', async ({ page }) => {
