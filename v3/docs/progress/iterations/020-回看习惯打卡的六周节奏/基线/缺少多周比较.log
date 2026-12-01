@@ -1,0 +1,53 @@
+
+> effilife@3.17.0 test:browser
+> playwright test check-in-history.spec.ts --output .cache/iteration-020-red
+
+[WebServer] (node:2082171) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2082479) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/check-in-history.spec.ts:5:1 › compares the previous six complete weeks and opens the selected habit in an older week (11.3s)
+
+
+  1) tests/browser/check-in-history.spec.ts:5:1 › compares the previous six complete weeks and opens the selected habit in an older week
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.panel').filter({ has: getByRole('heading', { name: '学习', exact: true }) }).getByRole('button', { name: '过去六周', exact: true })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.panel').filter({ has: getByRole('heading', { name: '学习', exact: true }) }).getByRole('button', { name: '过去六周', exact: true }) with timeout 10000ms
+      - waiting for locator('.panel').filter({ has: getByRole('heading', { name: '学习', exact: true }) }).getByRole('button', { name: '过去六周', exact: true })
+
+
+      15 |   const study = page.locator('.panel').filter({ has: page.getByRole('heading', { name: '学习', exact: true }) })
+      16 |   const expand = study.getByRole('button', { name: '过去六周', exact: true })
+    > 17 |   await expect(expand).toBeVisible()
+         |                        ^
+      18 |   await expand.focus()
+      19 |   await expand.press('Enter')
+      20 |   await expect(expand).toHaveAttribute('aria-expanded', 'true')
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/check-in-history.spec.ts:17:24
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-020-red/check-in-history-compares--d7451-cted-habit-in-an-older-week/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-020-red/check-in-history-compares--d7451-cted-habit-in-an-older-week/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-020-red/check-in-history-compares--d7451-cted-habit-in-an-older-week/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-020-red/check-in-history-compares--d7451-cted-habit-in-an-older-week/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/check-in-history.spec.ts:5:1 › compares the previous six complete weeks and opens the selected habit in an older week

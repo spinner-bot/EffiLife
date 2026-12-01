@@ -1,0 +1,25 @@
+
+> effilife@3.18.0 test:browser
+> playwright test --config .cache/iteration-020-playwright.config.ts check-in-history.spec.ts check-ins.spec.ts --repeat-each=2
+
+[WebServer] (node:2093706) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 2 workers
+
+(node:2094066) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2094065) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/check-in-history.spec.ts:44:1 › compares existing action days against an edited target and never counts future weeks as completed (2.3s)
+  ✓  2 tests/browser/check-in-history.spec.ts:5:1 › compares the previous six complete weeks and opens the selected habit in an older week (6.3s)
+(node:2094909) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/browser/check-ins.spec.ts:4:1 › credits existing actions, backfills a category and counts log-only progress toward a plan goal (4.9s)
+(node:2095088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 tests/browser/check-in-history.spec.ts:44:1 › compares existing action days against an edited target and never counts future weeks as completed (2.0s)
+  ✓  4 tests/browser/check-in-history.spec.ts:5:1 › compares the previous six complete weeks and opens the selected habit in an older week (6.3s)
+  ✓  6 tests/browser/check-ins.spec.ts:4:1 › credits existing actions, backfills a category and counts log-only progress toward a plan goal (4.5s)
+
+  6 passed (15.8s)

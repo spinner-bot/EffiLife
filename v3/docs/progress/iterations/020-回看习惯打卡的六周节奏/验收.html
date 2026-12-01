@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>020 · 习惯打卡六周回顾验收</title><main>
+<h1>回看习惯打卡的六周节奏 · v3.18.0</h1><p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题与基线</a> · <a href="使用说明.html">使用说明</a></p>
+<p>学习目标为每周三天，原先需要连续翻三周才能核对上周、上上周和再前一周。现在展开一次就能并列看到过去六个完整周，样例依次为 3、2、3、0、0、0 天。本周已做到的 1 天仍在本周展示。选择 11 月 16 日那周，可看到两天有行动，点进 18 日的“早读”能读到原记录，重载后返回仍定位到这一天。展开和核对前后导出的行动及目标一致。<a href="基线/学习打卡.jsonl">旧版操作</a> · <a href="验收/六周并列.jsonl">新版操作</a> · <a href="验收/过去六周.png">窄屏截图</a>。</p>
+<p>周日为一周起点的英语工作区中，把目标从每周三天改为两天后，原有两天行动即按 2 / 2 展示。未来日期只回看现实中已经结束的周。Linux 安装包中从“审读校样”目标找到 4 月 8 日仅写进展的一天，并读回原日志。<a href="验收/专项复跑.log">新旧打卡动线分别复跑两次</a> · <a href="验收/native-desktop/habit-history.png">桌面截图</a>。</p>
+<p>在 12,000 条模拟时间记录上比较逐周查询和一次查询六周，两种方式每周均得到七天。预热后交错测量五次，查询耗时中位数分别为 67.6 毫秒和 30.2 毫秒。这组测量只覆盖本机的领域查询。<a href="验证过程/多周计算.mjs">可复现脚本</a> · <a href="验证过程/多周计算.jsonl">原始测量</a>。</p>
+<h2>发布验收</h2><p>155 项单元测试、105 项 Chromium 测试、33 项 Linux Tauri 桌面检查和 9 项独立 WebKitGTK 检查通过。已核对安装包可执行文件与生产前端指纹。本轮实机范围为 Linux amd64；Windows、macOS 和移动端原生运行仍待验证。<a href="验收/最终单元.log">单元</a> · <a href="验收/最终浏览器.log">浏览器</a> · <a href="验收/iteration-020-native-build.log">生产打包</a> · <a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKitGTK</a> · <a href="验收/安装包.sha256">安装包校验值</a>。</p></main></html>
