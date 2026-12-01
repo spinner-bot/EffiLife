@@ -9,6 +9,7 @@ import { newItemCategory } from '../../domain/category-default'
 import { dateTimeInput, defaultRecordEnd, parseDateTimeInput } from '../../ui/datetime'
 import { recording, confirmAction, notify } from '../../ui/state'
 import { t, exactDuration, recordClock, errorMessage } from '../../i18n'
+import { recordingTaskOptions } from './task-options'
 import CategorySelect from '../categories/CategorySelect.vue'
 import UiDialog from '../../ui/UiDialog.vue'
 import UiButton from '../../ui/UiButton.vue'
@@ -36,7 +37,7 @@ const plans = computed(() => current.value.plans.filter(plan => !plan.archivedAt
 const plan = computed(() => plans.value.find(item => item.id === form.planId))
 const todos = computed(() => current.value.todos.filter(todo => activeTodo(todo) || todo.id === recording.todoId))
 const todo = computed(() => todos.value.find(item => item.id === form.todoId))
-const tasks = computed(() => plan.value?.nodes.filter(node => node.kind === 'task' && !node.deletedAt) || [])
+const tasks = computed(() => plan.value ? recordingTaskOptions(plan.value) : [])
 function startInstant() { return parseDateTimeInput(form.startAt, zone.value, exactStart.value) }
 function endInstant() { return parseDateTimeInput(form.endAt, zone.value, exactEnd.value) }
 const reference = computed(() => {
@@ -131,7 +132,7 @@ async function save() {
     <form class="stack" @submit.prevent="save">
       <div class="form-grid">
         <label class="field"><span>{{ t('record.context') }}</span><select v-model="form.target" class="select" @change="changeContext"><option value="">{{ t('form.noPlan') }}</option><optgroup v-if="plans.length" :label="t('nav.plans')"><option v-for="item in plans" :key="item.id" :value="'plan:' + item.id">{{ item.title }}</option></optgroup><optgroup v-if="todos.length" :label="t('nav.todos')"><option v-for="item in todos" :key="item.id" :value="'todo:' + item.id">{{ item.title }}</option></optgroup></select></label>
-        <label v-if="plan" class="field"><span>{{ t('form.task') }}</span><select v-model="form.taskId" class="select" @change="changeTask"><option value="">{{ t('form.planNote') }}</option><option v-for="item in tasks" :key="item.id" :value="item.id">{{ item.title }}</option></select></label>
+        <label v-if="plan" class="field"><span>{{ t('form.task') }}</span><select v-model="form.taskId" class="select" @change="changeTask"><option value="">{{ t('form.planNote') }}</option><option v-for="item in tasks" :key="item.id" :value="item.id">{{ item.label }}</option></select></label>
         <label v-else class="field"><span>{{ t('form.title') }}</span><input v-model="form.title" class="input" required /></label>
       </div>
       <label class="field"><span>{{ t('form.content') }}</span><textarea v-model="form.content" class="textarea" :placeholder="t('form.contentPlaceholder')" :required="!form.taskId && Boolean(form.planId)" /></label>
