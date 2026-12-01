@@ -75,8 +75,7 @@ def main():
         assert driver.script("return window.cspProbe.executed") is False
         driver.script("location.hash='/time?date=2024-03-01'")
         driver.wait(lambda: driver.script("return document.querySelector('input[type=date]')?.value === '2024-03-01'"), "historical day")
-        driver.element("button[aria-label='上一天']")
-        driver.script("document.querySelector('button[aria-label=上一天]').click()")
+        driver.button("上一天")
         driver.wait(lambda: driver.script("return location.hash.endsWith('date=2024-02-29')"), "leap day navigation")
         driver.button("记录行动", "document.querySelector('.app-topbar')")
         driver.wait(lambda: driver.script("return document.querySelectorAll('[role=dialog] input[type=datetime-local]')[1]?.value.startsWith('2024-02-29T')"), "historical recording date")
