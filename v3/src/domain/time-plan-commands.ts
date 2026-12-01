@@ -2,7 +2,7 @@ import type { CommandContext, OperationResult, Workspace } from './models'
 import type { WorkspaceCommand } from './commands'
 import { requireCondition, requireTitle } from './errors'
 import { dayBounds } from './time'
-import { validRule } from './time-planning'
+import { availableTimePlanName, validRule } from './time-planning'
 
 export function applyTimePlanCommand(workspace: Workspace, command: WorkspaceCommand, context: CommandContext): OperationResult | undefined {
   if (!['saveTimePlan', 'deleteTimePlan', 'setDateTimePlan', 'saveTimeRule', 'deleteTimeRule', 'reorderTimeRules'].includes(command.type)) return undefined
@@ -25,7 +25,11 @@ export function applyTimePlanCommand(workspace: Workspace, command: WorkspaceCom
         requireCondition(Number.isFinite(item.minutes) && item.minutes >= 0, 'validation.invalidDuration')
       }
       requireCondition(command.mode !== 'partition' || command.items.some(item => item.categoryId === command.backgroundCategoryId), 'validation.backgroundCategory')
-      const value = { id: current?.id || context.id(), name: requireTitle(command.name), mode: command.mode, items: structuredClone(command.items), backgroundCategoryId: command.mode === 'partition' ? command.backgroundCategoryId : undefined }
+      let name = requireTitle(command.name)
+      if (!current && command.copyNameBase && planning.plans.some(plan => plan.name.trim() === name)) {
+        name = availableTimePlanName(planning.plans, requireTitle(command.copyNameBase))
+      }
+      const value = { id: current?.id || context.id(), name, mode: command.mode, items: structuredClone(command.items), backgroundCategoryId: command.mode === 'partition' ? command.backgroundCategoryId : undefined }
       if (current) Object.assign(current, value)
       else planning.plans.push(value)
       if (command.useForDate) {

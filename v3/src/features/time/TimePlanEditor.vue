@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import type { TimePlan } from '../../domain/models'
 import { current, dispatch } from '../../application/runtime'
-import { planningOf } from '../../domain/time-planning'
+import { availableTimePlanName, planningOf } from '../../domain/time-planning'
 import { t, categoryName, errorMessage, exactDuration } from '../../i18n'
 import { confirmAction } from '../../ui/state'
 import CategorySelect from '../categories/CategorySelect.vue'
@@ -42,22 +42,20 @@ const busy = ref(false)
 let initial = ''
 let operationId = ''
 const totalMinutes = computed(() => form.items.reduce((sum, item) => sum + targetMinutes(item), 0))
-function copyName(source: TimePlan) {
-  const names = new Set(planningOf(current.value).plans.map(plan => plan.name.trim()))
-  const base = t('planning.copyName', { name: source.name })
-  let number = 1, name = base
-  while (names.has(name)) name = t('planning.numberedCopy', { name: source.name, number: ++number })
-  return name
-}
+let copyBase = '', suggestedName = '', defaultAtOpen = false
 watch(() => props.open, value => {
   if (!value) return
   const plan = props.plan || props.copyOf
+  const planning = planningOf(current.value)
+  copyBase = props.copyOf ? t('planning.copyName', { name: props.copyOf.name }) : ''
+  suggestedName = copyBase ? availableTimePlanName(planning.plans, copyBase) : ''
+  defaultAtOpen = protectedDefault.value
   unit.value = plan?.items.some(item => item.minutes % 15 !== 0) ? 'minutes' : 'hours'
   Object.assign(form, {
-    name: props.copyOf ? copyName(props.copyOf) : plan?.name || '', mode: plan?.mode || 'allocation',
+    name: suggestedName || plan?.name || '', mode: plan?.mode || 'allocation',
     items: plan ? plan.items.map(item => ({ categoryId: item.categoryId, amount: displayAmount(item.minutes, unit.value), originalMinutes: item.minutes })) : current.value.categories.map(category => ({ categoryId: category.id, amount: 0 })),
     backgroundCategoryId: plan?.backgroundCategoryId || 'life',
-    makeDefault: !planningOf(current.value).plans.length || protectedDefault.value,
+    makeDefault: !planning.plans.length || defaultAtOpen,
     useForDate: !plan,
   })
   error.value = ''; initial = draftContents(); operationId = crypto.randomUUID()
@@ -74,7 +72,7 @@ async function close() {
 async function save() {
   busy.value = true; error.value = ''
   try {
-    await dispatch({ type: 'saveTimePlan', timePlanId: props.plan?.id, name: form.name, mode: form.mode, items: form.items.map(item => ({ categoryId: item.categoryId, minutes: targetMinutes(item) })), backgroundCategoryId: form.backgroundCategoryId, makeDefault: form.makeDefault && !protectedDefault.value, useForDate: form.useForDate ? props.date : undefined }, operationId)
+    await dispatch({ type: 'saveTimePlan', timePlanId: props.plan?.id, name: form.name, copyNameBase: form.name.trim() === suggestedName ? copyBase : undefined, mode: form.mode, items: form.items.map(item => ({ categoryId: item.categoryId, minutes: targetMinutes(item) })), backgroundCategoryId: form.backgroundCategoryId, makeDefault: form.makeDefault && !defaultAtOpen, useForDate: form.useForDate ? props.date : undefined }, operationId)
     emit('close')
   } catch (failure) { error.value = errorMessage(failure) } finally { busy.value = false }
 }

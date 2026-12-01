@@ -2,7 +2,6 @@
   "planning.title": "Time allocation",
   "planning.copy": "Duplicate allocation",
   "planning.copyName": "Copy of {name}",
-  "planning.numberedCopy": "Copy of {name} ({number})",
   "planning.copyHelp": "Start with the categories and targets from “{name}”. Rename or adjust them, then save your new allocation.",
   "planning.create": "New allocation",
   "planning.edit": "Edit allocation",
