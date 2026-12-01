@@ -18,6 +18,18 @@ function setup() {
 }
 
 describe('daily time planning', () => {
+  it('allocates free copy names against the committed plans and preserves explicitly chosen names', () => {
+    const f = setup()
+    f.create('Office')
+    const proposed = { type: 'saveTimePlan', mode: 'allocation', name: 'Copy of Office', copyNameBase: 'Copy of Office', items: [{ categoryId: 'work', minutes: 31 }] } as const
+    const copy = () => f.run({ ...proposed, items: [...proposed.items] })
+    copy()
+    f.create('Copy of Office (3)')
+    copy()
+    copy()
+    f.create('Office')
+    expect(f.state().timePlanning!.plans.map(plan => plan.name)).toEqual(['Office', 'Copy of Office', 'Copy of Office (3)', 'Copy of Office (2)', 'Copy of Office (4)', 'Office'])
+  })
   it('keeps a true zero baseline for allocation mode', () => {
     const f = setup()
     const id = f.create('Workday')
