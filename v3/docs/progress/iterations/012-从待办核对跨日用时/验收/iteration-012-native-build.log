@@ -1,0 +1,84 @@
+        Info Looking up installed tauri packages to check mismatched versions...
+     Running beforeBuildCommand `python3 ../../scripts/run.py npm run build`
+
+> effilife@3.11.0 build
+> npm run check:version && node scripts/sync-frame.mjs --check && vue-tsc --noEmit && vite build
+
+
+> effilife@3.11.0 check:version
+> node scripts/version.mjs
+
+EffiLife v3.11.0: version and changelog are consistent
+Trusted frame CSP: sha256-mcgiMGAo3TxNACEY13ZqhkOO/7wxs1ikIXRA4sBZMsk=
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2935 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                            1.25 kB │ gzip:  0.55 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2                   10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2                    11.23 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2                     18.74 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2                        18.99 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2                 25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                        48.25 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2                    85.06 kB
+dist/assets/noto-sans-sc-chinese-simplified-400-normal-Ba7eOkfT.woff2  1,142.55 kB
+dist/assets/noto-sans-sc-chinese-simplified-600-normal-CI4uXaOp.woff2  1,162.35 kB
+dist/assets/noto-sans-sc-chinese-simplified-400-normal-CN8EQoOj.woff   1,564.08 kB
+dist/assets/noto-sans-sc-chinese-simplified-600-normal-BZjJ-uhR.woff   1,578.28 kB
+dist/assets/TodosView-BDaRrJmS.css                                         0.16 kB │ gzip:  0.14 kB
+dist/assets/MoreView-CQp8Ui1B.css                                          0.19 kB │ gzip:  0.15 kB
+dist/assets/CategoryIdentity-QkjQvylC.css                                  0.36 kB │ gzip:  0.24 kB
+dist/assets/CategoriesView-BP84pcjD.css                                    0.42 kB │ gzip:  0.21 kB
+dist/assets/PageHeader-DPfSnLTv.css                                        0.42 kB │ gzip:  0.25 kB
+dist/assets/RecordDetailView-DjaAmSXn.css                                  0.49 kB │ gzip:  0.25 kB
+dist/assets/HistoryView-C8NzAtP9.css                                       0.57 kB │ gzip:  0.27 kB
+dist/assets/CheckInsView-BURTlYV3.css                                      0.60 kB │ gzip:  0.32 kB
+dist/assets/TodoTimeView-DbAvg9c6.css                                      0.64 kB │ gzip:  0.33 kB
+dist/assets/TimeRulesView-BdEJ152o.css                                     0.81 kB │ gzip:  0.42 kB
+dist/assets/WeeklyView-Drur1qB5.css                                        0.94 kB │ gzip:  0.42 kB
+dist/assets/InboxView-D-iRvck2.css                                         1.26 kB │ gzip:  0.49 kB
+dist/assets/PlanDetailView-DfB5xqfz.css                                    1.55 kB │ gzip:  0.60 kB
+dist/assets/vendor-B4hAft7f.css                                            2.47 kB │ gzip:  0.69 kB
+dist/assets/AppearanceView-2cPkiCg-.css                                    2.70 kB │ gzip:  0.89 kB
+dist/assets/TimeView-Dbg5bs8i.css                                          3.39 kB │ gzip:  0.96 kB
+dist/assets/index-B5pW47NG.css                                            22.08 kB │ gzip:  5.17 kB
+dist/assets/CategoryIdentity-Cp5qvY_X.js                                   0.59 kB │ gzip:  0.40 kB
+dist/assets/ActionMenu-DrPqxs1X.js                                         0.98 kB │ gzip:  0.57 kB
+dist/assets/rolldown-runtime-COiEfhsA.js                                   1.11 kB │ gzip:  0.62 kB
+dist/assets/MoreView-BbPtoE7q.js                                           1.26 kB │ gzip:  0.65 kB
+dist/assets/TextEditorDialog-BYD-Z2Vc.js                                   2.12 kB │ gzip:  1.01 kB
+dist/assets/weekly-review-CscMB2ei.js                                      2.16 kB │ gzip:  1.01 kB
+dist/assets/CategoriesView-CiGzuKHk.js                                     2.36 kB │ gzip:  1.15 kB
+dist/assets/EditRecordDialog-_AURus9y.js                                   3.35 kB │ gzip:  1.49 kB
+dist/assets/TimePlansView-DTvo5AkK.js                                      3.60 kB │ gzip:  1.58 kB
+dist/assets/PlansView-D2o8qaii.js                                          3.68 kB │ gzip:  1.56 kB
+dist/assets/InboxView-D_tXyGw8.js                                          4.00 kB │ gzip:  1.80 kB
+dist/assets/TodoTimeView-BDphgeXY.js                                       4.09 kB │ gzip:  1.82 kB
+dist/assets/HistoryView-DNtnUmz_.js                                        4.57 kB │ gzip:  1.97 kB
+dist/assets/RecordDetailView-D3_l1_5D.js                                   4.62 kB │ gzip:  1.78 kB
+dist/assets/WeeklyView-Bl_IHt4I.js                                         4.81 kB │ gzip:  1.93 kB
+dist/assets/TimePlanEditor-BS6-vXsi.js                                     6.07 kB │ gzip:  2.20 kB
+dist/assets/CheckInsView-Dz47GvWg.js                                       6.23 kB │ gzip:  2.58 kB
+dist/assets/AppearanceView-B55lX0-B.js                                     8.38 kB │ gzip:  2.84 kB
+dist/assets/TimeRulesView-pxxkQkq8.js                                      9.65 kB │ gzip:  3.68 kB
+dist/assets/SettingsView-DAdDtggv.js                                      10.77 kB │ gzip:  3.80 kB
+dist/assets/TimeView-DY7lpLMZ.js                                          15.09 kB │ gzip:  5.43 kB
+dist/assets/TodosView-K560QlBS.js                                         16.75 kB │ gzip:  5.25 kB
+dist/assets/PlanDetailView-D-diokXe.js                                    20.64 kB │ gzip:  6.66 kB
+dist/assets/vendor-A2kIFhuy.js                                            47.45 kB │ gzip: 16.92 kB
+dist/assets/UiButton-CA0yeQUT.js                                          58.20 kB │ gzip: 17.01 kB
+dist/assets/PageHeader-C2Kt6M3e.js                                        64.33 kB │ gzip: 21.92 kB
+dist/assets/archive-CpWa2PVO.js                                           95.93 kB │ gzip: 28.48 kB
+dist/assets/accessible-controls-DzCWw0vJ.js                              162.65 kB │ gzip: 55.91 kB
+dist/assets/index-fUlj_oEU.js                                            240.10 kB │ gzip: 53.07 kB
+
+✓ built in 2.79s
+   Compiling effilife-desktop v3.11.0 (/data/Users/zrh/repo/EffiLife/v3/apps/desktop/src-tauri)
+    Finished `release` profile [optimized] target(s) in 39.02s
+       Built application at: /data/Users/zrh/repo/EffiLife/v3/.cache/native-target/release/effilife-desktop
+        Info Patching /data/Users/zrh/repo/EffiLife/v3/.cache/native-target/release/effilife-desktop with bundle type information: deb
+    Bundling EffiLife_3.11.0_amd64.deb (/data/Users/zrh/repo/EffiLife/v3/.cache/native-target/release/bundle/deb/EffiLife_3.11.0_amd64.deb)
+    Finished 1 bundle at:
+        /data/Users/zrh/repo/EffiLife/v3/.cache/native-target/release/bundle/deb/EffiLife_3.11.0_amd64.deb (8.84 MiB)
