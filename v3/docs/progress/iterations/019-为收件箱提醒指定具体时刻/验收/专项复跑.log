@@ -1,0 +1,31 @@
+
+> effilife@3.17.0 test:browser
+> playwright test --config .cache/iteration-019-playwright.config.ts reminder-time.spec.ts inbox-snooze.spec.ts --repeat-each=2
+
+[WebServer] (node:2071557) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 2 workers
+
+(node:2071895) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2071884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline (3.6s)
+  ✓   1 tests/browser/inbox-snooze.spec.ts:37:1 › two windows can reschedule or restore a reminder across a repeated local hour (7.1s)
+  ✓   3 tests/browser/reminder-time.spec.ts:5:1 › moves an overdue inbox reminder to tomorrow at nine while keeping the original deadline (3.5s)
+  ✓   5 tests/browser/reminder-time.spec.ts:71:1 › rejects a skipped hour and a post-deadline appointment, then cancels without marking the reminder read (1.8s)
+  ✓   6 tests/browser/reminder-time.spec.ts:100:1 › keeps a newer reminder from another window when a stale appointment draft is submitted (4.1s)
+  ✓   4 tests/browser/reminder-time.spec.ts:38:1 › selects the second repeated hour and holds the draft time zone if another window changes settings (6.5s)
+(node:2072803) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2072831) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline (4.0s)
+  ✓   8 tests/browser/inbox-snooze.spec.ts:37:1 › two windows can reschedule or restore a reminder across a repeated local hour (6.5s)
+  ✓   9 tests/browser/reminder-time.spec.ts:5:1 › moves an overdue inbox reminder to tomorrow at nine while keeping the original deadline (3.6s)
+  ✓  11 tests/browser/reminder-time.spec.ts:71:1 › rejects a skipped hour and a post-deadline appointment, then cancels without marking the reminder read (2.0s)
+  ✓  10 tests/browser/reminder-time.spec.ts:38:1 › selects the second repeated hour and holds the draft time zone if another window changes settings (6.6s)
+  ✓  12 tests/browser/reminder-time.spec.ts:100:1 › keeps a newer reminder from another window when a stale appointment draft is submitted (4.5s)
+
+  12 passed (30.0s)
