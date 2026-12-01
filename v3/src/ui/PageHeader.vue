@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { t } from '../i18n'
 import Icon from './Icon.vue'
-defineProps<{ title: string; subtitle?: string; eyebrow?: string; back?: string }>()
+defineProps<{ title: string; subtitle?: string; eyebrow?: string; back?: RouteLocationRaw }>()
 </script>
 <template>
   <header class="page-header">
