@@ -20,7 +20,7 @@ test('weekly time and event counts explain themselves through their original sou
   await page.getByRole('link', { name: '每周回顾' }).click()
   await page.getByLabel('日期', { exact: true }).fill('2024-03-01')
   await expect(page.locator('.stats-grid strong')).toHaveText(['30 分钟', '1', '1'])
-  await expect(page.getByText(/其中 15 分钟来自/)).toBeVisible()
+  await expect(page.getByText(/其中 15 分钟\s*来自已确认的参考区间/)).toBeVisible()
   const sunday = page.locator('.week-day').last()
   await expect(sunday).toContainText('日志 1 · 完成待办 1')
   await sunday.click()
