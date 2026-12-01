@@ -23,7 +23,7 @@ const backTo = computed(() => {
   const history = returnToHistory(route.query)
   if (history) return history
   const date = validDay(route.query.date, current.value.preferences.timeZone) || day.value
-  return date ? '/time?date=' + date : '/time'
+  return { name: 'time', query: { date: date || undefined, week: validDay(route.query.week, current.value.preferences.timeZone) } }
 })
 const editing = ref<TimeRecord>()
 const plan = computed(() => record.value?.planId ? current.value.plans.find(item => item.id === record.value!.planId) : undefined)

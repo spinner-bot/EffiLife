@@ -21,10 +21,11 @@ import TimePlanningPanel from './TimePlanningPanel.vue'
 const route = useRoute(), router = useRouter()
 const now = useNow()
 const zone = computed(() => current.value.preferences.timeZone)
+const week = computed(() => validDay(route.query.week, zone.value))
 const today = computed(() => dateKey(now.value, zone.value))
 const date = computed(() => validDay(route.query.date, zone.value) || today.value)
 function selectDay(next?: string) {
-  return router.push({ name: 'time', query: next ? { date: next } : {} })
+  return router.push({ name: 'time', query: { date: next, week: week.value } })
 }
 function changeDate(event: Event) {
   const input = event.target as HTMLInputElement
@@ -53,7 +54,7 @@ async function remove(record: TimeRecord) {
 }
 function menu(record: TimeRecord) {
   return [
-    { label: t('record.openDetail'), icon: 'next', action: () => router.push({ name: 'record', params: { id: record.id }, query: { date: date.value } }) },
+    { label: t('record.openDetail'), icon: 'next', action: () => router.push({ name: 'record', params: { id: record.id }, query: { date: date.value, week: week.value } }) },
     { label: t('common.edit'), icon: 'edit', action: () => { editing.value = record } },
     { label: t('common.delete'), icon: 'delete', danger: true, action: () => remove(record) },
   ]
@@ -61,19 +62,19 @@ function menu(record: TimeRecord) {
 function todoFor(record: TimeRecord) { return current.value.todos.find(todo => todo.id === record.todoId || todo.recordIds.includes(record.id)) }
 </script>
 <template>
-  <PageHeader :title="t('time.title')" :subtitle="t('time.subtitle')"><div class="day-navigation">
+  <PageHeader :back="week ? { name: 'weekly', query: { date: week } } : undefined" :title="t('time.title')" :subtitle="t('time.subtitle')"><div class="day-navigation">
       <UiButton icon :aria-label="t('time.previousDay')" @click="selectDay(adjacentDay(date, -1, zone))"><Icon name="previous" :size="16" /></UiButton>
       <label class="field"><span class="sr-only">{{ t('form.date') }}</span><input :value="date" type="date" class="input" required @change="changeDate" /></label>
       <UiButton icon :aria-label="t('time.nextDay')" @click="selectDay(adjacentDay(date, 1, zone))"><Icon name="next" :size="16" /></UiButton>
       <UiButton variant="ghost" :disabled="date === today && !route.query.date" @click="selectDay()">{{ t('common.today') }}</UiButton>
     </div></PageHeader>
   <div class="stack">
-    <Panel :title="t('time.categoryBreakdown')"><CategoryRings v-if="date" :date="date" /></Panel>
+    <Panel :title="t('time.categoryBreakdown')"><CategoryRings v-if="date" :date="date" :week="week" /></Panel>
     <TimePlanningPanel v-if="date" :date="date" />
     <p v-if="overlaps > 0" class="notice">{{ t('time.overlap', { minutes: Math.round(overlaps) }) }}</p>
     <Panel :title="t('time.records')">
       <div v-for="record in records" :key="record.id" class="list-row compact-record" :data-record-id="record.id" :data-selected="route.query.record === record.id || undefined">
-        <RouterLink :to="{ name: 'record', params: { id: record.id }, query: { date } }" class="grow compact-record-link" :aria-label="t('record.openDetail') + ': ' + record.title"><div class="cluster spread record-heading"><p class="row-title"><CategoryBadge :category-id="record.categoryId" />{{ record.title }}</p><div class="cluster record-links"><RouterLink v-if="todoFor(record)" :to="{ path: '/todos', query: { todo: todoFor(record)!.id } }" class="text-link small" :aria-label="todoFor(record)!.title" :title="todoFor(record)!.title"><Icon name="todos" :size="16" /></RouterLink><RouterLink v-if="record.planId" :to="{ name: 'plan', params: { id: record.planId }, query: { task: record.taskId, log: record.logId } }" class="text-link small" :aria-label="current.plans.find(item => item.id === record.planId)?.title" :title="current.plans.find(item => item.id === record.planId)?.title"><Icon name="plans" :size="16" /></RouterLink></div></div>
+        <RouterLink :to="{ name: 'record', params: { id: record.id }, query: { date, week } }" class="grow compact-record-link" :aria-label="t('record.openDetail') + ': ' + record.title"><div class="cluster spread record-heading"><p class="row-title"><CategoryBadge :category-id="record.categoryId" />{{ record.title }}</p><div class="cluster record-links"><RouterLink v-if="todoFor(record)" :to="{ path: '/todos', query: { todo: todoFor(record)!.id } }" class="text-link small" :aria-label="todoFor(record)!.title" :title="todoFor(record)!.title"><Icon name="todos" :size="16" /></RouterLink><RouterLink v-if="record.planId" :to="{ name: 'plan', params: { id: record.planId }, query: { task: record.taskId, log: record.logId } }" class="text-link small" :aria-label="current.plans.find(item => item.id === record.planId)?.title" :title="current.plans.find(item => item.id === record.planId)?.title"><Icon name="plans" :size="16" /></RouterLink></div></div>
           <p class="row-detail compact-record-detail"><strong :title="record.startAt + ' — ' + record.endAt">{{ clock(record.startAt, current.preferences.timeZone) }} — {{ clock(record.endAt, current.preferences.timeZone) }} · {{ duration(minutesBetween(record.startAt, record.endAt)) }}<span v-if="record.timing !== 'actual'"> · {{ t('record.estimated') }}</span></strong><span v-if="record.note" class="record-description" :title="record.note">{{ record.note }}</span><span class="sr-only">{{ t(record.timing === 'actual' ? 'record.actual' : 'record.estimated') }}</span></p>
         </RouterLink><ActionMenu :items="menu(record)" />
       </div>
