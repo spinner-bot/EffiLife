@@ -52,6 +52,7 @@ useActivityReturn('category-record', () => list.value?.querySelector<HTMLButtonE
           <span class="category-total"><strong>{{ exactDuration(item.minutes) }}</strong><Icon :name="active === item ? 'expand' : 'next'" :size="16" /></span>
         </button>
         <div v-if="active === item" :id="'category-sources-' + item.category.id" class="category-sources">
+          <p v-if="item.reference" class="small muted">{{ t('weekly.reference', { value: exactDuration(item.reference) }) }}</p>
           <p v-if="item.overlap" class="small muted">{{ t('reports.categoryOverlap', { duration: exactDuration(item.overlap) }) }}</p>
           <RouterLink v-for="source in sources.slice(0, pages * 20)" :id="'category-record-' + source.record.id" :key="source.record.id" class="source-link" :to="target(source.record.id)">
             <span class="source-top"><span>{{ source.record.title }}</span><strong>{{ exactDuration((source.interval[1] - source.interval[0]) / 60000) }}</strong></span>
