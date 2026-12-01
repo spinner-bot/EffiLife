@@ -1,0 +1,23 @@
+
+> effilife@3.13.0 test:browser
+> playwright test --config .cache/iteration-014-playwright.config.ts inbox-snooze.spec.ts -g deferred overdue --repeat-each=4 --output .cache/iteration-014-inbox-repeat
+
+[WebServer] (node:1954823) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 2 workers
+
+(node:1955005) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1955004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline (3.7s)
+  ✓  1 tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline (3.9s)
+(node:1955256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1955265) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline (3.9s)
+  ✓  4 tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline (3.9s)
+
+  4 passed (9.8s)
