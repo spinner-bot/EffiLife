@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>001 · 验收</title><main><h1>按日期回看与补记 · v3.2.6</h1>
+<p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">设计与验收条件</a></p>
+<p>在 v3.2.5 的生产构建上，三条新用例分别记录了切日后 URL 未更新、补记带入今天、跨午夜详情缺失结束日期。<a href="baseline/iteration-001-red.log">初始失败输出</a>，同目录保留每例的截图及 Playwright 轨迹。</p>
+<p>修改后，127 项单元、48 项 Chromium 测试全部通过；版本门禁、严格类型及生产构建通过。测试从空工作区实际创建跨日记录，分别从图例、列表和菜单进入，覆盖刷新、返回、直接打开及删除。<a href="验收/verify.log">完整 verify 输出</a> · <a href="验收/mobile-history.png">移动宽度截图</a> · <a href="验收/overnight-detail.png">跨日详情截图</a>。</p>
+<p>构建 Linux amd64 的 .deb，解包启动，14 项 Tauri 检查通过，其中一项从 3 月 1 日回到闰日后打开统一录入。独立 WebKitGTK 生产回归 9 项通过。<a href="验收/native-desktop/result.json">桌面报告与二进制指纹</a> · <a href="验收/native-webkit/result.json">WebKit 报告与前端指纹</a>。</p>
+<p>复验命令在仓库根目录运行。</p><pre>python3 v3/scripts/run.py npm run verify
+python3 v3/scripts/native.py tauri build --bundles deb
+dpkg-deb -x v3/.cache/native-target/release/bundle/deb/EffiLife_3.2.6_amd64.deb v3/.cache/desktop-package-3.2.6
+python3 v3/tests/native/desktop_smoke.py v3/.cache/desktop-package-3.2.6/usr/bin/effilife-desktop
+python3 v3/tests/native/webkit_smoke.py</pre>
+<p>实测环境为 Linux，窄屏截图来自 Chromium 的移动视口；Windows、macOS 与手机原生端留待对应设备验证。root 实验环境的 GTK 进程沙箱按仓库脚本配置。下一轮进入完整行动历史。</p></main></html>
