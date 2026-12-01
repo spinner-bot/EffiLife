@@ -146,7 +146,7 @@ async function save() {
       <section v-if="recent.length" class="recent-actions" aria-labelledby="recent-actions-heading">
         <p id="recent-actions-heading" class="small muted">{{ t('record.recentActions') }}</p>
         <div class="recent-choices">
-          <button v-for="action in recent" :key="action.id" type="button" class="recent-choice" @click="reuse(action)">
+          <button v-for="action in recent" :key="action.id" type="button" class="recent-choice" :aria-pressed="form.title === action.title && form.categoryId === action.categoryId" @click="reuse(action)">
             <CategoryBadge :category-id="action.categoryId" /><span class="recent-name">{{ action.title }}</span>
           </button>
         </div>
@@ -176,6 +176,7 @@ async function save() {
 .recent-actions > p { margin: 0 0 .35rem; }
 .recent-choices { display: flex; align-items: stretch; gap: .4rem; overflow-x: auto; padding: .18rem; }
 .recent-choice { display: flex; align-items: center; flex: 0 0 auto; gap: .35rem; min-height: 2.5rem; max-width: 100%; padding: .35rem .65rem; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.recent-choice[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent); background: var(--subtle); }
 .recent-choice:hover, .recent-choice:focus-visible { background: var(--subtle); border-color: var(--accent); }
 .recent-choice .category-badge { max-width: 45%; margin: 0; }
 .recent-name { overflow-wrap: anywhere; text-align: start; }
