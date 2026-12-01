@@ -19,7 +19,8 @@ export type CoreCommand =
   | { type: 'deleteRecord'; recordId: string }
   | { type: 'updateLog'; planId: string; logId: string; content: string }
   | { type: 'deleteLog'; planId: string; logId: string }
-  | { type: 'saveTodo'; todoId?: string; title: string; description?: string; categoryId?: string; deadline?: Instant | null; priorityRank?: number; urgent?: boolean; important?: boolean; estimatedMinutes?: number; tags?: string[]; pinned?: boolean; sortOrder?: number; subtasks?: Array<{ id: string; title: string; completed: boolean }>; recurrence?: TodoRecurrence | null; deadlineWarningDays?: number }
+  | { type: 'saveTodo'; todoId?: string; title: string; description?: string; categoryId?: string; deadline?: Instant | null; deadlineKey?: import('./todo-deadline').TodoDeadlineKey; priorityRank?: number; urgent?: boolean; important?: boolean; estimatedMinutes?: number; tags?: string[]; pinned?: boolean; sortOrder?: number; subtasks?: Array<{ id: string; title: string; completed: boolean }>; recurrence?: TodoRecurrence | null; deadlineWarningDays?: number }
+  | { type: 'rescheduleTodo'; key: import('./todo-deadline').TodoDeadlineKey; at: Instant; timeZone: string; moveSeries: boolean }
   | { type: 'scheduleReminder'; reminder: import('./inbox').ReminderKey; at: string }
   | { type: 'snoozeReminder'; reminder: import('./inbox').ReminderKey; minutes: number }
   | { type: 'resumeReminder'; reminder: import('./inbox').ReminderKey }

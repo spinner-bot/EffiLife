@@ -3,7 +3,8 @@ import type { CommandContext, OperationResult, Todo, Workspace } from './models'
 import type { WorkspaceCommand } from './commands'
 import { requireCondition, requireTitle } from './errors'
 import { reminderFor, type ReminderKey } from './inbox'
-import { instant } from './time'
+import { dateKey, instant } from './time'
+import { matchesDeadline, sameRecurrence } from './todo-deadline'
 import { activeTodo } from './todos'
 import { assertRecurrence, nextTodoOccurrence } from './todo-recurrence'
 
@@ -57,9 +58,33 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
     }
     return {}
   }
+  if (command.type === 'rescheduleTodo') {
+    const todo = workspace.todos.find(item => item.id === command.key.todoId)
+    requireCondition(todo && todo.deadline && activeTodo(todo) && matchesDeadline(todo, command.key), 'validation.todoDeadlineChanged')
+    requireCondition(command.timeZone === workspace.preferences.timeZone, 'validation.deadlineZoneChanged')
+    requireCondition(!command.moveSeries || (todo.recurrence && !todo.nextOccurrenceId), 'validation.todoDeadlineChanged')
+    requireCondition(typeof command.at === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/i.test(command.at), 'validation.invalidTime')
+    const at = instant(command.at)
+    const changed = Date.parse(at) !== Date.parse(todo.deadline)
+    if (!changed && !(command.moveSeries && todo.recurrenceBaseDeadline)) return { entityId: todo.id }
+    if (todo.recurrence && !todo.nextOccurrenceId) {
+      if (command.moveSeries) {
+        delete todo.recurrenceBaseDeadline
+        if (todo.recurrence.frequency === 'month') todo.recurrence.anchorDay = Number(dateKey(at, command.timeZone).slice(-2))
+      } else {
+        todo.recurrenceBaseDeadline ??= todo.deadline
+        if (Date.parse(todo.recurrenceBaseDeadline) === Date.parse(at)) delete todo.recurrenceBaseDeadline
+      }
+    }
+    todo.deadline = at
+    todo.updatedAt = context.now
+    resetReminder(todo, context)
+    return { entityId: todo.id }
+  }
   if (command.type === 'saveTodo') {
     const current = command.todoId ? workspace.todos.find(todo => todo.id === command.todoId) : undefined
     requireCondition(!command.todoId || current, 'validation.todoMissing')
+    if (command.deadlineKey) requireCondition(current && matchesDeadline(current, command.deadlineKey), 'validation.todoDeadlineChanged')
     const categoryId = command.categoryId || current?.categoryId || newItemCategory(workspace)
     requireCondition(workspace.categories.some(category => category.id === categoryId), 'validation.categoryMissing')
     const priorityRank = command.priorityRank ?? current?.priorityRank ?? 5
@@ -90,6 +115,7 @@ export function applyTodoCommand(workspace: Workspace, command: WorkspaceCommand
       recurrence: command.recurrence === undefined ? current?.recurrence : command.recurrence || undefined,
       deadlineWarningDays: warning,
     }
+    if (current && (current.deadline !== value.deadline || !sameRecurrence(current.recurrence, value.recurrence))) delete current.recurrenceBaseDeadline
     if (current && current.deadline !== value.deadline) resetReminder(current, context)
     if (current) Object.assign(current, value)
     else workspace.todos.push(value)
