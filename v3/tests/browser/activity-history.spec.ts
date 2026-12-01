@@ -67,6 +67,8 @@ test('empty history is reachable in English from a fresh workspace', async ({ pa
   await page.getByRole('link', { name: 'Activity history' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Activity history')
   await expect(page.getByRole('searchbox')).toHaveAccessibleName('Search actions, notes or linked goals')
+  await expect(page.getByLabel('Start date', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Last week' })).toBeVisible()
   await expect(page.locator('.activity-row')).toHaveCount(0)
   await expect(page.locator('.empty h3')).toBeVisible()
 })
