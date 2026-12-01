@@ -4,6 +4,8 @@
 
 第一轮体验优化范围、逐项处理与验证见 [HTML 实施与验收](docs/round-1-plan.html)；原始反馈与用户更正继续保留。v3.1.0 包含类别继承、更多管理、记录与时钟、结构拖动和主题高级外观，完整交付证据由 `docs/releases/3.1.0-acceptance.json` 记录。
 
+持续迭代的选题、设计和逐轮验收见[产品迭代目录](docs/progress/iterations/路线.html)。[行动历史使用说明](docs/progress/iterations/002-跨日期行动历史/使用说明.html)介绍跨日期检索和返回原始记录。
+
 ## 开发与验证
 
 在仓库根执行：
