@@ -38,14 +38,14 @@ Call log:
   2   | import { emptyWorkspace } from '../../src/domain/initial'
   3   | import type { Todo } from '../../src/domain/models'
   4   | import { exportForTest, restoreForTest } from '../helpers/workspace-archive'
-  5   | 
+  5   |
   6   | const createdAt = '2026-10-01T00:00:00Z'
   7   | function todo(id: string, title: string, deadline?: string, fields: Partial<Todo> = {}): Todo {
   8   |   return { id, title, deadline, description: '', categoryId: 'work', createdAt, updatedAt: createdAt,
   9   |     startAt: createdAt, status: 'pending', priorityRank: 5, urgent: false, important: false,
   10  |     estimatedMinutes: 0, tags: [], recordIds: [], ...fields }
   11  | }
-  12  | 
+  12  |
   13  | test('triages overdue and later work from home, restores the same row, and completes a recurring occurrence once', async ({ page }, info) => {
   14  |   const at = '2026-12-02T01:00:00Z', expired = '2026-12-01T10:00:00Z'
   15  |   await page.clock.setFixedTime(new Date(at))
@@ -94,7 +94,7 @@ Call log:
   57  |   expect(next[0]).toMatchObject({ status: 'pending', deadline: '2026-12-03T09:30:00.000Z' })
   58  |   expect(saved.records).toHaveLength(0)
   59  | })
-  60  | 
+  60  |
   61  | test('keeps the two local 01:30 deadlines distinct and removes externally archived work in an open queue', async ({ page, context }) => {
   62  |   const at = '2026-11-01T05:45:00Z'
   63  |   await page.clock.setFixedTime(new Date(at))
@@ -120,7 +120,7 @@ Call log:
   83  |   await expect(late).toHaveCount(0)
   84  |   await other.close()
   85  | })
-  86  | 
+  86  |
   87  | test('reclassifies at the exact deadline and includes tomorrow at local midnight while the page stays open', async ({ page }) => {
   88  |   const at = '2026-03-09T03:59:40Z'
   89  |   await page.clock.install({ time: new Date(at) })
@@ -146,5 +146,5 @@ Call log:
   109 |   await page.locator('.back-link').click()
   110 |   await expect(page).toHaveURL(/#\/todos$/)
   111 | })
-  112 | 
+  112 |
 ```
