@@ -78,6 +78,16 @@ export function assertWorkspace(value: unknown): asserts value is Workspace {
       logOwners.set(String(log.id), { planId: plan.id, taskId: log.taskId, recordIds: new Set(log.recordIds) })
     }
   }
+  if (value.checkIns !== undefined) {
+    const goals = rows(value.checkIns)
+    for (const goal of goals) {
+      requireCondition(typeof goal.targetId === 'string' && (
+        goal.kind === 'category' && categoryIds.has(goal.targetId) || goal.kind === 'plan' && planNodes.has(goal.targetId)
+      ), 'storage.danglingReference')
+      requireCondition(Number.isInteger(goal.daysPerWeek) && Number(goal.daysPerWeek) >= 1 && Number(goal.daysPerWeek) <= 7, 'storage.invalidWorkspace')
+    }
+    unique(goals.map(item => item.kind + ':' + item.targetId))
+  }
   const records = rows(value.records)
   unique(records.map(record => record.id))
   const recordById = new Map(records.map(record => [record.id, record]))

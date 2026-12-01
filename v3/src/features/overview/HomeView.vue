@@ -16,6 +16,7 @@ import Icon from '../../ui/Icon.vue'
 import CategoryBadge from '../categories/CategoryBadge.vue'
 import { activityHistory } from '../../domain/activity-history'
 import ActivityRow from '../history/ActivityRow.vue'
+import CheckInSummary from '../check-ins/CheckInSummary.vue'
 import TimeOverview from '../time/TimeOverview.vue'
 
 const now = useNow()
@@ -38,6 +39,7 @@ async function completeTodo(id: string) {
   <div class="dashboard-grid">
     <div class="dashboard-left">
       <Panel :title="t('home.timeTitle')" :subtitle="calendarDate(date, { weekday: 'long' })"><template #actions><div class="cluster"><RouterLink to="/weekly" class="text-link">{{ t('weekly.title') }}</RouterLink><RouterLink to="/time" class="text-link">{{ t('home.viewTime') }}<Icon name="arrow" :size="16" /></RouterLink></div></template><TimeOverview :date="date" /></Panel>
+      <CheckInSummary :date="date" />
       <Panel :title="t('home.activePlans')">
         <template #actions><RouterLink to="/plans" class="text-link">{{ t('home.viewPlans') }}<Icon name="arrow" :size="16" /></RouterLink></template>
         <template v-if="plans.length"><RouterLink v-for="plan in plans.slice(0, 4)" :key="plan.id" :to="'/plans/' + plan.id" class="list-row">

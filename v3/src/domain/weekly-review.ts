@@ -1,31 +1,16 @@
 import type { Workspace } from './models'
 import type { Activity } from './activity-history'
 import { requireCondition } from './errors'
-import { dayBounds, unionMinutes } from './time'
-
-export function shiftDate(date: string, days: number): string {
-  const value = new Date(date + 'T12:00:00Z')
-  value.setUTCDate(value.getUTCDate() + days)
-  return value.toISOString().slice(0, 10)
-}
-
-export function weekStart(date: string, startsOn: number): string {
-  const weekday = new Date(date + 'T12:00:00Z').getUTCDay()
-  return shiftDate(date, -((weekday - startsOn + 7) % 7))
-}
+import { calendarWeek } from './calendar-week'
+import { unionMinutes } from './time'
 
 type Interval = [number, number]
 
 export function weeklyReview(workspace: Workspace, date: string) {
   const { weekStartsOn, timeZone } = workspace.preferences
-  const first = weekStart(date, weekStartsOn)
-  const days = Array.from({ length: 7 }, (_, index) => {
-    const key = shiftDate(first, index)
-    // A calendar date may be skipped entirely in a workspace's time zone.
-    let bounds: Interval | undefined
-    try { bounds = dayBounds(key, timeZone) } catch { /* No instants on this day. */ }
-    return { date: key, bounds, intervals: [] as Interval[], reference: [] as Interval[], logs: 0, todos: 0 }
-  })
+  const days = calendarWeek(date, weekStartsOn, timeZone).map(day => ({
+    ...day, intervals: [] as Interval[], reference: [] as Interval[], logs: 0, todos: 0,
+  }))
   const byCategory = new Map<string, Interval[]>()
   const bounds = days.flatMap(day => day.bounds ? [day.bounds] : [])
   requireCondition(bounds.length > 0, 'validation.invalidDate')
@@ -75,7 +60,7 @@ export function weeklyReview(workspace: Workspace, date: string) {
   const categories = workspace.categories.map(category => ({ category, minutes: unionMinutes(byCategory.get(category.id) || []) }))
     .filter(item => item.minutes > 0).sort((a, b) => b.minutes - a.minutes)
   return {
-    first, last: days[6]!.date, days: daily, categories, events,
+    first: days[0]!.date, last: days[6]!.date, days: daily, categories, events,
     minutes: daily.reduce((sum, day) => sum + day.minutes, 0),
     reference: daily.reduce((sum, day) => sum + day.reference, 0),
     logs: daily.reduce((sum, day) => sum + day.logs, 0), todos: daily.reduce((sum, day) => sum + day.todos, 0),

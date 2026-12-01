@@ -13,6 +13,7 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomeView, meta: { title: 'nav.home' } },
     { path: '/weekly', name: 'weekly', component: () => import('./features/reports/WeeklyView.vue'), meta: { title: 'weekly.title' } },
+    { path: '/check-ins', name: 'checkins', component: () => import('./features/check-ins/CheckInsView.vue'), meta: { title: 'checkins.title' } },
     { path: '/inbox', name: 'inbox', component: () => import('./features/inbox/InboxView.vue'), meta: { title: 'inbox.title' } },
     { path: '/history', name: 'history', component: () => import('./features/history/HistoryView.vue'), meta: { title: 'history.title' } },
     { path: '/plans', name: 'plans', component: () => import('./features/plans/PlansView.vue'), meta: { title: 'nav.plans' } },

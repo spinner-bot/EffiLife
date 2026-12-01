@@ -14,7 +14,7 @@ export function historyQuery(q: string, source: string, page = 1): LocationQuery
   return { q: q || undefined, source: source || undefined, page: page > 1 ? String(page) : undefined }
 }
 
-export function activityTarget(entry: Activity, origin?: LocationQueryRaw) {
+export function activityTarget(entry: Pick<Activity, 'source' | 'id' | 'planId' | 'taskId'>, origin?: LocationQueryRaw) {
   const query = origin || {}
   if (entry.source === 'record') return { name: 'record', params: { id: entry.id }, query }
   if (entry.source === 'todo') return { name: 'todos', query: { ...query, todo: entry.id } }
@@ -22,6 +22,7 @@ export function activityTarget(entry: Activity, origin?: LocationQueryRaw) {
 }
 
 export function activityOrigin(query: LocationQuery) {
+  if (query.from === 'checkins' && typeof query.date === 'string') return { name: 'checkins', query: { date: query.date } }
   if (query.from === 'weekly' && typeof query.date === 'string') return { name: 'weekly', query: { date: query.date, events: typeof query.events === 'string' ? query.events : undefined } }
   if (query.from !== 'history') return undefined
   const { q, source, page } = historyFilters(query)

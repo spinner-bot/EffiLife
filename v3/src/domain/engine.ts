@@ -37,6 +37,20 @@ export function execute(
     ?? applyTodoCommand(workspace, command, normalizedContext)
     ?? applyTimePlanCommand(workspace, command, normalizedContext)
     ?? applyPackageCommand(workspace, command, normalizedContext)
+  if (command.type === 'setCheckInGoal') {
+    const targets = command.kind === 'category' ? workspace.categories : workspace.plans
+    requireCondition(['category', 'plan'].includes(command.kind) && targets.some(item => item.id === command.targetId)
+      && Number.isInteger(command.daysPerWeek) && command.daysPerWeek >= 1 && command.daysPerWeek <= 7, 'checkins.invalid')
+    const goals = workspace.checkIns ||= []
+    const existing = goals.find(item => item.kind === command.kind && item.targetId === command.targetId)
+    if (existing) existing.daysPerWeek = command.daysPerWeek
+    else goals.push({ kind: command.kind, targetId: command.targetId, daysPerWeek: command.daysPerWeek })
+    result = {}
+  }
+  if (command.type === 'removeCheckInGoal') {
+    workspace.checkIns = workspace.checkIns?.filter(item => item.kind !== command.kind || item.targetId !== command.targetId)
+    result = {}
+  }
   if (command.type === 'savePreferences') {
     const value = { ...workspace.preferences, ...command.preferences }
     requireCondition(value.locale.trim() && value.fontId.trim(), 'validation.invalidPreferences')

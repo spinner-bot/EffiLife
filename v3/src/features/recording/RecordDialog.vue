@@ -13,8 +13,12 @@ import UiDialog from '../../ui/UiDialog.vue'
 import UiButton from '../../ui/UiButton.vue'
 import Icon from '../../ui/Icon.vue'
 
+function standaloneCategory() {
+  const categories = current.value.categories
+  return categories.find(item => item.id === recording.categoryId)?.id || categories.find(item => item.id === 'life')?.id || categories[0]?.id || ''
+}
 const blank = (date?: string) => ({
-  title: '', content: '', target: '', planId: '', taskId: '', todoId: '', categoryId: 'life',
+  title: '', content: '', target: '', planId: '', taskId: '', todoId: '', categoryId: standaloneCategory(),
   startAt: '', endAt: defaultRecordEnd(new Date().toISOString(), current.value.preferences.timeZone, date),
   withTime: true, complete: false, reference: false,
 })
@@ -53,7 +57,7 @@ function changeContext() {
   form.taskId = ''
   const selected = current.value.todos.find(item => item.id === form.todoId)
   form.title = selected?.title || ''
-  form.categoryId = plan.value ? effectivePlanCategory(current.value, plan.value) : selected?.categoryId || 'life'
+  form.categoryId = plan.value ? effectivePlanCategory(current.value, plan.value) : selected?.categoryId || standaloneCategory()
   if (!form.planId) form.withTime = true
   form.complete = false
 }
