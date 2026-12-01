@@ -140,6 +140,8 @@
   "weekly.timeHelp": "Overlapping intervals count once. Untimed progress adds no minutes.",
   "weekly.reference": "Includes {value} of confirmed reference intervals.",
   "weekly.categories": "Time by category",
+  "reports.categoryOverlap": "These actions overlap by {duration}. The category total counts that time once.",
+  "reports.clipped": "Only the portion in this period",
   "weekly.categoryHelp": "Intervals are merged within each category. Simultaneous activities can contribute to different categories.",
   "weekly.empty": "No time recorded this week.",
   "weekly.startsOn": "First day of the week",
