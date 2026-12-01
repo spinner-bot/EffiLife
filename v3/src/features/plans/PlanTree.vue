@@ -22,6 +22,7 @@ const insertion = ref(0), horizontal = ref(0), x = ref(0), y = ref(0), width = r
 let startX = 0, startY = 0, offsetX = 0, offsetY = 0, initialDepth = 0, pointerId = -1, pending = '', indent = 24
 let frame = 0, pointerY = 0
 const omitted = computed(() => new Set(dragging.value ? [dragging.value, ...descendants(props.plan, dragging.value).map(node => node.id)] : []))
+const defaultCategory = computed(() => effectivePlanCategory(current.value, props.plan))
 const rows = computed(() => flattenTree(props.plan, collapsed.value, omitted.value))
 const projection = computed(() => projectDrop(rows.value, insertion.value, initialDepth + Math.round(horizontal.value / indent)))
 const gapKey = Symbol('plan drop position')
@@ -132,7 +133,7 @@ onUnmounted(cleanup)
           <button v-if="!plan.archivedAt" type="button" class="drag-handle" :aria-label="t('plans.moveNode', { title: row.node.title })" :disabled="settling" @pointerdown="start($event, row.node, row.depth)" @keydown="keyboard($event, row.node)"><Icon name="drag" :size="18" /></button>
           <button v-if="row.node.kind === 'task'" type="button" class="todo-check" :aria-pressed="Boolean(row.node.completedAt)" :aria-label="(row.node.completedAt ? t('todos.reopen') : t('todos.complete')) + ': ' + row.node.title" :disabled="Boolean(plan.archivedAt)" @click="emit('action', 'complete', row.node)"><Icon v-if="row.node.completedAt" name="check" :size="16" /></button>
           <UiButton v-else variant="ghost" icon :aria-label="row.node.title" :aria-expanded="!collapsed.has(row.node.id)" @click="toggle(row.node.id)"><Icon :name="collapsed.has(row.node.id) ? 'next' : 'expand'" :size="18" /></UiButton>
-          <div class="tree-title"><p class="row-title" :class="{ 'todo-complete': row.node.completedAt }"><CategoryBadge v-if="row.node.kind === 'task'" :category-id="effectivePlanCategory(current, plan, row.node.id)" /><RouterLink v-if="row.node.kind === 'task'" :id="'plan-row-task-' + row.node.id" class="node-name task-title-link" :to="planTaskTarget(router, route, row.node.id)">{{ row.node.title }}</RouterLink><span v-else class="node-name">{{ row.node.title }}</span></p><p v-if="row.node.description" class="row-detail">{{ row.node.description }}</p><p v-if="row.node.estimatedMinutes" class="row-detail">{{ duration(row.node.estimatedMinutes) }}</p></div>
+          <div class="tree-title"><p class="row-title" :class="{ 'todo-complete': row.node.completedAt }"><CategoryBadge v-if="row.node.kind === 'task'" :category-id="row.categoryId || defaultCategory" /><RouterLink v-if="row.node.kind === 'task'" :id="'plan-row-task-' + row.node.id" class="node-name task-title-link" :to="planTaskTarget(router, route, row.node.id)">{{ row.node.title }}</RouterLink><span v-else class="node-name">{{ row.node.title }}</span></p><p v-if="row.node.description" class="row-detail">{{ row.node.description }}</p><p v-if="row.node.estimatedMinutes" class="row-detail">{{ duration(row.node.estimatedMinutes) }}</p></div>
           <div v-if="!plan.archivedAt" class="tree-actions"><UiButton v-if="row.node.kind === 'task'" variant="ghost" icon :aria-label="t('plans.recordProgress') + ': ' + row.node.title" @click="emit('action', 'record', row.node)"><Icon name="log" :size="18" /></UiButton><ActionMenu :items="menu(row.node)" /></div>
         </div>
       </div>
