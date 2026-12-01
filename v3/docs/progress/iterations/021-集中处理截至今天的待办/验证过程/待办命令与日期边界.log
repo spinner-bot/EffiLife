@@ -1,0 +1,12 @@
+
+> effilife@3.18.0 test
+> vitest run tests/unit/todos.test.ts tests/unit/todo-agenda.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  04:28:53
+   Duration  547ms (transform 49%, import 26%, tests 23%, worker 1%)
