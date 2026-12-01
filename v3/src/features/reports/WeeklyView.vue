@@ -12,6 +12,7 @@ import PageHeader from '../../ui/PageHeader.vue'
 import Panel from '../../ui/Panel.vue'
 import Icon from '../../ui/Icon.vue'
 import ActivityRow from '../history/ActivityRow.vue'
+import ReportPlans from './ReportPlans.vue'
 import ReportCategories from './ReportCategories.vue'
 
 const route = useRoute(), router = useRouter(), now = useNow()
@@ -76,6 +77,7 @@ function changeDate(event: Event) {
       </template>
     </Panel>
     <ReportCategories :categories="review.categories" :period="{ date: anchor }" />
+    <ReportPlans :plans="review.plans" :period="{ date: anchor }" />
   </div>
 </template>
 <style scoped>

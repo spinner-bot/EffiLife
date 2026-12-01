@@ -11,6 +11,7 @@ import PageHeader from '../../ui/PageHeader.vue'
 import UiButton from '../../ui/UiButton.vue'
 import Panel from '../../ui/Panel.vue'
 import Icon from '../../ui/Icon.vue'
+import ReportPlans from './ReportPlans.vue'
 import ReportCategories from './ReportCategories.vue'
 import { useActivityReturn } from '../history/history-route'
 
@@ -86,6 +87,7 @@ useActivityReturn('month-day')
       </div>
     </Panel>
     <ReportCategories :categories="report.categories" :period="{ month }" />
+    <ReportPlans :plans="report.plans" :period="{ month }" />
   </div>
 </template>
 <style scoped>
