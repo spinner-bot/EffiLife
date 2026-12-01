@@ -23,7 +23,7 @@ test('date navigation survives refresh and the mobile picker handles leap day', 
 
 test('both recording entries use the viewed day with no invented start time', async ({ page }) => {
   await page.goto('/#/time?date=2024-02-29')
-  for (const entry of [page.locator('.app-topbar'), page.locator('.empty-state').last()]) {
+  for (const entry of [page.locator('.app-topbar'), page.locator('.empty').last()]) {
     await entry.getByRole('button', { name: '记录行动' }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByLabel('结束时间')).toHaveValue(/^2024-02-29T/)
