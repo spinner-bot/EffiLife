@@ -101,3 +101,37 @@ test('starts with the ordinary empty form when there is no independent history',
   await expect(dialog.getByLabel('名称', { exact: true })).toHaveValue('')
   await expect(dialog.getByRole('region', { name: '最近的独立行动' })).toHaveCount(0)
 })
+
+test('reaches all four recent choices by keyboard and hides them for an associated to-do', async ({ page }, info) => {
+  const at = '2026-04-08T01:00:00Z', state = emptyWorkspace('3.2.6', at, 'UTC')
+  state.preferences.locale = 'en-US'
+  state.records = ['Morning train to the university', 'Walk home from the station', 'Get lunch near the office', 'Pick up the weekly groceries', 'A much older action'].map((title, i) => ({
+    id: 'recent-' + i, title, note: '', categoryId: 'life', source: 'manual', timing: 'actual',
+    startAt: at, endAt: new Date(Date.parse(at) + (10 - i) * 60_000).toISOString(),
+  }))
+  state.todos.push({ id: 'errand', title: 'Return a book', description: '', createdAt: at, updatedAt: at, startAt: at,
+    categoryId: 'life', priorityRank: 1, urgent: false, important: false, estimatedMinutes: 0, status: 'pending', tags: [], recordIds: [] })
+  await restoreForTest(page, state)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/#/')
+  await page.locator('.app-topbar').getByRole('button', { name: /Record/i }).click()
+  const dialog = page.getByRole('dialog')
+  const recent = dialog.getByRole('region', { name: 'Recent independent actions' })
+  const choices = recent.getByRole('button')
+  await expect(choices).toHaveCount(4)
+  await choices.first().focus()
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab')
+  const last = choices.last()
+  await expect(last).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(last).toHaveAttribute('aria-pressed', 'true')
+  await expect(dialog.locator('input.input').first()).toHaveValue('Pick up the weekly groceries')
+  const visible = await last.evaluate(button => {
+    const row = button.parentElement!.getBoundingClientRect(), rect = button.getBoundingClientRect()
+    return rect.left >= row.left - 1 && rect.right <= row.right + 1
+  })
+  expect(visible).toBe(true)
+  await recent.screenshot({ path: info.outputPath('recent-actions-keyboard.png') })
+  await dialog.getByLabel('Related item').selectOption('todo:errand')
+  await expect(recent).toHaveCount(0)
+})
