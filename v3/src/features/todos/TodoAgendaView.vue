@@ -35,11 +35,12 @@ function dueDate(value: string) {
 watch(agenda, async () => {
   const control = document.activeElement
   if (!(control instanceof HTMLElement) || !control.id || !list.value?.contains(control)) return
+  if (control.id.startsWith('due-check-') && saving.value.has(control.id.slice('due-check-'.length))) return
   await nextTick()
   if (!control.isConnected && document.activeElement === document.body && list.value) {
     const replacement = document.getElementById(control.id)
     if (replacement) replacement.focus()
-    else if (!saving.value.size) list.value.focus()
+    else list.value.focus()
   }
 }, { flush: 'pre' })
 
