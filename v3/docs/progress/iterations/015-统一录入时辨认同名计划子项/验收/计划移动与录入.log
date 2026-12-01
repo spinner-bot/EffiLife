@@ -1,0 +1,18 @@
+> effilife@3.13.0 test:browser
+> playwright test record-task-path.spec.ts tree-drag.spec.ts --output .cache/iteration-015-flows
+
+[WebServer] (node:1972606) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 2 workers
+
+(node:1972795) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1972794) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/record-task-path.spec.ts:52:1 › reflects a moved and renamed group in a preselected task and permits a whole-plan note (3.5s)
+  ✓  2 tests/browser/record-task-path.spec.ts:17:1 › identifies the intended same-name task by group inside unified recording and saves progress there (6.1s)
+  ✓  4 tests/browser/tree-drag.spec.ts:60:3 › touch dragging › uses real touch events to indent a task and saves immediately (1.9s)
+  ✓  3 tests/browser/tree-drag.spec.ts:27:1 › moves whole groups and selects ambiguous gap depth horizontally without extra save steps (6.8s)
+
+  4 passed (11.6s)
