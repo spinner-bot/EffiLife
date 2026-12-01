@@ -1,0 +1,12 @@
+
+> effilife@3.20.0 test
+> vitest run tests/unit/plan-task-search.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  04:54:35
+   Duration  261ms (transform 47%, tests 25%, import 21%, worker 7%)

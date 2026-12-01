@@ -1,0 +1,58 @@
+
+> effilife@3.20.0 test:browser
+> playwright test plan-task-search.spec.ts --workers=2 --output=.cache/iteration-023-initial
+
+[WebServer] (node:2177410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 2 workers
+
+(node:2177617) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2177616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/plan-task-search.spec.ts:65:1 › keeps paged unfinished search on reload and returns to the chosen result in an archived plan (1.7s)
+  ✓  2 tests/browser/plan-task-search.spec.ts:22:1 › finds a folded same-name item, records untimed progress and reveals only its original branch (3.9s)
+
+
+  1) tests/browser/plan-task-search.spec.ts:65:1 › keeps paged unfinished search on reload and returns to the chosen result in an archived plan
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('status')
+    Expected substring: "36"
+    Error: strict mode violation: getByRole('status') resolved to 2 elements:
+        1) <p role="status" data-v-79db52a5="" class="small muted">Matching items: 36</p> aka getByText('Matching items:')
+        2) <div role="status" class="toast success">…</div> aka getByRole('status').filter({ hasText: 'Archive imported' })
+
+    Call log:
+      - Expect "toContainText" getByRole('status') with timeout 10000ms
+      - waiting for getByRole('status')
+
+
+      73 |   const search = page.getByRole('searchbox', { name: 'Find plan items' })
+      74 |   await search.fill('Ｐｒｏｏｆ')
+    > 75 |   await expect(page.getByRole('status')).toContainText('36')
+         |                                          ^
+      76 |   await page.getByRole('checkbox', { name: 'Unfinished only' }).check()
+      77 |   await expect(page.getByRole('status')).toContainText('35')
+      78 |   await expect(page.locator('.task-search-result')).toHaveCount(30)
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/plan-task-search.spec.ts:75:42
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-023-initial/plan-task-search-keeps-pag-610a7--result-in-an-archived-plan/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-023-initial/plan-task-search-keeps-pag-610a7--result-in-an-archived-plan/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-023-initial/plan-task-search-keeps-pag-610a7--result-in-an-archived-plan/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-023-initial/plan-task-search-keeps-pag-610a7--result-in-an-archived-plan/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/plan-task-search.spec.ts:65:1 › keeps paged unfinished search on reload and returns to the chosen result in an archived plan
+  1 passed (5.2s)
