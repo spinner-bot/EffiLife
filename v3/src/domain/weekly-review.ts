@@ -2,13 +2,12 @@ import type { Workspace } from './models'
 import type { Activity } from './activity-history'
 import { requireCondition } from './errors'
 import { calendarWeek } from './calendar-week'
-import { unionMinutes } from './time'
+import { dayBounds, unionMinutes } from './time'
 
 type Interval = [number, number]
 
-export function weeklyReview(workspace: Workspace, date: string) {
-  const { weekStartsOn, timeZone } = workspace.preferences
-  const days = calendarWeek(date, weekStartsOn, timeZone).map(day => ({
+function summarizeDays(workspace: Workspace, calendar: ReturnType<typeof calendarWeek>) {
+  const days = calendar.map(day => ({
     ...day, intervals: [] as Interval[], reference: [] as Interval[], logs: 0, todos: 0,
   }))
   const byCategory = new Map<string, Interval[]>()
@@ -57,12 +56,24 @@ export function weeklyReview(workspace: Workspace, date: string) {
     date: day.date, exists: Boolean(day.bounds), minutes: unionMinutes(day.intervals),
     reference: unionMinutes(day.reference), logs: day.logs, todos: day.todos,
   }))
+  return { days: daily, events, byCategory }
+}
+
+export function dailyReview(workspace: Workspace, date: string) {
+  const bounds = dayBounds(date, workspace.preferences.timeZone)
+  const { days, events } = summarizeDays(workspace, [{ date, bounds }])
+  return { ...days[0]!, events }
+}
+
+export function weeklyReview(workspace: Workspace, date: string) {
+  const { weekStartsOn, timeZone } = workspace.preferences
+  const { days, events, byCategory } = summarizeDays(workspace, calendarWeek(date, weekStartsOn, timeZone))
   const categories = workspace.categories.map(category => ({ category, minutes: unionMinutes(byCategory.get(category.id) || []) }))
     .filter(item => item.minutes > 0).sort((a, b) => b.minutes - a.minutes)
   return {
-    first: days[0]!.date, last: days[6]!.date, days: daily, categories, events,
-    minutes: daily.reduce((sum, day) => sum + day.minutes, 0),
-    reference: daily.reduce((sum, day) => sum + day.reference, 0),
-    logs: daily.reduce((sum, day) => sum + day.logs, 0), todos: daily.reduce((sum, day) => sum + day.todos, 0),
+    first: days[0]!.date, last: days.at(-1)!.date, days, categories, events,
+    minutes: days.reduce((sum, day) => sum + day.minutes, 0),
+    reference: days.reduce((sum, day) => sum + day.reference, 0),
+    logs: days.reduce((sum, day) => sum + day.logs, 0), todos: days.reduce((sum, day) => sum + day.todos, 0),
   }
 }
