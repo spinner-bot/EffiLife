@@ -1,0 +1,142 @@
+
+> effilife@3.13.0 test:browser
+> playwright test --output .cache/iteration-014-final-browser
+
+[WebServer] (node:1950213) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 83 tests using 2 workers
+
+(node:1950411) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1950412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/browser/activity-history.spec.ts:63:1 › empty history is reachable in English from a fresh workspace (940ms)
+  ✓   2 tests/browser/activity-history.spec.ts:25:1 › older actions remain searchable and paginated after opening their original records (2.7s)
+  ✓   4 tests/browser/appearance.spec.ts:54:1 › renders an enriched quiet background and respects reduced motion (1.8s)
+  ✓   5 tests/browser/capture-precision.spec.ts:11:1 › a typed 45-minute duration across the fallback stays 45 minutes in the saved record (2.0s)
+  ✓   3 tests/browser/appearance.spec.ts:2:1 › changes material algorithms and advanced parameters per theme and restores defaults (7.0s)
+  ✓   6 tests/browser/capture-precision.spec.ts:26:1 › a progress-only log uses the present occurrence of a repeated hour and adds no time record (2.3s)
+  ✓   7 tests/browser/capture-precision.spec.ts:43:1 › confirming an exact observation preserves the 22.375 seconds and records it once (2.4s)
+  ✓   8 tests/browser/capture-precision.spec.ts:66:1 › editing the selected estimate into a half-minute interval saves actual time (2.2s)
+  ✓   9 tests/browser/capture-precision.spec.ts:85:1 › an open draft keeps its interval while another window changes the workspace time zone (2.6s)
+  ✓  11 tests/browser/daily-review.spec.ts:23:1 › a day of untimed progress opens both sources and returns to the original week (1.3s)
+  ✓  10 tests/browser/check-ins.spec.ts:4:1 › credits existing actions, backfills a category and counts log-only progress toward a plan goal (4.6s)
+  ✓  12 tests/browser/daily-review.spec.ts:49:1 › expanded day survives source navigation and reload while changing date resets it (1.9s)
+  ✓  14 tests/browser/default-category.spec.ts:47:1 › quick capture keeps the typed title while creating the first category (1.9s)
+  ✓  15 tests/browser/edit-precision.spec.ts:17:1 › editing just the note on a repeated wall time preserves both exact archive instants (2.2s)
+  ✓  13 tests/browser/default-category.spec.ts:4:1 › a custom-only workspace supports quick capture and a shared default for new content (6.8s)
+  ✓  16 tests/browser/edit-precision.spec.ts:32:1 › an unchanged sub-minute interval remains editable from the day list (2.1s)
+  ✓  17 tests/browser/edit-precision.spec.ts:45:1 › adjusting one endpoint in the second 01:00 keeps its occurrence and the other endpoint (1.9s)
+  ✓  18 tests/browser/edit-precision.spec.ts:56:1 › renaming a to-do preserves its precise deadline and its read receipt (3.1s)
+  ✓  20 tests/browser/extensions.spec.ts:60:1 › loads packaged locale and font bytes and restores defaults when disabled (1.5s)
+  ✓  19 tests/browser/extensions.spec.ts:25:1 › installs a local theme, grants visual CSS, revokes it and recovers on uninstall (3.2s)
+  ✓  21 tests/browser/frame-line-endings.spec.ts:6:3 › runs the opaque frame with browser-normalized CSP bytes after a LF checkout (1.1s)
+  ✓  22 tests/browser/frame-line-endings.spec.ts:6:3 › runs the opaque frame with browser-normalized CSP bytes after a CRLF checkout (1.2s)
+  ✓  23 tests/browser/frame-line-endings.spec.ts:6:3 › runs the opaque frame with browser-normalized CSP bytes after a CR checkout (1.2s)
+  ✓  25 tests/browser/history-dates.spec.ts:67:1 › shared dates, open bounds and invalid ranges operate on the action day (1.7s)
+  ✓  24 tests/browser/history-dates.spec.ts:26:1 › last week follows the workspace calendar and returns focus to the original expanded result (2.7s)
+  ✓  27 tests/browser/inbox-snooze.spec.ts:36:1 › two windows can reschedule or restore a reminder across a repeated local hour (6.5s)
+  ✘  26 tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline (12.1s)
+(node:1952639) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  28 tests/browser/inbox.spec.ts:4:1 › a local deadline becomes unread once per stage and opens the correct task (12.0s)
+  ✓  29 tests/browser/monthly-review.spec.ts:5:1 › reviews one calendar month across partial weeks and returns from leap day to that month (6.3s)
+  ✓  30 tests/browser/monthly-review.spec.ts:43:1 › month links survive a record round trip and the selected day receives keyboard focus (2.5s)
+  ✓  31 tests/browser/monthly-review.spec.ts:73:1 › changes months across a year and preserves skipped, log-only and empty dates on a narrow English calendar (2.1s)
+  ✓  32 tests/browser/plan-task-detail.spec.ts:20:1 › opens an untimed task from its tree title without including a sibling’s time or progress (1.7s)
+  ✓  33 tests/browser/plan-task-detail.spec.ts:44:1 › captures progress on the correct same-name item on a narrow screen and leaves it in progress (1.7s)
+  ✓  34 tests/browser/plan-task-detail.spec.ts:79:1 › reads archived logs at their original precision and retains the route back to action history (1.7s)
+  ✓  35 tests/browser/plan-task-detail.spec.ts:102:1 › keeps overlapping actual and confirmed time distinct and restores a paged source record (2.3s)
+  ✓  36 tests/browser/plan-task-detail.spec.ts:138:1 › a deleted item, a group or an unknown task gives a working return to the plan (1.6s)
+  ✓  37 tests/browser/product-naming.spec.ts:3:1 › the shell and tab title follow the product name of the active locale (805ms)
+  ✓  38 tests/browser/review-regressions.spec.ts:14:5 › America/Santiago › opens the DST midnight day and saves its time plan (1.2s)
+  ✓  39 tests/browser/review-regressions.spec.ts:14:5 › America/Havana › opens the DST midnight day and saves its time plan (1.2s)
+  ✓  40 tests/browser/review-regressions.spec.ts:31:1 › keeps a metadata-edited built-in category localized but preserves a custom rename (1.9s)
+  ✓  41 tests/browser/review-regressions.spec.ts:54:1 › editing a template leaves an automatic date free to follow later calendar rules (3.1s)
+  ✓  42 tests/browser/review-regressions.spec.ts:84:1 › previews invalid legacy wall times and deletes a migrated task without losing its todo (1.9s)
+  ✓  43 tests/browser/round-one.spec.ts:3:1 › creates categories in place and inherits plan and group defaults after reload (2.2s)
+  ✓  45 tests/browser/round-one.spec.ts:79:1 › keeps edited record duration consistent and shows named category rings with two visual levels (2.2s)
+  ✓  46 tests/browser/round-one.spec.ts:113:1 › persists header time date period and alignment preferences at narrow widths (1.0s)
+  ✓  44 tests/browser/round-one.spec.ts:31:1 › manages allocation templates and reorders rules while the fallback stays fixed (6.2s)
+  ✓  47 tests/browser/round-one.spec.ts:132:1 › maps multiple named records to distinct colored segments within category rings (2.5s)
+  ✓  49 tests/browser/sandbox.spec.ts:53:1 › lets an authorized replacement layout write through the audited host API and recover (2.9s)
+  ✓  48 tests/browser/sandbox.spec.ts:40:1 › runs all retained built-in decorative renderers in opaque worker frames (5.9s)
+  ✓  50 tests/browser/sandbox.spec.ts:77:1 › rejects ungranted writes while preserving the recoverable layout (2.1s)
+  ✓  52 tests/browser/sandbox.spec.ts:102:1 › enforces opaque origins and CSP even against native network API recovery (2.8s)
+  ✓  53 tests/browser/time-history.spec.ts:3:1 › date navigation survives refresh and the mobile picker handles leap day (1.1s)
+  ✓  54 tests/browser/time-history.spec.ts:24:1 › both recording entries use the viewed day with no invented start time (1.5s)
+  ✓  55 tests/browser/time-history.spec.ts:35:1 › an overnight record keeps its source day across every entry, reload and deletion (3.0s)
+  ✓  56 tests/browser/todo-time.spec.ts:5:1 › a to-do total opens its sessions across dates, including legacy one-way links (1.8s)
+  ✓  51 tests/browser/sandbox.spec.ts:91:1 › terminates a stuck worker without freezing the host and keeps it stopped after reload (16.4s)
+  ✓  57 tests/browser/todo-time.spec.ts:34:1 › archived task shows time across midnight and the repeated hour and can revisit either source day (6.2s)
+  ✓  58 tests/browser/todo-time.spec.ts:70:1 › an expanded report keeps the older session in view after reload and updates after its deletion (2.5s)
+  ✓  59 tests/browser/todo-time.spec.ts:99:1 › empty and missing reports recover while a completed task retains its history return path (3.0s)
+  ✓  61 tests/browser/todos.spec.ts:68:1 › previews standalone legacy todo exports and keeps checklist and scheduling fields editable (1.9s)
+  ✓  62 tests/browser/todos.spec.ts:88:1 › records an independent todo once through the shared entry and keeps both views linked (3.8s)
+  ✓  60 tests/browser/todos.spec.ts:12:1 › manages pinned recurring checklists with search archive and retained history (8.0s)
+  ✓  64 tests/browser/tree-drag.spec.ts:60:3 › touch dragging › uses real touch events to indent a task and saves immediately (1.9s)
+  ✓  65 tests/browser/v3-2-experience.spec.ts:3:1 › category management reads as identity, difficulty and description, and returns to More (1.3s)
+  ✓  66 tests/browser/v3-2-experience.spec.ts:24:1 › every secondary management page offers a back link to More (1.3s)
+  ✓  63 tests/browser/tree-drag.spec.ts:27:1 › moves whole groups and selects ambiguous gap depth horizontally without extra save steps (6.9s)
+  ✓  67 tests/browser/v3-2-experience.spec.ts:34:1 › record rows and ring legends open a real detail page (1.6s)
+  ✓  68 tests/browser/v3-2-experience.spec.ts:62:1 › planned categories keep a white unstarted ring and fill against the target (2.4s)
+  ✓  70 tests/browser/weekly-review.spec.ts:61:1 › first weekday persists and empty weeks have seven readable days (912ms)
+  ✓  69 tests/browser/weekly-review.spec.ts:4:1 › weekly time and event counts explain themselves through their original sources (6.0s)
+  ✓  72 tests/browser/workflows.spec.ts:82:1 › starts with honest empty data and bundled readable fonts (928ms)
+  ✓  71 tests/browser/workflows.spec.ts:46:1 › assigns categories from the whole plan while preserving explicit branches (6.0s)
+  ✓  73 tests/browser/workflows.spec.ts:91:1 › records partial progress and actual time once, persists, and links both views (3.9s)
+  ✓  75 tests/browser/workflows.spec.ts:131:1 › captures, completes and reopens independent small tasks (1.2s)
+  ✓  74 tests/browser/workflows.spec.ts:116:1 › keeps progress-only logs distinct from completed tasks and recorded durations (3.8s)
+  ✓  76 tests/browser/workflows.spec.ts:145:1 › persists locale and theme through the shared registry (1.3s)
+  ✓  77 tests/browser/workflows.spec.ts:160:1 › exports, previews replacement, imports and restores the prior workspace (2.7s)
+  ✓  78 tests/browser/workflows.spec.ts:185:1 › keeps major screens within seven viewport widths (3.5s)
+  ✓  79 tests/browser/workflows.spec.ts:201:1 › maintains daily allocation and partition semantics without creating actual records (2.3s)
+  ✓  80 tests/browser/workflows.spec.ts:226:1 › refreshes an already-open window after another window changes plans (1.6s)
+  ✓  81 tests/browser/workflows.spec.ts:235:1 › focuses the main input and protects unsaved recording content (2.2s)
+  ✓  83 tests/browser/workflows.spec.ts:284:1 › skips navigation by keyboard without changing the current hash route (643ms)
+  ✓  82 tests/browser/workflows.spec.ts:252:1 › edits and removes a cross-midnight logged action consistently across both views (5.2s)
+
+
+  1) tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.inbox-row')
+    Expected substring: "09:30"
+    Received string:    "工作 归还借阅设备已经到期 · 2026年4月9日 · GMT+8 08:30"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toContainText" locator('.inbox-row') with timeout 10000ms
+      - waiting for locator('.inbox-row')
+        24 × locator resolved to <button type="button" data-v-b04c8f84="" class="list-row inbox-row">…</button>
+           - unexpected value "工作 归还借阅设备已经到期 · 2026年4月9日 · GMT+8 08:30"
+
+
+      24 |   await page.clock.setFixedTime(new Date('2026-04-09T01:29:59Z'))
+      25 |   await page.reload()
+    > 26 |   await expect(page.locator('.inbox-row')).toContainText('09:30')
+         |                                            ^
+      27 |   await expect(bell).toHaveAccessibleName('收件箱，0 条未读')
+      28 |   await page.clock.setFixedTime(new Date('2026-04-09T01:30:00Z'))
+      29 |   await expect(bell).toHaveAccessibleName('收件箱，1 条未读', { timeout: 4500 })
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/inbox-snooze.spec.ts:26:44
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-014-final-browser/inbox-snooze-a-deferred-ov-789de-thout-changing-the-deadline/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-014-final-browser/inbox-snooze-a-deferred-ov-789de-thout-changing-the-deadline/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-014-final-browser/inbox-snooze-a-deferred-ov-789de-thout-changing-the-deadline/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-014-final-browser/inbox-snooze-a-deferred-ov-789de-thout-changing-the-deadline/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/inbox-snooze.spec.ts:5:1 › a deferred overdue reminder becomes unread again without changing the deadline
+  82 passed (2.2m)

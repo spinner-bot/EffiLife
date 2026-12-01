@@ -13,7 +13,7 @@ import EmptyState from '../../ui/EmptyState.vue'
 import UiButton from '../../ui/UiButton.vue'
 import ActionMenu from '../../ui/ActionMenu.vue'
 import Icon from '../../ui/Icon.vue'
-import { todoTimeReturn } from '../todos/todo-time-route'
+import { reportReturn } from '../reports/report-route'
 import DailyReviewPanel from '../reports/DailyReviewPanel.vue'
 import CategoryRings from './CategoryRings.vue'
 import CategoryBadge from '../categories/CategoryBadge.vue'
@@ -23,7 +23,7 @@ import TimePlanningPanel from './TimePlanningPanel.vue'
 const route = useRoute(), router = useRouter()
 const now = useNow()
 const zone = computed(() => current.value.preferences.timeZone)
-const report = computed(() => todoTimeReturn(router, route.query.report))
+const report = computed(() => reportReturn(router, route.query.report))
 const week = computed(() => validDay(route.query.week, zone.value))
 const today = computed(() => dateKey(now.value, zone.value))
 const date = computed(() => validDay(route.query.date, zone.value) || today.value)

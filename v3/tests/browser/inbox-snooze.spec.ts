@@ -20,6 +20,7 @@ test('a deferred overdue reminder becomes unread again without changing the dead
   await expect(defer).toBeVisible()
   await defer.click()
   await page.getByRole('menuitem', { name: '30 分钟后' }).click()
+  await expect(page.locator('.inbox-row .wake-time time')).toHaveAttribute('datetime', '2026-04-09T01:30:00.000Z')
   await expect(bell).toHaveAccessibleName('收件箱，0 条未读')
   await page.clock.setFixedTime(new Date('2026-04-09T01:29:59Z'))
   await page.reload()

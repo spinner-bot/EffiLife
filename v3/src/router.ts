@@ -12,6 +12,7 @@ export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'home', component: HomeView, meta: { title: 'nav.home' } },
+    { path: '/monthly', name: 'monthly', component: () => import('./features/reports/MonthlyView.vue'), meta: { title: 'monthly.title' } },
     { path: '/weekly', name: 'weekly', component: () => import('./features/reports/WeeklyView.vue'), meta: { title: 'weekly.title' } },
     { path: '/check-ins', name: 'checkins', component: () => import('./features/check-ins/CheckInsView.vue'), meta: { title: 'checkins.title' } },
     { path: '/inbox', name: 'inbox', component: () => import('./features/inbox/InboxView.vue'), meta: { title: 'inbox.title' } },
@@ -35,6 +36,7 @@ export const router = createRouter({
   scrollBehavior(to, from, saved) {
     // Each activity list restores focus after its rows have mounted.
     if (to.name === 'history' && to.hash.startsWith('#history-')) return false
+    if (to.name === 'monthly' && to.hash.startsWith('#month-day-')) return false
     if (to.name === 'time' && to.hash.startsWith('#daily-')) return false
     if (to.name === 'todo-time' && to.hash.startsWith('#todo-time-')) return false
     if (to.name === 'todos' && to.hash.startsWith('#todo-total-')) return false

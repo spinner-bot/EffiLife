@@ -1,0 +1,15 @@
+
+> effilife@3.13.0 test
+> vitest run
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  29 passed (29)
+      Tests  144 passed (144)
+   Start at  03:28:46
+   Duration  4.51s (tests 60%, import 26%, transform 11%, worker 3%)
+
+    Isolate  29 workers spawned · ~127ms startup each (spawn + environment, per file)
+             at least ~1.72s faster with isolate: false — reuses workers across files instead of one per file
