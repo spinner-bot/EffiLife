@@ -1,3 +1,4 @@
+import { dayBounds } from './time'
 import type { ProgressLog, TimeRecord, Workspace } from './models'
 
 export type ActivitySource = 'record' | 'log' | 'todo'
@@ -58,6 +59,14 @@ export function activityHistory(workspace: Workspace): Activity[] {
     })
   }
   return entries.sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || a.source.localeCompare(b.source) || a.id.localeCompare(b.id))
+}
+
+/** Half-open instants for an inclusive pair of local dates. */
+export function historyDateBounds(since: string, until: string, timeZone: string): [number, number] | undefined {
+  if (since && until && since > until) return undefined
+  try {
+    return [since ? dayBounds(since, timeZone)[0] : -Infinity, until ? dayBounds(until, timeZone)[1] : Infinity]
+  } catch { return undefined }
 }
 
 export function matchesActivity(activity: Activity, query: string, source?: ActivitySource) {

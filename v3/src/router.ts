@@ -30,6 +30,10 @@ export const router = createRouter({
     { path: '/settings', redirect: '/more/settings' },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior(to, from, saved) { return saved || (to.path === from.path ? {} : { top: 0 }) },
+  scrollBehavior(to, from, saved) {
+    // History restores the selected row once the workspace and list are mounted.
+    if (to.name === 'history' && to.hash.startsWith('#history-')) return false
+    return saved || (to.path === from.path ? {} : { top: 0 })
+  },
 })
 

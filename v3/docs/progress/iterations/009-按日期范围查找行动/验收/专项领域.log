@@ -1,0 +1,12 @@
+
+> effilife@3.7.1 test
+> vitest run activity-history.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  02:23:56
+   Duration  271ms (transform 46%, tests 29%, import 22%, worker 3%)
