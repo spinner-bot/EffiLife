@@ -1,8 +1,15 @@
-import type { Workspace, TimePlanning, TimeRule } from './models'
+import type { Workspace, TimePlan, TimePlanning, TimeRule } from './models'
 import { dayBounds, intervalsForDate, recordedMinutes, unionMinutes } from './time'
 
 export function planningOf(workspace: Workspace): TimePlanning {
   return workspace.timePlanning || { plans: [], rules: [], overrides: {} }
+}
+
+export function availableTimePlanName(plans: TimePlan[], base: string): string {
+  const used = new Set(plans.map(plan => plan.name.trim()))
+  let candidate = base
+  for (let number = 2; used.has(candidate); number++) candidate = `${base} (${number})`
+  return candidate
 }
 
 function matchesRange(value: string, target: number): boolean {

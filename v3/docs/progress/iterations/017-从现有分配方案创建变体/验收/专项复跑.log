@@ -1,0 +1,31 @@
+
+> effilife@3.15.0 test:browser
+> playwright test --config .cache/iteration-017-playwright.config.ts allocation-copy.spec.ts --repeat-each=2
+
+[WebServer] (node:2027907) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 2 workers
+
+(node:2028262) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2028263) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 tests/browser/allocation-copy.spec.ts:57:1 › renames an archived plan with precise minute targets without changing its stored amounts (1.9s)
+  ✓   1 tests/browser/allocation-copy.spec.ts:16:1 › derives a working-at-home allocation without reassigning the office schedule (2.3s)
+  ✓   3 tests/browser/allocation-copy.spec.ts:70:1 › saves a numbered allocation copy for the chosen day only when explicitly assigned (2.0s)
+  ✓   4 tests/browser/allocation-copy.spec.ts:95:1 › changing units preserves a blank input and cancelling a modified copy discards the entire draft (2.8s)
+  ✓   5 tests/browser/allocation-copy.spec.ts:121:1 › reaches a localized copy of a long named allocation from the keyboard on a small screen (1.4s)
+(node:2028835) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 tests/browser/allocation-copy.spec.ts:144:1 › saves distinct suggested names when two open copies are submitted together (3.2s)
+  ✓   7 tests/browser/allocation-copy.spec.ts:16:1 › derives a working-at-home allocation without reassigning the office schedule (2.2s)
+(node:2029075) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   8 tests/browser/allocation-copy.spec.ts:70:1 › saves a numbered allocation copy for the chosen day only when explicitly assigned (2.1s)
+  ✓   9 tests/browser/allocation-copy.spec.ts:57:1 › renames an archived plan with precise minute targets without changing its stored amounts (2.0s)
+  ✓  11 tests/browser/allocation-copy.spec.ts:121:1 › reaches a localized copy of a long named allocation from the keyboard on a small screen (1.3s)
+  ✓  10 tests/browser/allocation-copy.spec.ts:95:1 › changing units preserves a blank input and cancelling a modified copy discards the entire draft (2.9s)
+  ✓  12 tests/browser/allocation-copy.spec.ts:144:1 › saves distinct suggested names when two open copies are submitted together (3.3s)
+
+  12 passed (17.1s)
