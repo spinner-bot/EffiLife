@@ -215,9 +215,10 @@ def main():
         driver.fill(driver.field("名称", dialog), "更正后的夜间记录")
         driver.button("保存", dialog)
         driver.wait(lambda: driver.script("return document.querySelector('h1')?.textContent === '更正后的夜间记录'"))
-        driver.script("location.reload()")
-        driver.wait(lambda: driver.script("return document.querySelector('h1')?.textContent === '更正后的夜间记录'"))
-        detail = driver.script("return document.querySelector('.detail-grid').textContent")
+        driver.script("window.precisionReloadPending=true; location.reload()")
+        detail = driver.wait(lambda: driver.script(
+            "return !window.precisionReloadPending && document.querySelector('h1')?.textContent === '更正后的夜间记录' && document.querySelector('.detail-grid')?.textContent"
+        ), "precise record in the new document")
         assert all(part in detail for part in ["01:15:05.123", "01:15:35.456", "30.333", "GMT-5"]), detail
         snapshot("exact-record.png")
         report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native deadline reminder and read state", "check-in credited from unified recording", "precise record edit survives a native reload", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
