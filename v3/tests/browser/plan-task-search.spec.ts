@@ -62,6 +62,17 @@ test('finds a folded same-name item, records untimed progress and reveals only i
   expect(saved.records).toEqual([])
 })
 
+test('locates an imported task whose ID matches the former drag placeholder', async ({ page }) => {
+  const { ws, add } = fixture()
+  add('__gap__','审核旧存档编号','appendix-notes')
+  await restoreForTest(page, ws)
+  await page.goto('/#/plans/issue?find=' + encodeURIComponent('旧存档'))
+  const row = page.locator('.task-search-result')
+  await row.getByRole('button', { name: '在计划树中定位: 审核旧存档编号' }).click()
+  await expect(page.locator('.plan-tree').getByRole('link', { name: '审核旧存档编号' })).toBeFocused({ timeout: 2_500 })
+  await expect(page.locator('.tree-drop-gap')).toHaveCount(0)
+})
+
 test('keeps focus usable when completion removes the source or another window completes a reviewed result', async ({ page, context }) => {
   const { ws } = fixture()
   await restoreForTest(page, ws)
