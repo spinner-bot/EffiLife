@@ -1,7 +1,7 @@
 import { createServer, preview } from 'vite'
 import { chromium } from 'playwright'
 
-const modules = await createServer({ configFile: false, appType: 'custom', server: { middlewareMode: true }, optimizeDeps: { noDiscovery: true } })
+const modules = await createServer({ configFile: false, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } })
 const web = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 3454, strictPort: true } })
 const browser = await chromium.launch({ args: ['--no-sandbox'] })
 try {
