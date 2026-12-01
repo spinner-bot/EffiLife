@@ -65,7 +65,7 @@ function showMore(key: 'logs' | 'sessions') {
           <template #actions><span class="muted small">{{ review.logs.length }}</span></template>
           <div class="panel-body">
             <article v-for="log in review.logs.slice(0, pageNumber('logs') * 30)" :key="log.id" class="log-entry" :data-log-id="log.id">
-              <div class="cluster spread small muted"><time :datetime="log.occurredAt">{{ logDateLabel(log, zone) }}</time>
+              <div class="cluster spread small muted"><time :datetime="log.timePrecision === 'date' ? dateKey(log.occurredAt, zone) : log.timePrecision === 'hour' ? undefined : log.occurredAt">{{ logDateLabel(log, zone) }}</time>
                 <span v-if="log.kind === 'completion'" class="badge success">{{ t('plans.completed') }}</span>
               </div>
               <p class="log-content">{{ log.content }}</p>
@@ -78,9 +78,9 @@ function showMore(key: 'logs' | 'sessions') {
         <Panel :title="t('time.records')">
           <template #actions><span class="muted small">{{ review.records.length }}</span></template>
           <RouterLink v-for="record in review.records.slice(0, pageNumber('sessions') * 30)" :id="'task-record-' + record.id" :key="record.id" class="list-row task-session" :to="recordLink(record.id)">
-            <div class="grow"><p class="row-title">{{ record.title }}</p>
-              <p class="row-detail">{{ calendarDate(dateKey(record.startAt, zone), { year: 'numeric' }) }} · <time :datetime="record.startAt">{{ recordClock(record.startAt, zone) }}</time></p>
-              <p class="row-detail"><strong>{{ exactDuration(minutesBetween(record.startAt, record.endAt)) }}</strong> · {{ t(record.timing === 'confirmed-reference' ? 'record.estimated' : 'record.actual') }}</p>
+            <div class="grow"><div class="cluster spread"><p class="row-title">{{ record.title }}</p><strong class="session-length">{{ exactDuration(minutesBetween(record.startAt, record.endAt)) }}</strong></div>
+              <p class="row-detail"><time :datetime="record.startAt">{{ calendarDate(dateKey(record.startAt, zone), { year: 'numeric' }) }} · {{ recordClock(record.startAt, zone) }}</time>
+                <span>{{ t(record.timing === 'confirmed-reference' ? 'record.estimated' : 'record.actual') }}</span></p>
             </div><Icon name="next" :size="16" />
           </RouterLink>
           <div v-if="!review.records.length || pageNumber('sessions') * 30 < review.records.length" class="panel-body">
@@ -97,6 +97,7 @@ function showMore(key: 'logs' | 'sessions') {
 .task-summary > p { margin: .45rem 0 0; }
 .task-session { color: var(--ink); text-decoration: none; }
 .task-session:hover, .task-session:focus-visible { background: var(--subtle); }
+.session-length { font-variant-numeric: tabular-nums; font-size: .9rem; }
 .task-session .grow { min-width: 0; overflow-wrap: anywhere; }
 .log-content { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
