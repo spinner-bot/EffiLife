@@ -36,7 +36,7 @@ test('a custom-only workspace supports quick capture and a shared default for ne
   await expect(dialog.getByRole('combobox', { name: '时间类别', exact: true })).toHaveValue('practice')
   await dialog.getByRole('button', { name: '取消' }).click()
   await page.goto('/#/plans')
-  await page.getByRole('button', { name: '新建计划' }).click()
+  await page.locator('.page-header').getByRole('button', { name: '新建计划', exact: true }).click()
   await expect(dialog.getByRole('combobox', { name: '背景时间类别' })).toHaveValue('practice')
   await dialog.getByRole('button', { name: '取消' }).click()
   await page.goto('/#/time')
