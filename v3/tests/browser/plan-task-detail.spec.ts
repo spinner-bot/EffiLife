@@ -41,7 +41,7 @@ test('opens an untimed task from its tree title without including a sibling’s 
   await expect(source).toBeFocused()
 })
 
-test('captures progress on the correct same-name item on a narrow screen and leaves it in progress', async ({ page }) => {
+test('captures progress on the correct same-name item on a narrow screen and leaves it in progress', async ({ page }, info) => {
   const { state } = groupedPlan()
   await page.setViewportSize({ width: 390, height: 844 })
   await restoreForTest(page, state)
@@ -64,6 +64,7 @@ test('captures progress on the correct same-name item on a narrow screen and lea
   await expect(page.locator('.task-summary')).toContainText('进行中')
   await expect(page.locator('.task-summary .stat-value')).toHaveText('0 分钟')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.screenshot({ path: info.outputPath('plan-task-mobile.png') })
   await page.getByRole('link', { name: '返回', exact: true }).click()
   await expect(title).toBeFocused()
   await page.locator('[data-node-id="proof-b"] .task-title-link').click()
@@ -103,7 +104,8 @@ test('keeps overlapping actual and confirmed time distinct and restores a paged 
   const record = { categoryId: 'work', source: 'archive' as const, timing: 'actual' as const, planId: plan.id, taskId: 'proof-a', note: '' }
   state.records.push(
     { ...record, id: 'first', title: '核对原书页码', startAt: start, endAt: '2026-04-08T01:20:00Z' },
-    { ...record, id: 'reference', title: '核对图版', startAt: '2026-04-08T01:10:00Z', endAt: '2026-04-08T01:25:00Z', timing: 'confirmed-reference' })
+    { ...record, id: 'reference', logId: 'plates', title: '核对图版', startAt: '2026-04-08T01:10:00Z', endAt: '2026-04-08T01:25:00Z', timing: 'confirmed-reference' })
+  plan.logs.push({ id: 'plates', taskId: 'proof-a', content: '比对第六页的图版', occurredAt: start, kind: 'progress', recordIds: ['reference'] })
   for (let index = 0; index < 30; index++) {
     const ms = Date.parse(start) + (60 + index) * 60_000
     state.records.push({ ...record, id: 'new-' + index, title: '批注 ' + index, startAt: new Date(ms).toISOString(), endAt: new Date(ms + 1000).toISOString() })
@@ -114,8 +116,14 @@ test('keeps overlapping actual and confirmed time distinct and restores a paged 
   await expect(page.locator('.task-summary')).toContainText('10 分钟 重叠时间')
   await expect(page.locator('.task-summary')).toContainText('15 分钟 来自已确认的参考区间')
   await expect(page.locator('.task-session')).toHaveCount(30)
+  const logSource = page.locator('[data-log-id="plates"]').getByRole('link', { name: /查看时间.*核对图版/ })
+  await logSource.click()
+  await expect(page.getByRole('heading', { name: '核对图版' })).toBeVisible()
+  await page.getByRole('link', { name: '返回', exact: true }).click()
+  await expect(logSource).toBeFocused()
+  await expect(page.locator('.task-session')).toHaveCount(30)
   await page.getByRole('button', { name: '显示更早的行动' }).click()
-  const link = page.locator('#task-record-reference')
+  const link = page.locator('#task-record-entry-reference')
   await expect(link).toContainText('已确认参考区间')
   await link.click()
   await expect(page.getByRole('heading', { name: '核对图版' })).toBeVisible()

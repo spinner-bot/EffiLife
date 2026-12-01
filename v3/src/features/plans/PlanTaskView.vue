@@ -20,6 +20,7 @@ const route = useRoute(), router = useRouter()
 const plan = computed(() => current.value.plans.find(item => item.id === route.params.id))
 const task = computed(() => plan.value?.nodes.find(node => node.id === route.params.taskId && node.kind === 'task' && !node.deletedAt))
 const review = computed(() => plan.value && task.value && planTaskReview(current.value, plan.value, task.value.id))
+const recordById = computed(() => new Map(review.value?.records.map(record => [record.id, record])))
 const zone = computed(() => current.value.preferences.timeZone)
 const summary = ref<HTMLElement | null>(null)
 useActivityReturn('task-record', () => summary.value)
@@ -28,8 +29,8 @@ const back = computed(() => {
   return planReturn(router, route.query.origin, 'plan', plan.value.id) ||
     { name: 'plan', params: { id: plan.value.id }, hash: task.value ? '#plan-row-task-' + task.value.id : '' }
 })
-function recordLink(id: string) {
-  const origin = router.resolve({ name: 'plan-task', params: route.params, query: route.query, hash: '#task-record-' + id }).fullPath
+function recordLink(id: string, row: 'entry' | 'log') {
+  const origin = router.resolve({ name: 'plan-task', params: route.params, query: route.query, hash: '#task-record-' + row + '-' + id }).fullPath
   return { name: 'record', params: { id }, query: { from: 'plan-task', origin } }
 }
 function pageNumber(key: 'logs' | 'sessions') {
@@ -69,6 +70,9 @@ function showMore(key: 'logs' | 'sessions') {
                 <span v-if="log.kind === 'completion'" class="badge success">{{ t('plans.completed') }}</span>
               </div>
               <p class="log-content">{{ log.content }}</p>
+              <RouterLink v-for="id in log.recordIds" :id="'task-record-log-' + id" :key="id" :to="recordLink(id, 'log')" class="text-link small log-source">
+                <Icon name="time" :size="15" />{{ t('home.viewTime') }} · {{ recordById.get(id)?.title }}
+              </RouterLink>
               <p v-if="log.timingReference && !log.recordIds.length" class="small muted">{{ t('record.referencePrecise', { duration: exactDuration(log.timingReference.minutes) }) }}</p>
             </article>
             <p v-if="!review.logs.length" class="muted small">{{ t('plans.noLogs') }}</p>
@@ -77,7 +81,7 @@ function showMore(key: 'logs' | 'sessions') {
         </Panel>
         <Panel :title="t('time.records')">
           <template #actions><span class="muted small">{{ review.records.length }}</span></template>
-          <RouterLink v-for="record in review.records.slice(0, pageNumber('sessions') * 30)" :id="'task-record-' + record.id" :key="record.id" class="list-row task-session" :to="recordLink(record.id)">
+          <RouterLink v-for="record in review.records.slice(0, pageNumber('sessions') * 30)" :id="'task-record-entry-' + record.id" :key="record.id" class="list-row task-session" :to="recordLink(record.id, 'entry')">
             <div class="grow"><div class="cluster spread"><p class="row-title">{{ record.title }}</p><strong class="session-length">{{ exactDuration(minutesBetween(record.startAt, record.endAt)) }}</strong></div>
               <p class="row-detail"><time :datetime="record.startAt">{{ calendarDate(dateKey(record.startAt, zone), { year: 'numeric' }) }} · {{ recordClock(record.startAt, zone) }}</time>
                 <span>{{ t(record.timing === 'confirmed-reference' ? 'record.estimated' : 'record.actual') }}</span></p>
@@ -99,5 +103,6 @@ function showMore(key: 'logs' | 'sessions') {
 .task-session:hover, .task-session:focus-visible { background: var(--subtle); }
 .session-length { font-variant-numeric: tabular-nums; font-size: .9rem; }
 .task-session .grow { min-width: 0; overflow-wrap: anywhere; }
+.log-source { display: flex; width: fit-content; gap: .35rem; margin-top: .35rem; }
 .log-content { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
