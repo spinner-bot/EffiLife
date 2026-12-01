@@ -64,8 +64,11 @@ function record(id: string) {
           <p class="row-title"><CategoryBadge :category-id="categoryId || defaultCategory" />
             <RouterLink :id="'plan-row-task-' + node.id" class="search-task-title" :to="planTaskTarget(router, route, node.id)" :aria-describedby="'plan-search-context-' + index">{{ node.title }}</RouterLink>
             <span v-if="node.completedAt" class="badge success">{{ t('plans.completed') }}</span></p>
-          <div :id="'plan-search-context-' + index" class="small muted search-context"><p v-if="path">{{ path }}</p><p v-if="node.description">{{ node.description }}</p></div>
-          <button type="button" class="text-link small locate-task" :aria-label="t('plans.showInTree') + ': ' + node.title" :aria-describedby="'plan-search-context-' + index" @click="locate(node.id)">{{ t('plans.showInTree') }}</button>
+          <div class="small muted search-context">
+            <button type="button" class="text-link small locate-task" :aria-label="t('plans.showInTree') + ': ' + node.title" :aria-describedby="'plan-search-context-' + index" :title="t('plans.showInTree')" @click="locate(node.id)">
+              <span :id="'plan-search-context-' + index">{{ path || t('plans.rootLevel') }}</span><Icon name="arrow" :size="13" /></button>
+            <span v-if="node.description">{{ node.description }}</span>
+          </div>
         </div>
         <UiButton v-if="!plan.archivedAt" :id="'plan-search-record-' + node.id" variant="ghost" icon :aria-label="t('plans.recordProgress') + ': ' + node.title" :aria-describedby="'plan-search-context-' + index" :title="t('plans.recordProgress')" @click="record(node.id)"><Icon name="log" :size="18" /></UiButton>
       </li>
@@ -81,7 +84,10 @@ function record(id: string) {
 .plan-search-results { list-style: none; margin: 0; padding: 0; }
 .task-search-result .grow { min-width: 0; }
 .task-search-result .row-title, .search-context { overflow-wrap: anywhere; }
-.search-context p { margin: .2rem 0; }
+.search-context { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem; margin-top: .2rem; }
+.locate-task { max-width: 100%; text-align: start; }
+.locate-task > span { min-width: 0; overflow-wrap: anywhere; }
+.locate-task > svg { flex-shrink: 0; }
 .search-task-title { color: var(--ink); text-underline-offset: .15em; }
 .locate-task { padding: .2rem 0; background: none; border: 0; cursor: pointer; }
 .plan-search-more { padding: .75rem 1rem; }
