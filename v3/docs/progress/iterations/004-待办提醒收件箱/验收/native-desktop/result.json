@@ -1,0 +1,31 @@
+{
+  "application": ".cache/desktop-package-3.5.0/usr/bin/effilife-desktop",
+  "applicationSha256": "360d9f5384d6b0dd611933a488f869fb047fc2bc983363b66ab70cda0c3c6eeb",
+  "version": "3.5.0",
+  "features": {
+    "uuid": "function",
+    "native": true,
+    "secure": true,
+    "origin": "tauri://localhost"
+  },
+  "deniedWrite": "forbidden path: /data/Users/zrh/repo/EffiLife/v3/test-results/native-desktop/unselected-path.d3el",
+  "checks": [
+    "actual Tauri startup",
+    "historical day navigation and recording",
+    "action history opens a completed to-do",
+    "weekly review traces completion to source",
+    "native deadline reminder and read state",
+    "native origin capabilities",
+    "main-window CSP rejects inline script injection",
+    "IndexedDB capture and reload",
+    "unselected path write denied",
+    "real GTK save dialog and scoped file write",
+    "export payload and SHA-256",
+    "native archive import",
+    "backup restore",
+    "native decorative worker",
+    "More management hierarchy",
+    "native glass material and advanced settings persisted",
+    "durability across native process restart"
+  ]
+}
