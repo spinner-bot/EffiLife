@@ -3,9 +3,12 @@ import type { WorkspaceRepository } from '../application/ports'
 import { assertWorkspace } from '../domain/validation'
 import { DomainError } from '../domain/errors'
 
+import { checkedCheckpoint, prepareReplacement, type WorkspaceReplacement } from '../application/workspace-replacement'
+
 const STORE = 'snapshots'
 const PRIMARY = 'workspace'
 const BACKUP = 'backup'
+const BEFORE_IMPORT = 'before-import'
 
 export class IndexedDBRepository implements WorkspaceRepository {
   private connection?: IDBDatabase
@@ -75,6 +78,21 @@ export class IndexedDBRepository implements WorkspaceRepository {
     return structuredClone(value)
   }
 
+  async hasImportCheckpoint(): Promise<boolean> {
+    const database = await this.open()
+    return new Promise((resolve, reject) => {
+      const tx = database.transaction(STORE, 'readonly')
+      const count = tx.objectStore(STORE).count(BEFORE_IMPORT)
+      tx.oncomplete = () => resolve(count.result > 0)
+      tx.onabort = tx.onerror = () => reject(new DomainError('storage.readFailed'))
+    })
+  }
+
+  async readImportCheckpoint() {
+    const value = await this.readKey(BEFORE_IMPORT)
+    return value === undefined ? null : checkedCheckpoint(value)
+  }
+
   async transact<T>(reducer: (current: Workspace) => { workspace: Workspace; result: T }): Promise<T> {
     const database = await this.open()
     return new Promise((resolve, reject) => {
@@ -101,38 +119,34 @@ export class IndexedDBRepository implements WorkspaceRepository {
     })
   }
 
-  async replace(workspace: Workspace): Promise<Workspace> {
-    assertWorkspace(workspace)
+  async applyReplacement(change: WorkspaceReplacement): Promise<Workspace> {
     const database = await this.open()
     return new Promise<Workspace>((resolve, reject) => {
       const transaction = database.transaction(STORE, 'readwrite')
       const store = transaction.objectStore(STORE)
-      let current: unknown
+      const primary = store.get(PRIMARY)
+      const backup = store.get(BACKUP)
+      const copy = change.kind === 'before-import' ? store.get(BEFORE_IMPORT) : undefined
+      const last = copy ?? backup
       let committed: Workspace
-      store.get(PRIMARY).onsuccess = event => { current = (event.target as IDBRequest).result }
-      store.get(BACKUP).onsuccess = event => {
+      let failure: unknown
+      last.onsuccess = () => {
         try {
-          let revision = workspace.revision
-          const previous = (event.target as IDBRequest).result
-          if (previous) { try { assertWorkspace(previous); revision = Math.max(revision, previous.revision) } catch { /* A damaged backup does not block a validated import. */ } }
-          if (current) {
-            try {
-              assertWorkspace(current)
-              store.put(structuredClone(current), BACKUP)
-              revision = Math.max(revision, current.revision)
-            } catch { /* Preserve the existing known-good backup when primary is corrupt. */ }
-          }
-          committed = { ...structuredClone(workspace), revision: revision + 1 }
-          store.put(committed, PRIMARY)
-        } catch { transaction.abort() }
+          const current = primary.result === undefined ? this.initial : primary.result
+          const result = prepareReplacement(change, current, backup.result, copy?.result)
+          if (result.previous) store.put(result.previous, BACKUP)
+          if (result.beforeImport) store.put(result.beforeImport, BEFORE_IMPORT)
+          store.put(result.workspace, PRIMARY)
+          committed = result.workspace
+        } catch (error) { failure = error; transaction.abort() }
       }
-      transaction.oncomplete = () => resolve(structuredClone(committed))
-      transaction.onerror = () => reject(new DomainError('storage.writeFailed'))
-      transaction.onabort = () => reject(new DomainError('storage.writeFailed'))
+      transaction.oncomplete = () => resolve(committed)
+      transaction.onerror = () => reject(failure || new DomainError('storage.writeFailed'))
+      transaction.onabort = () => reject(failure || new DomainError('storage.writeFailed'))
     })
   }
 
-  close() {
+  close()
     this.connection?.close()
     this.connection = undefined
     this.opening = undefined
