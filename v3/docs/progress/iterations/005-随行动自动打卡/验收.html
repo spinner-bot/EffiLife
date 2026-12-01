@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>005 · 自动打卡验收</title><main><h1>随行动自动打卡 · v3.6.0</h1>
+<p>2026-12-02 · Codex  (sqs_A100) · <a href="设计.html">选题设计</a> · <a href="使用说明.html">使用说明</a></p>
+<p>用旧版本、全自定义类别的工作区创建两个目标。已有时间记录立即点亮一天；从格子补记昨天的活动后达到每周两天。为计划只写日志后，计划达到一天，时间类别天数保持两天。打开依据可返回原周，删除目标后日志仍可检索。存档往返、同名目标、同日多次、跨午夜归日和非法频率均有领域回归。</p>
+<p>首轮浏览器测试以精确标签文本查询复合类别选择器而未命中。失败快照显示自定义类别已选中，改为按控件角色及可访问名称查询后，专项目标动线通过。<a href="首次浏览器回归/verify.log">初次输出</a> · <a href="验收/iteration-005-targeted.log">专项回归</a>。</p>
+<p>全量 verify 包括 132 项单元、54 项 Chromium，版本、严格类型和生产构建通过。<a href="验收/verify.log">全量输出</a> · <a href="验收/check-in-week.png">手机宽度截图</a>。Linux .deb 解包后实测 18 项 Tauri 检查，包括从空白日期打开统一录入、保存后点亮；独立 WebKitGTK 生产回归 9 项。<a href="验收/native-desktop/result.json">Tauri</a> · <a href="验收/native-webkit/result.json">WebKit</a>。</p>
+<p>阶段交付保留 Linux ZIP、文件清单、前端与可执行程序指纹，并为源码建立 v3.6.0 标签。<a href="备份.json">备份位置、大小和 SHA-256</a>。原生平台实测范围为 Linux amd64。</p></main></html>
