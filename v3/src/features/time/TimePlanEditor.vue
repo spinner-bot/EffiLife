@@ -11,7 +11,14 @@ import UiButton from '../../ui/UiButton.vue'
 import Icon from '../../ui/Icon.vue'
 const props = defineProps<{ open: boolean; plan?: TimePlan; date: string }>()
 const emit = defineEmits<{ close: [] }>()
-const form = reactive({ name: '', mode: 'allocation' as TimePlan['mode'], items: [] as Array<{ categoryId: string; hours: number }>, backgroundCategoryId: 'life', makeDefault: false, useForDate: false })
+interface BudgetRow { categoryId: string; hours: number; originalMinutes?: number }
+
+function targetMinutes(row: BudgetRow) {
+  // Old allocations may contain minute values that cannot round-trip through decimal hours.
+  if (row.originalMinutes !== undefined && row.hours === row.originalMinutes / 60) return row.originalMinutes
+  return Number(row.hours) * 60
+}
+const form = reactive({ name: '', mode: 'allocation' as TimePlan['mode'], items: [] as BudgetRow[], backgroundCategoryId: 'life', makeDefault: false, useForDate: false })
 const error = ref('')
 const help = ref<'default' | 'date'>()
 const protectedDefault = computed(() => Boolean(props.plan && planningOf(current.value).rules.some(rule => rule.kind === 'default' && rule.planId === props.plan!.id)))
@@ -24,7 +31,7 @@ watch(() => props.open, value => {
   const plan = props.plan
   Object.assign(form, {
     name: plan?.name || '', mode: plan?.mode || 'allocation',
-    items: plan ? plan.items.map(item => ({ categoryId: item.categoryId, hours: item.minutes / 60 })) : current.value.categories.map(category => ({ categoryId: category.id, hours: 0 })),
+    items: plan ? plan.items.map(item => ({ categoryId: item.categoryId, hours: item.minutes / 60, originalMinutes: item.minutes })) : current.value.categories.map(category => ({ categoryId: category.id, hours: 0 })),
     backgroundCategoryId: plan?.backgroundCategoryId || 'life',
     makeDefault: !planningOf(current.value).plans.length || Boolean(plan && planningOf(current.value).rules.some(rule => rule.kind === 'default' && rule.planId === plan.id)),
     useForDate: !plan,
@@ -43,7 +50,7 @@ async function close() {
 async function save() {
   busy.value = true; error.value = ''
   try {
-    await dispatch({ type: 'saveTimePlan', timePlanId: props.plan?.id, name: form.name, mode: form.mode, items: form.items.map(item => ({ categoryId: item.categoryId, minutes: Number(item.hours) * 60 })), backgroundCategoryId: form.backgroundCategoryId, makeDefault: form.makeDefault, useForDate: form.useForDate ? props.date : undefined }, operationId)
+    await dispatch({ type: 'saveTimePlan', timePlanId: props.plan?.id, name: form.name, mode: form.mode, items: form.items.map(item => ({ categoryId: item.categoryId, minutes: targetMinutes(item) })), backgroundCategoryId: form.backgroundCategoryId, makeDefault: form.makeDefault && !protectedDefault.value, useForDate: form.useForDate ? props.date : undefined }, operationId)
     emit('close')
   } catch (failure) { error.value = errorMessage(failure) } finally { busy.value = false }
 }
@@ -55,7 +62,7 @@ async function save() {
       <label class="field"><span>{{ t('planning.mode') }}</span><select v-model="form.mode" class="select"><option value="allocation">{{ t('planning.allocation') }}</option><option value="partition">{{ t('planning.partition') }}</option></select></label>
       <div v-for="(item, index) in form.items" :key="index" class="budget-input-row">
         <label class="field"><span class="sr-only">{{ t('form.category') }} {{ index + 1 }}</span><CategorySelect v-model="item.categoryId" required /></label>
-        <label class="field"><span class="sr-only">{{ categoryName(current.categories.find(category => category.id === item.categoryId)!) }} {{ t('planning.targetHours') }}</span><input v-model.number="item.hours" class="input" type="number" min="0" step="0.25" required /></label>
+        <label class="field"><span class="sr-only">{{ categoryName(current.categories.find(category => category.id === item.categoryId)!) }} {{ t('planning.targetHours') }}</span><input v-model.number="item.hours" class="input" type="number" min="0" step="any" required /></label>
         <UiButton variant="ghost" icon :aria-label="t('planning.removeItem') + ' ' + (index + 1)" @click="form.items.splice(index, 1)"><Icon name="close" :size="17" /></UiButton>
       </div>
       <div class="cluster spread"><UiButton variant="ghost" :disabled="form.items.length >= current.categories.length" @click="addItem"><Icon name="plus" :size="16" />{{ t('planning.addItem') }}</UiButton><span class="muted small">{{ t('planning.totalHours', { hours: total }) }}</span></div>

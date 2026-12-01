@@ -58,5 +58,5 @@ test('renames an archived plan with precise minute targets without changing its 
   await dialog.getByRole('button', { name: '保存', exact: true }).click()
   await expect(dialog).toBeHidden()
   const saved = await exportForTest(page)
-  expect(saved.timePlanning!.plans).toEqual([{ ...state.timePlanning!.plans[0], name: '办公室常规日' }])
+  expect(saved.timePlanning).toEqual({ ...state.timePlanning, plans: [{ ...state.timePlanning!.plans[0], name: '办公室常规日' }] })
 })
