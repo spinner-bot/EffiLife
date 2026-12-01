@@ -18,8 +18,13 @@ export function sortTodos(workspace: Workspace, todos: readonly Todo[], now: str
     return Date.parse(b.createdAt) - Date.parse(a.createdAt) || a.id.localeCompare(b.id)
   })
 }
+export function todoTimeRecords(workspace: Workspace, todo: Todo) {
+  const ids = new Set(todo.recordIds)
+  return workspace.records.filter(record => ids.has(record.id))
+}
+
 export function todoMinutes(workspace: Workspace, todo: Todo): number {
-  const records = workspace.records.filter(record => todo.recordIds.includes(record.id))
+  const records = todoTimeRecords(workspace, todo)
   return unionMinutes(records.map(record => [Date.parse(record.startAt), Date.parse(record.endAt)]))
 }
 export function matchesTodo(todo: Todo, search: string, categoryId = '', tag = ''): boolean {

@@ -5,7 +5,7 @@ import type { Todo, TodoStatus } from '../../domain/models'
 import { current, dispatch } from '../../application/runtime'
 import { priorityScore } from '../../domain/priority'
 import { deadlineStage } from '../../domain/inbox'
-import { activeTodo, matchesTodo, sortTodos, todoMinutes, type TodoSort } from '../../domain/todos'
+import { activeTodo, matchesTodo, sortTodos, todoMinutes, todoTimeRecords, type TodoSort } from '../../domain/todos'
 import { dateKey } from '../../domain/time'
 import { t, calendarDate, categoryName, duration, errorMessage } from '../../i18n'
 import { useNow } from '../../ui/useNow'
@@ -67,7 +67,7 @@ async function complete(todo: Todo) {
 async function changeStatus(todo: Todo, value: TodoStatus) { try { await dispatch({ type: 'setTodoStatus', todoId: todo.id, status: value }) } catch (failure) { notify(errorMessage(failure), 'error') } }
 async function pin(todo: Todo) { try { await dispatch({ type: 'setTodoPinned', todoId: todo.id, pinned: !todo.pinned }) } catch (failure) { notify(errorMessage(failure), 'error') } }
 async function check(todo: Todo, subtaskId: string, completed: boolean) { try { await dispatch({ type: 'setTodoSubtask', todoId: todo.id, subtaskId, completed }) } catch (failure) { notify(errorMessage(failure), 'error') } }
-function timeLink(todo: Todo) { const record = current.value.records.filter(record => todo.recordIds.includes(record.id)).sort((a, b) => Date.parse(b.endAt) - Date.parse(a.endAt))[0]; return { path: '/time', query: record ? { date: dateKey(record.startAt, current.value.preferences.timeZone), record: record.id } : {} } }
+function timeLink(todo: Todo) { const record = todoTimeRecords(current.value, todo).sort((a, b) => Date.parse(b.endAt) - Date.parse(a.endAt))[0]; return { path: '/time', query: record ? { date: dateKey(record.startAt, current.value.preferences.timeZone), record: record.id } : {} } }
 function dueSoon(todo: Todo) { return deadlineStage(todo, Date.parse(now.value)) === 'upcoming' }
 async function remove(todo: Todo) {
   if (!await confirmAction(t('todos.deleteConfirm'))) return
