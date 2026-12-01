@@ -40,3 +40,33 @@ test('compares the previous six complete weeks and opens the selected habit in a
   expect(saved.records).toEqual(state.records)
   expect(saved.checkIns).toEqual(state.checkIns)
 })
+
+test('compares existing action days against an edited target and never counts future weeks as completed', async ({ page }) => {
+  const now = '2026-12-02T05:00:00Z', state = emptyWorkspace('3.2.6', now, 'UTC')
+  await page.clock.setFixedTime(new Date(now))
+  state.preferences.locale = 'en-US'
+  state.preferences.weekStartsOn = 0
+  state.checkIns = [{ kind: 'category', targetId: 'study', daysPerWeek: 3 }]
+  for (const date of ['2026-11-22', '2026-11-24', '2026-11-29']) state.records.push({ id: date, title: 'Reading', categoryId: 'study',
+    startAt: date + 'T08:00:00Z', endAt: date + 'T08:15:00Z', note: '', source: 'manual', timing: 'actual' })
+  await restoreForTest(page, state)
+  await page.goto('/#/check-ins?date=2027-01-01')
+  const goal = page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Study', exact: true }) })
+  const toggle = goal.getByRole('button', { name: 'Previous six weeks · Study' })
+  await toggle.click()
+  const weeks = goal.getByRole('list', { name: 'Check-in days in the previous six weeks' })
+  await expect(weeks.getByRole('link').first()).toContainText('Nov 22')
+  await expect(weeks.getByRole('link').first()).toContainText('2 / 3')
+  await expect(goal).toContainText('reached it in 0 of the previous six full weeks')
+  await goal.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('menuitem', { name: 'Adjust check-in goal' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('spinbutton').fill('2')
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(goal).toContainText('reached it in 1 of the previous six full weeks')
+  await expect(weeks.getByRole('link').first()).toContainText('2 / 2')
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(weeks.getByRole('link')).toHaveCount(6)
+})
