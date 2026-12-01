@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { planTaskTarget } from './task-route'
 import type { Plan, PlanNode } from '../../domain/models'
 import { descendants, effectivePlanCategory } from '../../domain/plans'
 import { current, dispatch } from '../../application/runtime'
@@ -12,6 +14,7 @@ import ActionMenu from '../../ui/ActionMenu.vue'
 import Icon from '../../ui/Icon.vue'
 export type TreeAction = 'record' | 'edit' | 'addTask' | 'addGroup' | 'category' | 'delete' | 'complete'
 const props = withDefaults(defineProps<{ plan: Plan; selected?: string }>(), { selected: '' })
+const route = useRoute(), router = useRouter()
 const emit = defineEmits<{ action: [action: TreeAction, node: PlanNode] }>()
 const root = ref<HTMLElement>(), collapsed = ref(new Set<string>()), dragging = ref(''), settling = ref(false)
 const insertion = ref(0), horizontal = ref(0), x = ref(0), y = ref(0), width = ref(0), height = ref(0)
@@ -115,7 +118,7 @@ onUnmounted(cleanup)
           <button v-if="!plan.archivedAt" type="button" class="drag-handle" :aria-label="t('plans.moveNode', { title: row.node.title })" :disabled="settling" @pointerdown="start($event, row.node, row.depth)" @keydown="keyboard($event, row.node)"><Icon name="drag" :size="18" /></button>
           <button v-if="row.node.kind === 'task'" type="button" class="todo-check" :aria-pressed="Boolean(row.node.completedAt)" :aria-label="(row.node.completedAt ? t('todos.reopen') : t('todos.complete')) + ': ' + row.node.title" :disabled="Boolean(plan.archivedAt)" @click="emit('action', 'complete', row.node)"><Icon v-if="row.node.completedAt" name="check" :size="16" /></button>
           <UiButton v-else variant="ghost" icon :aria-label="row.node.title" :aria-expanded="!collapsed.has(row.id)" @click="toggle(row.id)"><Icon :name="collapsed.has(row.id) ? 'next' : 'expand'" :size="18" /></UiButton>
-          <div class="tree-title"><p class="row-title" :class="{ 'todo-complete': row.node.completedAt }"><CategoryBadge v-if="row.node.kind === 'task'" :category-id="effectivePlanCategory(current, plan, row.id)" /><span class="node-name">{{ row.node.title }}</span></p><p v-if="row.node.description" class="row-detail">{{ row.node.description }}</p><p v-if="row.node.estimatedMinutes" class="row-detail">{{ duration(row.node.estimatedMinutes) }}</p></div>
+          <div class="tree-title"><p class="row-title" :class="{ 'todo-complete': row.node.completedAt }"><CategoryBadge v-if="row.node.kind === 'task'" :category-id="effectivePlanCategory(current, plan, row.id)" /><RouterLink v-if="row.node.kind === 'task'" :id="'plan-row-task-' + row.id" class="node-name task-title-link" :to="planTaskTarget(router, route, row.id)">{{ row.node.title }}</RouterLink><span v-else class="node-name">{{ row.node.title }}</span></p><p v-if="row.node.description" class="row-detail">{{ row.node.description }}</p><p v-if="row.node.estimatedMinutes" class="row-detail">{{ duration(row.node.estimatedMinutes) }}</p></div>
           <div v-if="!plan.archivedAt" class="tree-actions"><UiButton v-if="row.node.kind === 'task'" variant="ghost" icon :aria-label="t('plans.recordProgress') + ': ' + row.node.title" @click="emit('action', 'record', row.node)"><Icon name="log" :size="18" /></UiButton><ActionMenu :items="menu(row.node)" /></div>
         </div>
       </div>
@@ -125,6 +128,8 @@ onUnmounted(cleanup)
   <Teleport to="body"><div v-if="draggedNode" class="tree-drag-ghost panel" :style="{ top: y + 'px', left: x + 'px', width: width + 'px' }"><Icon name="drag" :size="18" /><div><strong>{{ draggedNode.title }}</strong><p v-if="draggedNode.kind !== 'task'" class="small muted">{{ t('plans.movingSubtree', { count: omitted.size - 1 }) }}</p></div></div></Teleport>
 </template>
 <style scoped>
+.task-title-link { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 34%, transparent); text-underline-offset: .17em; }
+.task-title-link:hover, .task-title-link:focus-visible { color: var(--accent); text-decoration: underline; }
 .plan-tree { --tree-indent: 24px; }.tree-group { padding: .25rem .5rem; margin-inline-start: min(calc(var(--tree-depth) * var(--tree-indent)), 45%); }.tree-row { padding: .6rem .5rem; gap: .5rem; align-items: center; }.tree-title { min-width: 0; }.row-title { overflow-wrap: anywhere; }.tree-actions { flex-shrink: 0; }.tree-drop-gap { border: 1px dashed var(--muted); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--muted) 14%, transparent); display: flex; align-items: center; padding-inline: 1rem; }.tree-drop-caption { color: var(--muted); font-size: var(--text-xs); }.tree-drag-ghost { position: fixed; z-index: 900; pointer-events: none; opacity: .92; box-shadow: 0 16px 40px #0003; display: flex; align-items: center; gap: .75rem; padding: 1rem; }.tree-sort-move { transition: transform 240ms cubic-bezier(.2,.75,.25,1); }.tree-sort-enter-active,.tree-sort-leave-active { transition: opacity 160ms ease; }.tree-sort-enter-from,.tree-sort-leave-to { opacity: 0; }.tree-sort-leave-active { position: absolute; }
 @media(max-width:600px) { .plan-tree { --tree-indent: 16px; }.tree-row { gap: .2rem; }.drag-handle { padding: .4rem .2rem; }.tree-actions { gap: 0; } }
 @media(prefers-reduced-motion:reduce) { .tree-sort-move,.tree-sort-enter-active,.tree-sort-leave-active { transition: none; } }
