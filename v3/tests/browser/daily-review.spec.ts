@@ -28,7 +28,7 @@ test('a day of untimed progress opens both sources and returns to the original w
   await expect(panel.locator('dd')).toHaveText(['0 分钟', '1', '1'])
   await expect(page.locator('.compact-record')).toHaveCount(0)
   await expect(panel.getByText('核对了引文')).toBeVisible()
-  await expect(panel.getByText('取回书稿')).toBeVisible()
+  await expect(panel.getByText('取回书稿', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await panel.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
   const panelBottom = await panel.evaluate(element => element.getBoundingClientRect().bottom)
