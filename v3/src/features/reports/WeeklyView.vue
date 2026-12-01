@@ -55,14 +55,14 @@ function changeDate(event: Event) {
     </div>
     <Panel :title="t('weekly.days')">
       <div class="panel-body stack">
-        <template v-for="day in review.days" :key="day.date">
+        <div class="week-days"><template v-for="day in review.days" :key="day.date">
           <RouterLink v-if="day.exists" class="week-day" :to="{ name: 'time', query: { date: day.date, week: anchor } }">
             <span>{{ calendarDate(day.date, { weekday: 'short', month: 'numeric' }) }}<small v-if="day.logs || day.todos" class="day-events">{{ t('weekly.counts', { logs: day.logs, todos: day.todos }) }}</small></span>
             <span class="week-track" aria-hidden="true"><i :style="{ width: (day.minutes / peak * 100) + '%' }" /></span>
             <strong>{{ duration(day.minutes) }}</strong><Icon name="next" :size="15" />
           </RouterLink>
-          <p v-else class="small muted">{{ calendarDate(day.date) }} · {{ t('weekly.skipped') }}</p>
-        </template>
+          <p v-else class="small muted skipped-day">{{ calendarDate(day.date) }} · {{ t('weekly.skipped') }}</p>
+        </template></div>
         <p class="small muted">{{ t('weekly.timeHelp') }} <span v-if="review.reference">{{ t('weekly.reference', { value: duration(review.reference) }) }}</span></p>
       </div>
     </Panel>
@@ -81,7 +81,10 @@ function changeDate(event: Event) {
 </template>
 <style scoped>
 .week-controls { gap: .35rem; }
-.week-day { display: grid; grid-template-columns: minmax(5rem, auto) 1fr auto auto; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; min-height: 2.6rem; }
+.week-days { display: grid; grid-template-columns: minmax(4.5rem, auto) minmax(1rem, 1fr) auto 1rem; column-gap: .65rem; row-gap: .6rem; }
+.week-day, .skipped-day { grid-column: 1 / -1; }
+.week-day { display: grid; grid-template-columns: subgrid; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; min-height: 2.6rem; }
+.category-row > :first-child { justify-self: start; }
 .week-day:hover, .week-day:focus-visible { color: var(--accent); }
 .day-events { display: block; color: var(--muted); font-size: .75rem; }
 .week-day strong { text-align: end; font-variant-numeric: tabular-nums; }
