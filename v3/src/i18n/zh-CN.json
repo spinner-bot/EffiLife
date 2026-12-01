@@ -152,6 +152,8 @@
   "inbox.readAll": "全部标为已读",
   "inbox.upcoming": "即将到期",
   "inbox.overdue": "已经到期",
+  "validation.reminderFuture": "请选择一个未来的提醒时刻。",
+  "validation.reminderDeadline": "请选择截止时刻或更早的时间提醒。",
   "inbox.snooze": "稍后提醒",
   "inbox.later": "稍后",
   "inbox.after": "{duration}后",

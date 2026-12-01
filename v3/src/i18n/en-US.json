@@ -152,6 +152,8 @@
   "inbox.readAll": "Mark all as read",
   "inbox.upcoming": "Due soon",
   "inbox.overdue": "Past due",
+  "validation.reminderFuture": "Choose a reminder time in the future.",
+  "validation.reminderDeadline": "Choose a reminder at or before the deadline.",
   "inbox.snooze": "Remind me later",
   "inbox.later": "Later",
   "inbox.after": "In {duration}",
