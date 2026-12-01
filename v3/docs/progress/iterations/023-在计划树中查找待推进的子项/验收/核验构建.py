@@ -12,9 +12,16 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from artifact_fingerprints import frontend_fingerprint
 
 
+def stream_digest(stream):
+    digest = hashlib.sha256()
+    for block in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(block)
+    return digest.hexdigest()
+
+
 def sha256(path):
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        return stream_digest(stream)
 
 
 def manifest(directory):
@@ -35,7 +42,8 @@ with subprocess.Popen(["dpkg-deb", "--fsys-tarfile", str(deb)], stdout=subproces
         hashes = []
         for member in archive:
             if member.name == "./usr/bin/effilife-desktop" and member.isfile():
-                hashes.append(hashlib.file_digest(archive.extractfile(member), "sha256").hexdigest())
+                with archive.extractfile(member) as stream:
+                    hashes.append(stream_digest(stream))
     assert proc.wait() == 0
 assert hashes == [native["applicationSha256"]] == [sha256(ROOT / native["application"])]
 dist = ROOT / "dist"
