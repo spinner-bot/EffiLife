@@ -8,7 +8,7 @@ import { calendarDate, t } from '../../i18n'
 import Icon from '../../ui/Icon.vue'
 import UiButton from '../../ui/UiButton.vue'
 
-const props = defineProps<{ goal: CheckInGoal; anchor: string; today: string }>()
+const props = defineProps<{ goal: CheckInGoal; label: string; anchor: string; today: string }>()
 const route = useRoute(), router = useRouter()
 const key = computed(() => goalKey(props.goal.kind, props.goal.targetId))
 const open = computed(() => route.query.trend === key.value)
@@ -20,7 +20,7 @@ function toggle() {
 </script>
 <template>
   <div class="habit-history">
-    <UiButton :id="'checkin-goal-' + key" variant="ghost" :aria-expanded="open"
+    <UiButton :id="'checkin-goal-' + key" variant="ghost" :aria-label="t('checkins.previousSix') + ' · ' + label" :aria-expanded="open"
       :aria-controls="open ? 'habit-history-' + key : undefined" @click="toggle">
       {{ t('checkins.previousSix') }}<Icon :name="open ? 'expand' : 'next'" :size="15" />
     </UiButton>

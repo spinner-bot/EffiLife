@@ -13,7 +13,7 @@ test('compares the previous six complete weeks and opens the selected habit in a
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/check-ins?date=2026-12-02')
   const study = page.locator('.panel').filter({ has: page.getByRole('heading', { name: '学习', exact: true }) })
-  const expand = study.getByRole('button', { name: '过去六周', exact: true })
+  const expand = study.getByRole('button', { name: '过去六周 · 学习', exact: true })
   await expect(expand).toBeVisible()
   await expand.focus()
   await expand.press('Enter')

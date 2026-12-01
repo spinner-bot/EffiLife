@@ -72,7 +72,7 @@ function moveWeek(direction: number) {
             <button v-else :id="dayId(row.goal, day.date)" type="button" class="checkin-day" :aria-label="t('checkins.record', { date: day.date })" :disabled="!day.bounds || day.date > today || archived(row.goal)" @click="record(row.goal, day.date)">{{ Number(day.date.slice(-2)) }}</button>
           </div>
         </div>
-        <CheckInHistory :goal="row.goal" :anchor="anchor" :today="today" />
+        <CheckInHistory :goal="row.goal" :label="name(row.goal)" :anchor="anchor" :today="today" />
       </div>
     </Panel>
     <EmptyState v-if="!week.goals.length" icon="calendar" :title="t('checkins.empty')" :description="t('checkins.help')" />
