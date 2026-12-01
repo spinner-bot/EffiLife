@@ -1,0 +1,12 @@
+
+> effilife@3.17.0 test
+> vitest run --run tests/unit/check-ins.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  04:18:23
+   Duration  612ms (tests 39%, transform 35%, import 25%, worker 1%)
