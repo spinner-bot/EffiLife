@@ -332,6 +332,7 @@
   "todos.deadlineOccurrence": "选择截止时刻的时区偏移",
   "todos.moveSeries": "后续也按新截止时间重复",
   "todos.oneOccurrence": "默认只调整本次，后续仍按原安排重复。",
+  "todos.nextIfOnTime": "若在新截止时刻完成，下一次截止时间为 {when}。",
   "todos.existingNext": "下一次待办已经生成，保留其当前安排。",
   "todos.changedDeadline": "截止时间已更新为 {when}",
   "validation.deadlineZoneChanged": "工作区时区已更新，请关闭后重新调整截止时间。",

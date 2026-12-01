@@ -13,7 +13,8 @@ export function sameRecurrence(a?: TodoRecurrence, b?: TodoRecurrence) {
 }
 
 export function rescheduledDeadline(key: TodoDeadlineKey, deadline: string, moveSeries: boolean, zone: string) {
-  let recurrence = key.recurrence, recurrenceBaseDeadline = key.base
+  let recurrence = key.recurrence && { ...key.recurrence }
+  let recurrenceBaseDeadline = key.base
   if (recurrence && !key.nextId) {
     if (moveSeries) {
       recurrenceBaseDeadline = undefined

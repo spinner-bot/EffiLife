@@ -2,6 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { dispatch } from '../../application/runtime'
 import { adjacentDay, dateKey, localTimeOccurrences, localTimestamp } from '../../domain/time'
+import { rescheduledDeadline } from '../../domain/todo-deadline'
+import { nextTodoOccurrence } from '../../domain/todo-recurrence'
 import { calendarDate, clock, errorMessage, recordClock, t } from '../../i18n'
 import { notify } from '../../ui/state'
 import UiButton from '../../ui/UiButton.vue'
@@ -24,6 +26,12 @@ const occurrence = computed(() => selected.value || choices.value.find(at => Dat
 const candidate = computed(() => choices.value.length === 1 ? choices.value[0] : occurrence.value)
 const unchanged = computed(() => props.draft && candidate.value && Date.parse(candidate.value) === Date.parse(props.draft.original)
   && !(moveSeries.value && props.draft.key.base))
+const nextDeadline = computed(() => {
+  const draft = props.draft, at = candidate.value
+  if (!at || !draft?.key.recurrence || draft.key.nextId) return undefined
+  const schedule = rescheduledDeadline(draft.key, at, moveSeries.value, draft.zone)
+  try { return nextTodoOccurrence({ ...schedule, startAt: draft.original }, at, draft.zone)?.at } catch { return undefined }
+})
 function label(at: string, zone: string) {
   return calendarDate(dateKey(at, zone), { year: 'numeric' }) + ' · ' + recordClock(at, zone)
 }
@@ -63,6 +71,7 @@ async function save() {
       <div v-if="draft.key.recurrence" class="deadline-rule">
         <p class="small muted">{{ t(draft.key.nextId ? 'todos.existingNext' : 'todos.oneOccurrence') }}</p>
         <label v-if="!draft.key.nextId" class="check-field"><input v-model="moveSeries" type="checkbox" />{{ t('todos.moveSeries') }}</label>
+        <p v-if="nextDeadline" class="small deadline-preview">{{ t('todos.nextIfOnTime', { when: label(nextDeadline, draft.zone) }) }}</p>
       </div>
       <p v-if="error" role="alert" class="form-error">{{ error }}</p>
       <div class="dialog-footer"><UiButton :disabled="busy" @click="emit('close')">{{ t('common.cancel') }}</UiButton>

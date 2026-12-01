@@ -332,6 +332,7 @@
   "todos.deadlineOccurrence": "Choose the deadline’s UTC offset",
   "todos.moveSeries": "Repeat future occurrences from the new deadline",
   "todos.oneOccurrence": "By default only this occurrence moves. The next one follows the original schedule.",
+  "todos.nextIfOnTime": "If completed at the new deadline, the next occurrence is due {when}.",
   "todos.existingNext": "The next occurrence already exists and keeps its deadline.",
   "todos.changedDeadline": "Deadline updated to {when}",
   "validation.deadlineZoneChanged": "The workspace time zone changed. Reopen the deadline to review it.",
