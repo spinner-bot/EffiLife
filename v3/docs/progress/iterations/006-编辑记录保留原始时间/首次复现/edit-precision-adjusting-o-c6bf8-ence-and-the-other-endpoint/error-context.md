@@ -145,7 +145,7 @@ Error: expect(received).toMatchObject(expected)
   3  | import JSZip from 'jszip'
   4  | import { emptyWorkspace } from '../../src/domain/initial'
   5  | import type { Workspace } from '../../src/domain/models'
-  6  | 
+  6  |
   7  | const start = '2026-11-01T06:15:18.400Z', end = '2026-11-01T06:45:47.625Z'
   8  | async function restore(page: Page) {
   9  |   const state = emptyWorkspace('3.2.6', end, 'America/New_York')
@@ -166,7 +166,7 @@ Error: expect(received).toMatchObject(expected)
   24 |   const state: Workspace = JSON.parse(await zip.file('payload/workspace.json')!.async('string'))
   25 |   return state.records.find(item => item.id === id)
   26 | }
-  27 | 
+  27 |
   28 | test('editing just the note on a repeated wall time preserves both exact archive instants', async ({ page }) => {
   29 |   await restore(page)
   30 |   await page.goto('/#/time/records/fold')
@@ -177,7 +177,7 @@ Error: expect(received).toMatchObject(expected)
   35 |   await expect(dialog).not.toBeVisible()
   36 |   expect(await exported(page, 'fold')).toMatchObject({ startAt: start, endAt: end, note: '仅修改备注' })
   37 | })
-  38 | 
+  38 |
   39 | test('an unchanged sub-minute interval remains editable from the day list', async ({ page }) => {
   40 |   await restore(page)
   41 |   await page.goto('/#/time?date=2026-11-02')
@@ -189,7 +189,7 @@ Error: expect(received).toMatchObject(expected)
   47 |   await expect(dialog).not.toBeVisible()
   48 |   expect(await exported(page, 'short')).toMatchObject({ title: '更正标题', startAt: '2026-11-02T14:00:05.123Z', endAt: '2026-11-02T14:00:35.456Z' })
   49 | })
-  50 | 
+  50 |
   51 | test('adjusting one endpoint in the second 01:00 keeps its occurrence and the other endpoint', async ({ page }) => {
   52 |   await restore(page)
   53 |   await page.goto('/#/time/records/fold')
@@ -201,6 +201,6 @@ Error: expect(received).toMatchObject(expected)
 > 59 |   expect(await exported(page, 'fold')).toMatchObject({ startAt: start, endAt: '2026-11-01T06:50:00.000Z' })
      |                                        ^ Error: expect(received).toMatchObject(expected)
   60 | })
-  61 | 
-  62 | 
+  61 |
+  62 |
 ```
