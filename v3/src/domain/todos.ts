@@ -36,7 +36,7 @@ export function todoTimeReview(workspace: Workspace, todo: Todo) {
     Date.parse(b.startAt) - Date.parse(a.startAt) || a.id.localeCompare(b.id))
   const intervals = records.map(interval)
   const minutes = unionMinutes(intervals)
-  const totalMs = intervals.reduce((sum, [start, end]) => sum + end - start, 0)
+  const totalMs = intervals.reduce((sum, [start, end]) => sum + (end - start), 0)
   const overlap = (totalMs - Math.round(minutes * 60_000)) / 60_000
   const reference = unionMinutes(records.filter(record => record.timing === 'confirmed-reference').map(interval))
   return { records, minutes, overlap, reference }
