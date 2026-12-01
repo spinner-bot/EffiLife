@@ -23,7 +23,7 @@ export function activityRowId(entry: Pick<Activity, 'source' | 'id'>, view: 'his
   return view + '-' + entry.source + '-' + entry.id
 }
 
-export function useActivityReturn(view: 'history' | 'daily' | 'todo-time' | 'plan-row' | 'task-record' | 'month-day' | 'category-record' | 'checkin-goal', fallback?: () => HTMLElement | null) {
+export function useActivityReturn(view: 'history' | 'daily' | 'todo-time' | 'plan-row' | 'task-record' | 'month-day' | 'category-record' | 'checkin-goal' | 'checkin-day', fallback?: () => HTMLElement | null) {
   const route = useRoute()
   function restoreRow() {
     if (!route.hash.startsWith('#' + view + '-')) return
@@ -48,7 +48,10 @@ export function activityTarget(entry: Pick<Activity, 'source' | 'id' | 'planId' 
 }
 
 export function activityOrigin(query: LocationQuery) {
-  if (query.from === 'checkins' && typeof query.date === 'string') return { name: 'checkins', query: { date: query.date } }
+  if (query.from === 'checkins' && typeof query.date === 'string') {
+    const hash = typeof query.returnRow === 'string' && query.returnRow.startsWith('checkin-day-') ? '#' + query.returnRow : undefined
+    return { name: 'checkins', query: { date: query.date, trend: typeof query.trend === 'string' ? query.trend : undefined }, hash }
+  }
   if (query.from === 'weekly' && typeof query.date === 'string') return { name: 'weekly', query: { date: query.date, events: typeof query.events === 'string' ? query.events : undefined } }
   if (query.from === 'daily' && typeof query.date === 'string') {
     return { name: 'time', query: { date: query.date, week: typeof query.week === 'string' ? query.week : undefined,

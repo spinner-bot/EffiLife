@@ -25,6 +25,8 @@ const today = computed(() => dateKey(now.value, zone.value))
 const anchor = computed(() => validDay(route.query.date, zone.value) || today.value)
 const week = computed(() => checkInWeek(current.value, anchor.value))
 useActivityReturn('checkin-goal')
+useActivityReturn('checkin-day')
+function dayId(goal: CheckInGoal, date: string) { return 'checkin-day-' + goalKey(goal.kind, goal.targetId) + '-' + date }
 const editing = ref<CheckInGoal>(), editorOpen = ref(false)
 function edit(goal?: CheckInGoal) { editing.value = goal; editorOpen.value = true }
 function name(goal: CheckInGoal) {
@@ -66,8 +68,8 @@ function moveWeek(direction: number) {
         <div class="checkin-week">
           <div v-for="(day, index) in week.days" :key="day.date" class="checkin-column">
             <span class="small muted">{{ t('weekday.' + ((index + current.preferences.weekStartsOn) % 7 || 7)) }}</span>
-            <RouterLink v-if="row.evidence[index]" class="checkin-day credited" :to="activityTarget(row.evidence[index]!, { from: 'checkins', date: anchor })" :aria-label="t('checkins.credit', { date: day.date, title: row.evidence[index]!.title })"><Icon name="check" :size="16" /></RouterLink>
-            <button v-else type="button" class="checkin-day" :aria-label="t('checkins.record', { date: day.date })" :disabled="!day.bounds || day.date > today || archived(row.goal)" @click="record(row.goal, day.date)">{{ Number(day.date.slice(-2)) }}</button>
+            <RouterLink v-if="row.evidence[index]" :id="dayId(row.goal, day.date)" class="checkin-day credited" :to="activityTarget(row.evidence[index]!, { from: 'checkins', date: anchor, trend: route.query.trend, returnRow: dayId(row.goal, day.date) })" :aria-label="t('checkins.credit', { date: day.date, title: row.evidence[index]!.title })"><Icon name="check" :size="16" /></RouterLink>
+            <button v-else :id="dayId(row.goal, day.date)" type="button" class="checkin-day" :aria-label="t('checkins.record', { date: day.date })" :disabled="!day.bounds || day.date > today || archived(row.goal)" @click="record(row.goal, day.date)">{{ Number(day.date.slice(-2)) }}</button>
           </div>
         </div>
         <CheckInHistory :goal="row.goal" :anchor="anchor" :today="today" />
