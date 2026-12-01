@@ -87,6 +87,17 @@ def main():
         driver.wait(lambda: driver.script("return document.querySelector('.list-row')?.textContent.includes('原生桌面真实待办')"))
         driver.call("POST", "/refresh", {})
         driver.wait(lambda: driver.script("return document.querySelector('.list-row')?.textContent.includes('原生桌面真实待办')"), "native IndexedDB persistence")
+        driver.button("更多操作", "document.querySelector('.list-row')")
+        driver.click(driver.wait(lambda: driver.script("return Array.from(document.querySelectorAll('[role=menuitem]')).find(item=>item.textContent.trim()==='编辑') || null")))
+        driver.wait(lambda: driver.script("return Boolean(document.querySelector('[role=dialog] input[type=datetime-local]'))"))
+        driver.script("const field=document.querySelector('[role=dialog] input[type=datetime-local]');field.value='2024-01-01T12:00';field.dispatchEvent(new Event('input',{bubbles:true}))")
+        driver.button("保存", "document.querySelector('[role=dialog]')")
+        driver.wait(lambda: driver.script("return document.querySelector('.inbox-count')?.textContent === '1'"), "native reminder badge")
+        driver.click(driver.element(".inbox-link"))
+        driver.button("全部标为已读")
+        driver.wait(lambda: driver.script("return !document.querySelector('.inbox-count') && Boolean(document.querySelector('.inbox-row'))"), "native receipt")
+        driver.click(driver.element(".inbox-row"))
+        driver.wait(lambda: driver.script("return Boolean(document.querySelector('.list-row[data-selected=true] .todo-check'))"))
         driver.click(driver.element(".todo-check"))
         driver.script("location.hash='/history?source=todo'")
         driver.wait(lambda: driver.script("return document.querySelector('.activity-row')?.textContent.includes('原生桌面真实待办')"), "completed to-do in activity history")
@@ -178,7 +189,7 @@ def main():
         driver.wait(lambda: driver.script("return Boolean(document.querySelector('.quick-capture')) && document.querySelectorAll('.list-row').length===2"), "durable backup restore after process restart")
         rect = driver.call("GET", "/window/rect")
         subprocess.run([sys.executable, str(ROOT / "scripts/capture-display.py"), str(output / "desktop.png"), *[str(rect[key]) for key in ["x", "y", "width", "height"]]], env=env, check=True)
-        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
+        report = {"application": str(application.relative_to(ROOT)), "applicationSha256": hashlib.sha256(application.read_bytes()).hexdigest(), "version": (ROOT / "VERSION").read_text().strip(), "features": features, "deniedWrite": rejection, "checks": ["actual Tauri startup", "historical day navigation and recording", "action history opens a completed to-do", "weekly review traces completion to source", "native deadline reminder and read state", "native origin capabilities", "main-window CSP rejects inline script injection", "IndexedDB capture and reload", "unselected path write denied", "real GTK save dialog and scoped file write", "export payload and SHA-256", "native archive import", "backup restore", "native decorative worker", "More management hierarchy", "native glass material and advanced settings persisted", "durability across native process restart"]}
         (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         print("Tauri desktop smoke passed:", ", ".join(report["checks"]), flush=True)
 
