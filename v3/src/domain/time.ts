@@ -66,6 +66,17 @@ export function dayBounds(date: string, timeZone: string): [number, number] {
   return [midnight(date, timeZone), midnight(next.toISOString().slice(0, 10), timeZone, true)]
 }
 
+/** Accept only dates that exist in the workspace's calendar. */
+export function validDay(value: unknown, timeZone: string): string | undefined {
+  if (typeof value !== 'string') return undefined
+  try { dayBounds(value, timeZone); return value } catch { return undefined }
+}
+
+export function adjacentDay(date: string, direction: -1 | 1, timeZone: string): string {
+  const [start, end] = dayBounds(date, timeZone)
+  return dateKey(new Date(direction < 0 ? start - 1 : end), timeZone)
+}
+
 export function intervalsForDate(records: TimeRecord[], date: string, timeZone: string): Array<[number, number]> {
   const [start, end] = dayBounds(date, timeZone)
   return records.map(record => [Math.max(start, Date.parse(record.startAt)), Math.min(end, Date.parse(record.endAt))] as [number, number])

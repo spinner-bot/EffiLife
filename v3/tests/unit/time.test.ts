@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { dayBounds, dateKey, minutesBetween, overlapMinutes, recordedMinutes, referenceFor } from '../../src/domain/time'
+import { adjacentDay, validDay, dayBounds, dateKey, minutesBetween, overlapMinutes, recordedMinutes, referenceFor } from '../../src/domain/time'
 import { emptyWorkspace } from '../../src/domain/initial'
 import type { TimeRecord } from '../../src/domain/models'
+
+import { defaultRecordEnd } from '../../src/ui/datetime'
+
+it('walks local day boundaries across leap and skipped days', () => {
+  expect(adjacentDay('2024-03-01', -1, 'Asia/Shanghai')).toBe('2024-02-29')
+  expect(adjacentDay('2011-12-29', 1, 'Pacific/Apia')).toBe('2011-12-31')
+  expect(adjacentDay('2011-12-31', -1, 'Pacific/Apia')).toBe('2011-12-29')
+  expect(validDay('2011-12-30', 'Pacific/Apia')).toBeUndefined()
+  expect(validDay(['2024-03-01'], 'UTC')).toBeUndefined()
+})
+
+it('suggests a valid local end on a historical date, including a missing clock hour', () => {
+  const now = '2026-03-07T07:30:00Z'
+  expect(defaultRecordEnd(now, 'America/New_York')).toBe('2026-03-07T02:30')
+  expect(defaultRecordEnd(now, 'America/New_York', '2026-03-06')).toBe('2026-03-06T02:30')
+  expect(defaultRecordEnd(now, 'America/New_York', '2026-03-08')).toBe('2026-03-08T00:00')
+})
 
 function record(startAt: string, endAt: string, id = startAt): TimeRecord {
   return { id, title: 'Activity', note: '', categoryId: 'life', startAt, endAt, timing: 'actual', source: 'manual' }
