@@ -1,0 +1,55 @@
+
+> effilife@3.21.0 test:browser
+> playwright test period-plans.spec.ts -g pages plans --output=.cache/iteration-024-return
+
+[WebServer] (node:2230065) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2230251) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser/period-plans.spec.ts:70:1 › pages plans and logs in a narrow English report and reopens the original row from a reloaded plan (12.0s)
+
+
+  1) tests/browser/period-plans.spec.ts:70:1 › pages plans and logs in a narrow English report and reopens the original row from a reloaded plan
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  locator('[data-log-id="10-12"]')
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeInViewport" locator('[data-log-id="10-12"]') with timeout 10000ms
+      - waiting for locator('[data-log-id="10-12"]')
+        24 × locator resolved to <div tabindex="-1" class="log-entry" data-v-b5fa62c3="" data-log-id="10-12" data-selected="true">…</div>
+           - unexpected value "viewport ratio 0"
+
+
+      93 |   const original = page.locator('[data-log-id="10-12"]')
+      94 |   await expect(original).toBeFocused()
+    > 95 |   await expect(original).toBeInViewport()
+         |                          ^
+      96 |   await page.reload()
+      97 |   await page.locator('#plan-back').click()
+      98 |   await expect(note).toBeFocused()
+        at /data/Users/zrh/repo/EffiLife/v3/tests/browser/period-plans.spec.ts:95:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .cache/iteration-024-return/period-plans-pages-plans-a-a8d72-al-row-from-a-reloaded-plan/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .cache/iteration-024-return/period-plans-pages-plans-a-a8d72-al-row-from-a-reloaded-plan/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .cache/iteration-024-return/period-plans-pages-plans-a-a8d72-al-row-from-a-reloaded-plan/trace.zip
+    Usage:
+
+        npx playwright show-trace .cache/iteration-024-return/period-plans-pages-plans-a-a8d72-al-row-from-a-reloaded-plan/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/browser/period-plans.spec.ts:70:1 › pages plans and logs in a narrow English report and reopens the original row from a reloaded plan
