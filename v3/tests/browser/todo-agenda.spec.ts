@@ -56,6 +56,11 @@ test('triages overdue and later work from home, restores the same row, and compl
   expect(next).toHaveLength(1)
   expect(next[0]).toMatchObject({ status: 'pending', deadline: '2026-12-03T09:30:00.000Z' })
   expect(saved.records).toHaveLength(0)
+  await page.goto('/#/todos?todo=library')
+  const completed = page.locator('[data-selected=true]')
+  await expect(completed.locator('time')).toContainText('18:00')
+  await expect(completed).not.toContainText('已过期')
+  await expect(completed.getByRole('button', { name: /还图书/ }).first()).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('keeps the two local 01:30 deadlines distinct and removes externally archived work in an open queue', async ({ page, context }) => {
