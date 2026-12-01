@@ -31,8 +31,9 @@ export const router = createRouter({
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior(to, from, saved) {
-    // History restores the selected row once the workspace and list are mounted.
+    // Each activity list restores focus after its rows have mounted.
     if (to.name === 'history' && to.hash.startsWith('#history-')) return false
+    if (to.name === 'time' && to.hash.startsWith('#daily-')) return false
     return saved || (to.path === from.path ? {} : { top: 0 })
   },
 })

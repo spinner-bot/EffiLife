@@ -83,7 +83,7 @@ function logTime(log: { occurredAt: string; timePrecision?: string }) {
 </script>
 <template>
   <template v-if="plan">
-    <RouterLink :to="origin || '/plans'" class="text-link" style="margin-bottom: var(--space-5)">{{ t('common.back') }} · {{ t(origin ? origin.name + '.title' : 'nav.plans') }}</RouterLink>
+    <RouterLink :to="origin || '/plans'" class="text-link" style="margin-bottom: var(--space-5)">{{ t('common.back') }} · {{ t(origin?.name === 'time' ? 'daily.title' : origin ? origin.name + '.title' : 'nav.plans') }}</RouterLink>
     <PageHeader :title="plan.title" :subtitle="plan.description">
       <UiButton variant="ghost" :aria-label="t('plans.assignPlanCategory')" @click="assignCategory()"><Icon name="tag" :size="18" /></UiButton>
       <UiButton variant="ghost" :aria-label="t('plans.rename')" @click="renaming = true"><Icon name="edit" :size="18" /></UiButton>
