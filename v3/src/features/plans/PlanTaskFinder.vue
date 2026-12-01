@@ -59,15 +59,15 @@ function record(id: string) {
     <div class="plan-search-summary"><p class="small muted" role="status">{{ result.total ? t('plans.searchCount', { count: result.total }) : t('plans.searchEmpty') }}</p>
       <UiButton variant="ghost" @click="clear">{{ t('plans.clearSearch') }}</UiButton></div>
     <ul v-if="result.items.length" class="plan-search-results">
-      <li v-for="{ node, path, categoryId } in result.items" :key="node.id" class="list-row task-search-result">
+      <li v-for="({ node, path, categoryId }, index) in result.items" :key="node.id" class="list-row task-search-result">
         <div class="grow">
           <p class="row-title"><CategoryBadge :category-id="categoryId || defaultCategory" />
-            <RouterLink :id="'plan-row-task-' + node.id" class="search-task-title" :to="planTaskTarget(router, route, node.id)" :aria-describedby="'plan-search-context-' + node.id">{{ node.title }}</RouterLink>
+            <RouterLink :id="'plan-row-task-' + node.id" class="search-task-title" :to="planTaskTarget(router, route, node.id)" :aria-describedby="'plan-search-context-' + index">{{ node.title }}</RouterLink>
             <span v-if="node.completedAt" class="badge success">{{ t('plans.completed') }}</span></p>
-          <div :id="'plan-search-context-' + node.id" class="small muted search-context"><p v-if="path">{{ path }}</p><p v-if="node.description">{{ node.description }}</p></div>
-          <button type="button" class="text-link small locate-task" :aria-label="t('plans.showInTree') + ': ' + node.title" :aria-describedby="'plan-search-context-' + node.id" @click="locate(node.id)">{{ t('plans.showInTree') }}</button>
+          <div :id="'plan-search-context-' + index" class="small muted search-context"><p v-if="path">{{ path }}</p><p v-if="node.description">{{ node.description }}</p></div>
+          <button type="button" class="text-link small locate-task" :aria-label="t('plans.showInTree') + ': ' + node.title" :aria-describedby="'plan-search-context-' + index" @click="locate(node.id)">{{ t('plans.showInTree') }}</button>
         </div>
-        <UiButton v-if="!plan.archivedAt" :id="'plan-search-record-' + node.id" variant="ghost" icon :aria-label="t('plans.recordProgress') + ': ' + node.title" :aria-describedby="'plan-search-context-' + node.id" :title="t('plans.recordProgress')" @click="record(node.id)"><Icon name="log" :size="18" /></UiButton>
+        <UiButton v-if="!plan.archivedAt" :id="'plan-search-record-' + node.id" variant="ghost" icon :aria-label="t('plans.recordProgress') + ': ' + node.title" :aria-describedby="'plan-search-context-' + index" :title="t('plans.recordProgress')" @click="record(node.id)"><Icon name="log" :size="18" /></UiButton>
       </li>
     </ul>
     <div v-if="result.total > result.items.length" class="plan-search-more"><UiButton @click="more">{{ t('plans.moreMatches') }}</UiButton></div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import PlanTaskFinder from './PlanTaskFinder.vue'
 import { planTaskTarget } from './task-route'
 import type { Plan, PlanNode } from '../../domain/models'
 import { descendants, effectivePlanCategory } from '../../domain/plans'
@@ -29,7 +30,17 @@ const displayed = computed(() => {
   return values
 })
 const draggedNode = computed(() => props.plan.nodes.find(node => node.id === dragging.value))
-watch(() => props.selected, selected => { for (const id of collapsed.value) if (descendants(props.plan, id).some(node => node.id === selected)) collapsed.value.delete(id) })
+function reveal(id: string) {
+  if (!collapsed.value.size) return
+  const parents = new Map(props.plan.nodes.map(node => [node.id, node.parentId]))
+  let parent = parents.get(id)
+  while (parent != null) {
+    collapsed.value.delete(parent)
+    parent = parents.get(parent)
+  }
+}
+watch(() => props.selected, reveal)
+watch(root, tree => { if (!tree) cancel() })
 function toggle(id: string) { if (collapsed.value.has(id)) collapsed.value.delete(id); else collapsed.value.add(id) }
 function menu(node: PlanNode) {
   const items = [
@@ -110,6 +121,7 @@ async function keyboard(event: KeyboardEvent, node: PlanNode) {
 onUnmounted(cleanup)
 </script>
 <template>
+  <PlanTaskFinder :plan="plan" @reveal="reveal">
   <div ref="root" class="plan-tree" :aria-busy="settling">
     <TransitionGroup name="tree-sort" tag="div">
       <div v-for="row in displayed" :key="row.id" class="tree-group" :class="{ 'tree-drop-gap': row.id === '__gap__' }" :data-node-id="row.id === '__gap__' ? undefined : row.id" :data-tree-row="row.id" :data-depth="row.depth" :data-selected="selected === row.id || undefined" :style="{ '--tree-depth': row.depth, minHeight: row.id === '__gap__' ? height + 'px' : undefined }">
@@ -125,6 +137,7 @@ onUnmounted(cleanup)
     </TransitionGroup>
     <p class="sr-only" aria-live="polite">{{ dragging ? t('plans.dropLevel', { level: projection.depth + 1 }) : '' }}</p>
   </div>
+  </PlanTaskFinder>
   <Teleport to="body"><div v-if="draggedNode" class="tree-drag-ghost panel" :style="{ top: y + 'px', left: x + 'px', width: width + 'px' }"><Icon name="drag" :size="18" /><div><strong>{{ draggedNode.title }}</strong><p v-if="draggedNode.kind !== 'task'" class="small muted">{{ t('plans.movingSubtree', { count: omitted.size - 1 }) }}</p></div></div></Teleport>
 </template>
 <style scoped>

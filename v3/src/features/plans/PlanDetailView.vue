@@ -25,7 +25,7 @@ import ActionMenu from '../../ui/ActionMenu.vue'
 import LogEditor from './LogEditor.vue'
 
 const route = useRoute(), router = useRouter()
-useActivityReturn('plan-row')
+useActivityReturn('plan-row', () => document.getElementById('plan-task-search'))
 const origin = computed(() => activityOrigin(route.query))
 const plan = computed(() => current.value.plans.find(item => item.id === route.params.id))
 const nodesById = computed(() => new Map(plan.value?.nodes.map(node => [node.id, node])))
@@ -98,7 +98,7 @@ async function rename(value: { title: string; description: string }) {
     <div class="plan-detail-grid">
       <Panel :title="t('plans.structure')">
         <template #actions><div v-if="!plan.archivedAt" class="cluster"><UiButton variant="ghost" @click="add('section')"><Icon name="plus" :size="16" />{{ t('plans.addSection') }}</UiButton><UiButton variant="ghost" @click="add('task')"><Icon name="plus" :size="16" />{{ t('plans.addTask') }}</UiButton></div></template>
-        <PlanTree v-if="plan.nodes.some(node => !node.deletedAt)" :plan="plan" :selected="selected" @action="action" />
+        <PlanTree v-if="plan.nodes.some(node => !node.deletedAt) || route.query.find || route.query.unfinished === '1'" :plan="plan" :selected="selected" @action="action" />
         <EmptyState v-else :title="t('plans.noTasks')" icon="book"><UiButton v-if="!plan.archivedAt" @click="add('section')">{{ t('plans.addSection') }}</UiButton></EmptyState>
       </Panel>
       <Panel :title="t('plans.logs')">
