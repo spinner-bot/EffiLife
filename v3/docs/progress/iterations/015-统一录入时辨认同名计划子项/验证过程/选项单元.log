@@ -1,0 +1,12 @@
+
+> effilife@3.13.0 test
+> vitest run record-task-options.test.ts
+
+
+ RUN  v5.1.0 /data/Users/zrh/repo/EffiLife/v3
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  03:35:01
+   Duration  376ms (transform 51%, import 43%, tests 4%, worker 2%)
