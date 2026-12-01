@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { emptyWorkspace } from '../../src/domain/initial'
 
 test('a local deadline becomes unread once per stage and opens the correct task', async ({ page }, info) => {
-  await page.clock.install({ time: new Date('2026-12-02T03:00:00Z') })
+  await page.clock.setFixedTime(new Date('2026-12-02T03:00:00Z'))
   const state = emptyWorkspace('3.2.6', undefined, 'Asia/Shanghai')
   const at = '2026-12-02T03:00:00Z'
   const base = { createdAt: at, updatedAt: at, startAt: at, categoryId: 'work', description: '', priorityRank: 0,
@@ -24,8 +24,10 @@ test('a local deadline becomes unread once per stage and opens the correct task'
   await expect(bell).toHaveAccessibleName('收件箱，0 条未读')
   await page.getByRole('button', { name: '未读（0）' }).click()
   await expect(page.locator('.inbox-row')).toHaveCount(0)
-  await page.clock.fastForward('00:16:00')
-  await expect(bell).toHaveAccessibleName('收件箱，1 条未读')
+  // Advance the wall clock only; the app and its workers keep real heartbeats.
+  await page.clock.setFixedTime(new Date('2026-12-02T03:16:00Z'))
+  await expect(bell).toHaveAccessibleName('收件箱，1 条未读', { timeout: 35000 })
+  await expect(page.getByRole('alert')).toHaveCount(0)
   await expect(page.locator('.inbox-row')).toContainText('已经到期')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ path: info.outputPath('inbox-mobile.png') })
