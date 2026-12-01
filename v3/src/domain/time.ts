@@ -99,13 +99,15 @@ export function recordInterval(record: TimeRecord): [number, number] {
   return [Date.parse(record.startAt), Date.parse(record.endAt)]
 }
 
-export function recordTimeTotals(records: readonly TimeRecord[]) {
-  const intervals = records.map(recordInterval)
+export function intervalTimeTotals(intervals: Array<[number, number]>, references: Array<[number, number]>) {
   const minutes = unionMinutes(intervals)
   const totalMs = intervals.reduce((sum, [start, end]) => sum + (end - start), 0)
   const overlap = (totalMs - Math.round(minutes * 60_000)) / 60_000
-  const reference = unionMinutes(records.filter(record => record.timing === 'confirmed-reference').map(recordInterval))
-  return { minutes, overlap, reference }
+  return { minutes, overlap, reference: unionMinutes(references) }
+}
+
+export function recordTimeTotals(records: readonly TimeRecord[]) {
+  return intervalTimeTotals(records.map(recordInterval), records.filter(record => record.timing === 'confirmed-reference').map(recordInterval))
 }
 
 export function recordedMinutes(records: TimeRecord[], date: string, timeZone: string): number {
