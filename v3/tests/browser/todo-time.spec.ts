@@ -26,6 +26,7 @@ test('a to-do total opens its sessions across dates, including legacy one-way li
   await page.getByRole('link', { name: '返回', exact: true }).click()
   await expect(early).toBeFocused()
   await page.getByRole('link', { name: '返回', exact: true }).click()
+  await expect(original.getByRole('link', { name: '已记录 1 小时', exact: true })).toBeFocused()
   await expect(original).toHaveAttribute('data-selected', 'true')
   await expect(page.getByRole('button', { name: '已完成', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
