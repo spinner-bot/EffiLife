@@ -42,6 +42,7 @@ function changeDate(event: Event) {
 <template>
   <PageHeader :title="t('weekly.title')" back="/" :subtitle="calendarDate(review.first, { year: 'numeric' }) + ' — ' + calendarDate(review.last, { year: 'numeric' })">
     <div class="cluster week-controls">
+      <RouterLink :to="{ name: 'monthly', query: { month: anchor.slice(0, 7), week: anchor, events: route.query.events } }" class="text-link">{{ t('monthly.title') }}</RouterLink>
       <UiButton icon :aria-label="t('weekly.previous')" @click="shiftWeek(-1)"><Icon name="previous" :size="16" /></UiButton>
       <label class="field"><span class="sr-only">{{ t('form.date') }}</span><input type="date" class="input" :value="anchor" @change="changeDate" /></label>
       <UiButton icon :aria-label="t('weekly.next')" @click="shiftWeek(1)"><Icon name="next" :size="16" /></UiButton>
