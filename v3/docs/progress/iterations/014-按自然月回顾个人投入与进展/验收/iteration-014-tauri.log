@@ -1,0 +1,8 @@
+Starting actual Tauri desktop smoke: /data/Users/zrh/repo/EffiLife/v3/.cache/desktop-package-3.13.0/usr/bin/effilife-desktop
+command: windowfocus
+command: key
+command: type
+Exec arg[0]: native-export.d3el
+command: key
+command: key
+Tauri desktop smoke passed: actual Tauri startup, historical day navigation and recording, action history opens a completed to-do, weekly review traces completion to source, daily review opens untimed completion and restores focus, native deadline reminder and read state, snooze persists across reload and resume restores unread, check-in credited from unified recording, precise record edit survives a native reload, category preference reaches quick capture, typed elapsed time across a repeated hour, date-filtered action history restores the source row, multi-day to-do time opens and restores its older linked session, plan tree opens untimed task progress from keyboard and restores focus, calendar month opens its day and restores keyboard focus, native origin capabilities, main-window CSP rejects inline script injection, IndexedDB capture and reload, unselected path write denied, real GTK save dialog and scoped file write, export payload and SHA-256, native archive import, backup restore, native decorative worker, More management hierarchy, native glass material and advanced settings persisted, durability across native process restart
