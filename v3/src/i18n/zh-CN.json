@@ -152,7 +152,7 @@
   "history.until": "截止日期",
   "history.allDates": "全部日期",
   "history.lastWeek": "上周",
-  "history.invalidDates": "请检查日期范围。起始日期应早于或等于截止日期，两端均须是工作区时区内存在的日期。",
+  "history.invalidDates": "请检查日期范围。已填写的日期须在工作区时区内有效，起始日期不能晚于截止日期。",
   "history.search": "搜索行动、备注或关联目标",
   "history.source": "记录来源",
   "history.record": "时间记录",
