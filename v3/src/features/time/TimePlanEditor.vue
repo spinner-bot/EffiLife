@@ -9,7 +9,7 @@ import CategorySelect from '../categories/CategorySelect.vue'
 import UiDialog from '../../ui/UiDialog.vue'
 import UiButton from '../../ui/UiButton.vue'
 import Icon from '../../ui/Icon.vue'
-const props = defineProps<{ open: boolean; plan?: TimePlan; date: string }>()
+const props = defineProps<{ open: boolean; plan?: TimePlan; copyOf?: TimePlan; date: string }>()
 const emit = defineEmits<{ close: [] }>()
 interface BudgetRow { categoryId: string; hours: number; originalMinutes?: number }
 
@@ -26,14 +26,21 @@ const busy = ref(false)
 let initial = ''
 let operationId = ''
 const total = computed(() => form.items.reduce((sum, item) => sum + Number(item.hours || 0), 0))
+function copyName(source: TimePlan) {
+  const names = new Set(planningOf(current.value).plans.map(plan => plan.name.trim()))
+  const base = t('planning.copyName', { name: source.name })
+  let number = 1, name = base
+  while (names.has(name)) name = t('planning.numberedCopy', { name: source.name, number: ++number })
+  return name
+}
 watch(() => props.open, value => {
   if (!value) return
-  const plan = props.plan
+  const plan = props.plan || props.copyOf
   Object.assign(form, {
-    name: plan?.name || '', mode: plan?.mode || 'allocation',
+    name: props.copyOf ? copyName(props.copyOf) : plan?.name || '', mode: plan?.mode || 'allocation',
     items: plan ? plan.items.map(item => ({ categoryId: item.categoryId, hours: item.minutes / 60, originalMinutes: item.minutes })) : current.value.categories.map(category => ({ categoryId: category.id, hours: 0 })),
     backgroundCategoryId: plan?.backgroundCategoryId || 'life',
-    makeDefault: !planningOf(current.value).plans.length || Boolean(plan && planningOf(current.value).rules.some(rule => rule.kind === 'default' && rule.planId === plan.id)),
+    makeDefault: !planningOf(current.value).plans.length || protectedDefault.value,
     useForDate: !plan,
   })
   error.value = ''; initial = JSON.stringify(form); operationId = crypto.randomUUID()
@@ -56,7 +63,7 @@ async function save() {
 }
 </script>
 <template>
-  <UiDialog :open="open" :title="plan ? t('planning.edit') : t('planning.create')" :description="t('planning.editorHelp')" @close="close">
+  <UiDialog :open="open" :title="t(copyOf ? 'planning.copy' : plan ? 'planning.edit' : 'planning.create')" :description="copyOf ? t('planning.copyHelp', { name: copyOf.name }) : t('planning.editorHelp')" @close="close">
     <form class="stack" @submit.prevent="save">
       <label class="field"><span>{{ t('form.title') }}</span><input v-model="form.name" class="input" required /></label>
       <label class="field"><span>{{ t('planning.mode') }}</span><select v-model="form.mode" class="select"><option value="allocation">{{ t('planning.allocation') }}</option><option value="partition">{{ t('planning.partition') }}</option></select></label>
