@@ -135,6 +135,18 @@ export function overlapMinutes(records: TimeRecord[], date: string, timeZone: st
   return intervals.reduce((sum, [from, until]) => sum + (until - from) / 60000, 0) - unionMinutes(intervals)
 }
 
+/** All occurrences of the local minute, including both sides of a repeated hour. */
+export function localTimeOccurrences(value: string, timeZone: string): string[] {
+  const first = zonedInstant(value, timeZone)
+  const center = Date.parse(first)
+  const choices = new Set([first])
+  for (const offset of [-36, 36]) {
+    const preferred = new Date(center + offset * 3_600_000).toISOString()
+    choices.add(zonedInstant(value, timeZone, preferred))
+  }
+  return [...choices].sort()
+}
+
 export function zonedInstant(value: string, timeZone: string, preferredInstant?: string): string {
   requireCondition(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value), 'validation.invalidTime')
   const desired = Date.parse(value + 'Z')
