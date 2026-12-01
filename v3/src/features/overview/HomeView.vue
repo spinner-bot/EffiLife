@@ -3,10 +3,10 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { current, dispatch } from '../../application/runtime'
 import { dateKey } from '../../domain/time'
-import { daySummary, recentActivities } from '../../domain/selectors'
+import { daySummary } from '../../domain/selectors'
 import { planProgress } from '../../domain/plans'
 import { activeTodo, sortTodos } from '../../domain/todos'
-import { t, duration, calendarDate, clock, errorMessage } from '../../i18n'
+import { t, duration, calendarDate, errorMessage } from '../../i18n'
 import { openRecord, notify } from '../../ui/state'
 import { useNow } from '../../ui/useNow'
 import PageHeader from '../../ui/PageHeader.vue'
@@ -14,6 +14,8 @@ import Panel from '../../ui/Panel.vue'
 import EmptyState from '../../ui/EmptyState.vue'
 import Icon from '../../ui/Icon.vue'
 import CategoryBadge from '../categories/CategoryBadge.vue'
+import { activityHistory } from '../../domain/activity-history'
+import ActivityRow from '../history/ActivityRow.vue'
 import TimeOverview from '../time/TimeOverview.vue'
 
 const now = useNow()
@@ -21,7 +23,7 @@ const date = computed(() => dateKey(now.value, current.value.preferences.timeZon
 const summary = computed(() => daySummary(current.value, date.value))
 const plans = computed(() => current.value.plans.filter(plan => !plan.archivedAt))
 const todos = computed(() => sortTodos(current.value, current.value.todos.filter(activeTodo), now.value))
-const recent = computed(() => recentActivities(current.value).slice(0, 5))
+const recent = computed(() => activityHistory(current.value).slice(0, 5))
 async function completeTodo(id: string) {
   try { await dispatch({ type: 'setTodoStatus', todoId: id, status: 'completed' }); notify(t('common.saved')) } catch (error) { notify(errorMessage(error), 'error') }
 }
@@ -51,7 +53,8 @@ async function completeTodo(id: string) {
         <div v-if="!todos.length" class="panel-body muted small">{{ t('home.noTodos') }}</div>
       </Panel>
       <Panel :title="t('home.recent')">
-        <div v-for="activity in recent" :key="activity.id" class="list-row"><span class="row-mark"><Icon :name="activity.minutes ? 'time' : 'log'" :size="18" /></span><div class="grow"><RouterLink v-if="activity.planId" :to="{ path: '/plans/' + activity.planId, query: { task: activity.taskId } }" class="row-title"><CategoryBadge v-if="activity.categoryId" :category-id="activity.categoryId" />{{ activity.title }}</RouterLink><p v-else class="row-title"><CategoryBadge v-if="activity.categoryId" :category-id="activity.categoryId" />{{ activity.title }}</p><div class="row-detail"><strong>{{ clock(activity.at, current.preferences.timeZone) }}</strong><span>{{ activity.minutes ? duration(activity.minutes) : t('form.logOnly') }}</span></div></div></div>
+        <template #actions><RouterLink to="/history" class="text-link">{{ t('history.title') }}<Icon name="arrow" :size="16" /></RouterLink></template>
+        <ActivityRow v-for="activity in recent" :key="activity.source + ':' + activity.id" :entry="activity" compact />
         <EmptyState v-if="!recent.length" :title="t('home.emptyRecordsTitle')" icon="log"><button type="button" class="button ghost" @click="openRecord()">{{ t('common.record') }}<Icon name="arrow" :size="16" /></button></EmptyState>
       </Panel>
     </div>
