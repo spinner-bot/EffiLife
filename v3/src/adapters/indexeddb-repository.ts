@@ -2,7 +2,6 @@ import type { Workspace } from '../domain/models'
 import type { WorkspaceRepository } from '../application/ports'
 import { assertWorkspace } from '../domain/validation'
 import { DomainError } from '../domain/errors'
-
 import { checkedCheckpoint, prepareReplacement, type WorkspaceReplacement } from '../application/workspace-replacement'
 
 const STORE = 'snapshots'
@@ -146,7 +145,7 @@ export class IndexedDBRepository implements WorkspaceRepository {
     })
   }
 
-  close()
+  close() {
     this.connection?.close()
     this.connection = undefined
     this.opening = undefined

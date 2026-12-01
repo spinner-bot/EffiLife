@@ -28,6 +28,7 @@ export function prepareReplacement(change: WorkspaceReplacement, primary: unknow
   let incoming: Workspace
   let beforeImport: ImportCheckpoint | undefined
   if (change.kind === 'import') {
+    assertWorkspace(change.workspace)
     incoming = change.workspace
     if (current) beforeImport = { workspace: current, id: change.id, savedAt: change.savedAt }
   } else if (change.kind === 'previous') {
@@ -40,9 +41,8 @@ export function prepareReplacement(change: WorkspaceReplacement, primary: unknow
     requireCondition(copy.id === change.review.id && (current?.revision ?? null) === change.review.currentRevision, 'storage.checkpointChanged')
     incoming = copy.workspace
   }
-  assertWorkspace(incoming)
   const revision = Math.max(incoming.revision, current?.revision ?? 0, previous?.revision ?? 0) + 1
+  requireCondition(Number.isSafeInteger(revision), 'storage.invalidWorkspace')
   const workspace = { ...incoming, revision }
-  assertWorkspace(workspace)
   return { workspace, previous: current, beforeImport }
 }

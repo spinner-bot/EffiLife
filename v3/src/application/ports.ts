@@ -1,5 +1,4 @@
 import type { Workspace } from '../domain/models'
-
 import type { ImportCheckpoint, WorkspaceReplacement } from './workspace-replacement'
 
 export interface WorkspaceRepository {
