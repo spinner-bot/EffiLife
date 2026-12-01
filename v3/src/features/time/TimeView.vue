@@ -53,7 +53,7 @@ async function remove(record: TimeRecord) {
 }
 function menu(record: TimeRecord) {
   return [
-    { label: t('record.openDetail'), icon: 'next', action: () => router.push({ name: 'record', params: { id: record.id } }) },
+    { label: t('record.openDetail'), icon: 'next', action: () => router.push({ name: 'record', params: { id: record.id }, query: { date: date.value } }) },
     { label: t('common.edit'), icon: 'edit', action: () => { editing.value = record } },
     { label: t('common.delete'), icon: 'delete', danger: true, action: () => remove(record) },
   ]
@@ -73,7 +73,7 @@ function todoFor(record: TimeRecord) { return current.value.todos.find(todo => t
     <p v-if="overlaps > 0" class="notice">{{ t('time.overlap', { minutes: Math.round(overlaps) }) }}</p>
     <Panel :title="t('time.records')">
       <div v-for="record in records" :key="record.id" class="list-row compact-record" :data-record-id="record.id" :data-selected="route.query.record === record.id || undefined">
-        <RouterLink :to="{ name: 'record', params: { id: record.id } }" class="grow compact-record-link" :aria-label="t('record.openDetail') + ': ' + record.title"><div class="cluster spread record-heading"><p class="row-title"><CategoryBadge :category-id="record.categoryId" />{{ record.title }}</p><div class="cluster record-links"><RouterLink v-if="todoFor(record)" :to="{ path: '/todos', query: { todo: todoFor(record)!.id } }" class="text-link small" :aria-label="todoFor(record)!.title" :title="todoFor(record)!.title"><Icon name="todos" :size="16" /></RouterLink><RouterLink v-if="record.planId" :to="{ name: 'plan', params: { id: record.planId }, query: { task: record.taskId, log: record.logId } }" class="text-link small" :aria-label="current.plans.find(item => item.id === record.planId)?.title" :title="current.plans.find(item => item.id === record.planId)?.title"><Icon name="plans" :size="16" /></RouterLink></div></div>
+        <RouterLink :to="{ name: 'record', params: { id: record.id }, query: { date } }" class="grow compact-record-link" :aria-label="t('record.openDetail') + ': ' + record.title"><div class="cluster spread record-heading"><p class="row-title"><CategoryBadge :category-id="record.categoryId" />{{ record.title }}</p><div class="cluster record-links"><RouterLink v-if="todoFor(record)" :to="{ path: '/todos', query: { todo: todoFor(record)!.id } }" class="text-link small" :aria-label="todoFor(record)!.title" :title="todoFor(record)!.title"><Icon name="todos" :size="16" /></RouterLink><RouterLink v-if="record.planId" :to="{ name: 'plan', params: { id: record.planId }, query: { task: record.taskId, log: record.logId } }" class="text-link small" :aria-label="current.plans.find(item => item.id === record.planId)?.title" :title="current.plans.find(item => item.id === record.planId)?.title"><Icon name="plans" :size="16" /></RouterLink></div></div>
           <p class="row-detail compact-record-detail"><strong :title="record.startAt + ' — ' + record.endAt">{{ clock(record.startAt, current.preferences.timeZone) }} — {{ clock(record.endAt, current.preferences.timeZone) }} · {{ duration(minutesBetween(record.startAt, record.endAt)) }}<span v-if="record.timing !== 'actual'"> · {{ t('record.estimated') }}</span></strong><span v-if="record.note" class="record-description" :title="record.note">{{ record.note }}</span><span class="sr-only">{{ t(record.timing === 'actual' ? 'record.actual' : 'record.estimated') }}</span></p>
         </RouterLink><ActionMenu :items="menu(record)" />
       </div>
