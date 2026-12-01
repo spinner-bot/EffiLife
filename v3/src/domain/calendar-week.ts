@@ -11,13 +11,16 @@ export function weekStart(date: string, startsOn: number): string {
   return shiftDate(date, -((weekday - startsOn + 7) % 7))
 }
 
-export function calendarWeek(date: string, weekStartsOn: number, timeZone: string) {
-  const first = weekStart(date, weekStartsOn)
-  return Array.from({ length: 7 }, (_, index) => {
+export function calendarDays(first: string, length: number, timeZone: string) {
+  return Array.from({ length }, (_, index) => {
     const key = shiftDate(first, index)
     // A calendar date may be skipped entirely in a workspace's time zone.
     let bounds: [number, number] | undefined
     try { bounds = dayBounds(key, timeZone) } catch { /* No instants on this day. */ }
     return { date: key, bounds }
   })
+}
+
+export function calendarWeek(date: string, weekStartsOn: number, timeZone: string) {
+  return calendarDays(weekStart(date, weekStartsOn), 7, timeZone)
 }

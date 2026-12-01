@@ -1,12 +1,13 @@
 import type { Workspace } from './models'
 import type { Activity } from './activity-history'
 import { requireCondition } from './errors'
-import { calendarWeek } from './calendar-week'
+import { calendarMonth } from './calendar-month'
+import { calendarDays, calendarWeek } from './calendar-week'
 import { dayBounds, unionMinutes } from './time'
 
 type Interval = [number, number]
 
-function summarizeDays(workspace: Workspace, calendar: ReturnType<typeof calendarWeek>) {
+function summarizeDays(workspace: Workspace, calendar: ReturnType<typeof calendarDays>) {
   const days = calendar.map(day => ({
     ...day, intervals: [] as Interval[], reference: [] as Interval[], logs: 0, todos: 0,
   }))
@@ -65,9 +66,8 @@ export function dailyReview(workspace: Workspace, date: string) {
   return { ...days[0]!, events }
 }
 
-export function weeklyReview(workspace: Workspace, date: string) {
-  const { weekStartsOn, timeZone } = workspace.preferences
-  const { days, events, byCategory } = summarizeDays(workspace, calendarWeek(date, weekStartsOn, timeZone))
+function periodReview(workspace: Workspace, calendar: ReturnType<typeof calendarDays>) {
+  const { days, events, byCategory } = summarizeDays(workspace, calendar)
   const categories = workspace.categories.map(category => ({ category, minutes: unionMinutes(byCategory.get(category.id) || []) }))
     .filter(item => item.minutes > 0).sort((a, b) => b.minutes - a.minutes)
   return {
@@ -76,4 +76,13 @@ export function weeklyReview(workspace: Workspace, date: string) {
     reference: days.reduce((sum, day) => sum + day.reference, 0),
     logs: days.reduce((sum, day) => sum + day.logs, 0), todos: days.reduce((sum, day) => sum + day.todos, 0),
   }
+}
+
+export function weeklyReview(workspace: Workspace, date: string) {
+  const { weekStartsOn, timeZone } = workspace.preferences
+  return periodReview(workspace, calendarWeek(date, weekStartsOn, timeZone))
+}
+
+export function monthlyReview(workspace: Workspace, month: string) {
+  return periodReview(workspace, calendarMonth(month, workspace.preferences.timeZone))
 }
